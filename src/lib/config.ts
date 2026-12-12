@@ -24,3 +24,6 @@ export const COURSES: Course[] = [
   { id: "recon", title: "Reconciliations Bootcamp", hours: 4, covers: "Bank, vendor, customer and GST reconciliations" },
 ];
 export const courseById = (id: string) => COURSES.find((c) => c.id === id)!;
+
+// Demo employer account (until real company logins exist)
+export const DEMO_COMPANY = { name: "Sharma & Co. Chartered Accountants", hr: "Anita Sharma (HR)", city: "Delhi", address: "B-14, Connaught Place, New Delhi" };

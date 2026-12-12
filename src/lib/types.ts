@@ -140,5 +140,62 @@ export type DbState = {
   requirements: Requirement[];
   candidates: Candidate[];
   shortlist: ShortlistEntry[];
+  hirings: Hiring[];
   myCandidateId?: string; // the candidate "logged in" on this browser (demo)
+};
+
+// ---------- Hiring tracker ----------
+export type HiringStage =
+  | "Unlocked"
+  | "Interview proposed"
+  | "Interview confirmed"
+  | "Interview done"
+  | "Offer sent"
+  | "Offer accepted"
+  | "Joined"
+  | "Not selected"
+  | "Withdrawn";
+
+export const HIRING_FLOW: HiringStage[] = [
+  "Unlocked",
+  "Interview proposed",
+  "Interview confirmed",
+  "Interview done",
+  "Offer sent",
+  "Offer accepted",
+  "Joined",
+];
+
+export type InterviewMode = "Office" | "Video" | "Phone";
+export type InterviewSlot = {
+  id: string;
+  round: number;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:MM
+  mode: InterviewMode;
+  place: string; // address, video link or phone note
+  status: "proposed" | "confirmed" | "skipped";
+};
+export type HiringEvent = { at: string; by: "company" | "candidate" | "system"; text: string };
+export type ChatMsg = { id: string; at: string; from: "company" | "candidate"; text: string };
+export type EmailLog = { id: string; at: string; to: "candidate" | "company"; subject: string; body: string };
+export type Offer = { monthlySalary: number; joiningDate: string; designation: string; note?: string };
+
+export type Hiring = {
+  id: string;
+  candidateId: string;
+  company: string;
+  role: string;
+  stage: HiringStage;
+  round: number;
+  slots: InterviewSlot[];
+  result?: { outcome: "Selected" | "Next round" | "On hold" | "Not selected"; note: string };
+  offer?: Offer;
+  docsShared?: boolean;
+  appointmentRef?: string;
+  events: HiringEvent[];
+  messages: ChatMsg[];
+  emails: EmailLog[];
+  createdAt: string;
+  updatedAt: string;
 };

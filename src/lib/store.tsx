@@ -1,12 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { Candidate, CourseId, DbState, Evaluation, GapItem, Requirement, ShortlistEntry } from "./types";
+import type { Candidate, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Requirement, ShortlistEntry } from "./types";
+import { mailsFor, nowISO, uid } from "./hiring";
 import { SEED_STATE } from "./seed";
-import { DAILY_INTERVIEW_CAP } from "./config";
+import { DAILY_INTERVIEW_CAP, DEMO_COMPANY } from "./config";
 import { todayISO } from "./format";
 
-const KEY = "grammerflow-db-v5";
+const KEY = "grammerflow-db-v6";
 
 type Store = {
   ready: boolean;
@@ -29,6 +30,17 @@ type Store = {
   signOutCandidate: () => void;
   signInAs: (id: string) => void;
   addRequirement: (r: Omit<Requirement, "id" | "createdAt">) => void;
+  // hiring tracker
+  hiringFor: (candidateId: string) => Hiring | undefined;
+  proposeSlots: (hid: string, slots: Omit<InterviewSlot, "id" | "round" | "status">[]) => void;
+  pickSlot: (hid: string, slotId: string) => void;
+  askOtherTime: (hid: string, note: string) => void;
+  markResult: (hid: string, outcome: NonNullable<Hiring["result"]>["outcome"], note: string) => void;
+  sendOffer: (hid: string, offer: Offer) => void;
+  answerOffer: (hid: string, accept: boolean, note?: string) => void;
+  shareDocs: (hid: string) => void;
+  confirmJoined: (hid: string, ref: string) => void;
+  sendMessage: (hid: string, from: "company" | "candidate", text: string) => void;
   reset: () => void;
 };
 
@@ -66,6 +78,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const slotTaken = useCallback(
     (date: string, time: string) => db.candidates.some((c) => c.slot?.date === date && c.slot.time === time && c.status === "Pending Review"),
     [db.candidates],
+  );
+
+  /** Apply a change to one hiring card, log the event and the auto emails. */
+  const act = useCallback(
+    (hid: string, by: "company" | "candidate" | "system", text: string, fn: (h: Hiring) => Hiring, mail?: string, extra?: Record<string, string>) =>
+      setDb((d) => ({
+        ...d,
+        hirings: d.hirings.map((h) => {
+          if (h.id !== hid) return h;
+          const at = nowISO();
+          const nh = fn(h);
+          const c = d.candidates.find((x) => x.id === h.candidateId);
+          const mails = mail && c ? mailsFor(mail, nh, c, extra).map((m) => ({ ...m, id: uid("m"), at })) : [];
+          return { ...nh, updatedAt: at, events: text ? [...nh.events, { at, by, text }] : nh.events, emails: [...nh.emails, ...mails] };
+        }),
+      })),
+    [],
   );
 
   const store = useMemo<Store>(() => {
@@ -113,7 +142,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             shortlist: has ? d.shortlist.filter((s) => s.candidateId !== id) : [...d.shortlist, { candidateId: id, status: "Shortlisted", addedAt: todayISO() }],
           };
         }),
-      unlock: (id) => setEntry(id, (e) => ({ ...e, status: "Unlocked", unlockedAt: todayISO() })),
+      unlock: (id) =>
+        setDb((d) => {
+          const c = d.candidates.find((x) => x.id === id);
+          const shortlist = d.shortlist.map((s) => (s.candidateId === id ? { ...s, status: "Unlocked" as const, unlockedAt: todayISO() } : s));
+          if (!c || d.hirings.some((h) => h.candidateId === id)) return { ...d, shortlist };
+          const at = nowISO();
+          const h: Hiring = {
+            id: uid("h"), candidateId: id, company: DEMO_COMPANY.name, role: c.role, stage: "Unlocked", round: 1, slots: [],
+            events: [{ at, by: "company", text: "Contact unlocked. Hiring card opened." }], messages: [], emails: [], createdAt: at, updatedAt: at,
+          };
+          h.emails = mailsFor("unlocked", h, c).map((m) => ({ ...m, id: uid("m"), at }));
+          return { ...d, shortlist, hirings: [h, ...d.hirings] };
+        }),
       markHired: (id) => setEntry(id, (e) => ({ ...e, status: "Hired" })),
       isUnlocked: (id) => {
         const e = entry(id);
@@ -124,9 +165,46 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       signInAs: (id) => setDb((d) => ({ ...d, myCandidateId: id })),
       addRequirement: (r) =>
         setDb((d) => ({ ...d, requirements: [{ ...r, id: `rq${Date.now()}`, createdAt: todayISO() }, ...(d.requirements ?? [])] })),
+      hiringFor: (cid) => db.hirings.find((h) => h.candidateId === cid),
+      proposeSlots: (hid, slots) =>
+        act(hid, "company", `Proposed ${slots.length} interview slot${slots.length > 1 ? "s" : ""}.`, (h) => ({
+          ...h,
+          stage: "Interview proposed",
+          slots: [...h.slots.filter((x) => !(x.round === h.round && x.status === "proposed")), ...slots.map((x) => ({ ...x, id: uid("s"), round: h.round, status: "proposed" as const }))],
+        }), "slots"),
+      pickSlot: (hid, slotId) =>
+        act(hid, "candidate", "Picked an interview slot. Calendar invites sent to both sides.", (h) => ({
+          ...h,
+          stage: "Interview confirmed",
+          slots: h.slots.map((x) => (x.round !== h.round ? x : { ...x, status: x.id === slotId ? "confirmed" : "skipped" })),
+        }), "confirmed"),
+      askOtherTime: (hid, note) =>
+        act(hid, "candidate", `Asked for another time: "${note}"`, (h) => ({
+          ...h,
+          stage: "Unlocked",
+          slots: h.slots.map((x) => (x.round === h.round && x.status === "proposed" ? { ...x, status: "skipped" } : x)),
+        }), "reschedule", { note }),
+      markResult: (hid, outcome, note) =>
+        act(hid, "company", `Interview result: ${outcome}.`, (h) => ({
+          ...h,
+          result: { outcome, note },
+          stage: outcome === "Not selected" ? "Not selected" : outcome === "Next round" ? "Unlocked" : "Interview done",
+          round: outcome === "Next round" ? h.round + 1 : h.round,
+        }), "result"),
+      sendOffer: (hid, offer) => act(hid, "company", `Offer sent: ${offer.designation}, joining ${offer.joiningDate}.`, (h) => ({ ...h, offer, stage: "Offer sent" }), "offer"),
+      answerOffer: (hid, accept, note) =>
+        act(hid, "candidate", accept ? "Offer accepted." : `Offer declined${note ? `: "${note}"` : "."}`, (h) => ({ ...h, stage: accept ? "Offer accepted" : "Withdrawn" }), accept ? "offer-accepted" : "offer-declined", { note: note ?? "" }),
+      shareDocs: (hid) => act(hid, "candidate", "Shared joining documents from the vault.", (h) => ({ ...h, docsShared: true }), "docs"),
+      confirmJoined: (hid, ref) => {
+        const h = db.hirings.find((x) => x.id === hid);
+        act(hid, "company", `Appointment letter ${ref} issued. Candidate joined. 90-day guarantee started.`, (x) => ({ ...x, appointmentRef: ref, stage: "Joined" }), "joined");
+        if (h) setEntry(h.candidateId, (e) => ({ ...e, status: "Hired" }));
+      },
+      sendMessage: (hid, from, text) =>
+        act(hid, from, "", (h) => ({ ...h, messages: [...h.messages, { id: uid("c"), at: nowISO(), from, text }] }), "message", { text, to: from === "company" ? "candidate" : "company" }),
       reset: () => setDb(SEED_STATE),
     };
-  }, [db, ready, patchCandidate, slotsUsed, slotTaken]);
+  }, [db, ready, patchCandidate, slotsUsed, slotTaken, act]);
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>;
 }

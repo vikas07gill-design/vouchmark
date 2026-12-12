@@ -8,7 +8,7 @@ import { fmtDate, inr } from "@/lib/format";
 import { Button, Card, Lock, PageHeader, SkillTag, TierBadge } from "@/components/ui";
 
 export default function Shortlist() {
-  const { ready, db, toggleShortlist, unlock, markHired, isUnlocked } = useStore();
+  const { ready, db, toggleShortlist, unlock, markHired, isUnlocked, hiringFor } = useStore();
   const [paying, setPaying] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
   const [ctc, setCtc] = useState<Record<string, number>>({});
@@ -66,7 +66,12 @@ export default function Shortlist() {
                 ) : (
                   <p className="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-500"><Lock /> Contact details and resume are locked.</p>
                 )}
-                {s.status === "Unlocked" && (
+                {s.status !== "Shortlisted" && hiringFor(p.id) && (
+                  <Link href={`/employer/hiring/${hiringFor(p.id)!.id}`} className="flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800">
+                    <span>Hiring card · {hiringFor(p.id)!.stage}</span><span>Schedule, chat & track →</span>
+                  </Link>
+                )}
+                {s.status === "Unlocked" && !hiringFor(p.id) && (
                   <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-slate-200 p-4">
                     <div className="space-y-1">
                       <label className="block">Offered annual CTC (₹)</label>

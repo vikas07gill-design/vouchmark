@@ -10,6 +10,7 @@ const employer = [
   { href: "/talent", label: "Find Talent" },
   { href: "/salary", label: "Salary Guide" },
   { href: "/employer/post", label: "Post a Requirement" },
+  { href: "/employer/hiring", label: "Hiring Board" },
 ];
 
 export function Logo() {

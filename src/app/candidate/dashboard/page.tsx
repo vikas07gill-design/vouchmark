@@ -7,6 +7,8 @@ import { SCORE_LABELS, SKILLS, type Candidate, type ScoreKey, type Skill } from 
 import { fmtDate, inr } from "@/lib/format";
 import { Button, Card, ScoreBar, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
 import { SlotPicker } from "@/components/SlotPicker";
+import { StagePill } from "@/components/HiringRoom";
+import { fmtSlot, nextAction } from "@/lib/hiring";
 
 const PREP = [
   "Keep Tally or Busy open with a sample company",
@@ -80,7 +82,7 @@ export default function Dashboard() {
     { label: "Interview booked", done: !!me.slot || !!ev, date: me.slot?.date },
     { label: "Badge earned", done: !!ev, date: ev?.date },
     { label: "Skill gaps closed", done: me.gaps.length === 0 ? !!ev : allGapsDone },
-    { label: "Hired", done: db.shortlist.some((s) => s.candidateId === me.id && s.status === "Hired") },
+    { label: "Hired", done: db.shortlist.some((s) => s.candidateId === me.id && s.status === "Hired") || db.hirings.some((h) => h.candidateId === me.id && h.stage === "Joined") },
   ];
 
   return (
@@ -133,6 +135,35 @@ export default function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {/* Interviews & offers */}
+          {db.hirings.some((h) => h.candidateId === me.id) && (
+            <Card>
+              <h2 className="text-lg font-bold">Interviews &amp; offers</h2>
+              <ul className="mt-3 space-y-2">
+                {db.hirings.filter((h) => h.candidateId === me.id).map((h) => {
+                  const todo = nextAction(h).candidate;
+                  const conf = h.slots.find((x) => x.round === h.round && x.status === "confirmed");
+                  return (
+                    <li key={h.id}>
+                      <Link href={`/candidate/hiring/${h.id}`} className={cx("flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 transition hover:border-slate-400", todo ? "border-amber-300 bg-amber-50" : "border-slate-200")}>
+                        <div>
+                          <p className="font-semibold">{h.company}</p>
+                          <p className="text-sm text-slate-500">{h.role}{conf && h.stage === "Interview confirmed" ? ` · Interview ${fmtSlot(conf)} · ${conf.mode}` : ""}</p>
+                          {todo && <p className="mt-1 text-sm font-semibold text-amber-800">Action needed: {todo}</p>}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <StagePill stage={h.stage} />
+                          {h.messages.length > 0 && <span className="text-xs text-slate-500">💬 {h.messages.length}</span>}
+                          <span className="text-slate-400">→</span>
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          )}
+
           {/* Main status card */}
           {me.status === "Tested" && ev && slab ? (
             <Card>

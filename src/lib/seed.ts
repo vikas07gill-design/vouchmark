@@ -1,4 +1,6 @@
-import type { Candidate, DbState, DocKind, DocMeta, Resume, Scores } from "./types";
+import type { Candidate, DbState, DocKind, DocMeta, Hiring, Resume, Scores } from "./types";
+import { DEMO_COMPANY } from "./config";
+import { mailsFor } from "./hiring";
 
 const sd = (id: string, kind: DocKind, verified = true): DocMeta => ({ id, kind, name: `${kind}.pdf`, mime: "application/pdf", originalBytes: 1800000, storedBytes: 240000, uploadedAt: "2026-11-20", verified, sample: true });
 const resume = (r: Omit<Resume, "docs">, docs: DocMeta[]): Resume => ({ ...r, docs: Object.fromEntries(docs.map((d) => [d.id, d])) });
@@ -69,8 +71,54 @@ export const SEED_CANDIDATES: Candidate[] = [
     contact: { fullName: "Simran Kaur", phone: "+91 98100 55432", email: "simran.k@example.in", currentEmployer: "NextGen Retail", resumeFile: "simran-cv.pdf" }, createdAt: "2026-12-11" },
 ];
 
+function seedHirings(): Hiring[] {
+  const neha = SEED_CANDIDATES.find((c) => c.id === "vm101")!;
+  const rohit = SEED_CANDIDATES.find((c) => c.id === "vm102")!;
+  const h1: Hiring = {
+    id: "h-neha", candidateId: "vm101", company: DEMO_COMPANY.name, role: neha.role, stage: "Interview confirmed", round: 1,
+    slots: [
+      { id: "s1", round: 1, date: "2026-12-16", time: "11:00", mode: "Office", place: DEMO_COMPANY.address, status: "confirmed" },
+      { id: "s2", round: 1, date: "2026-12-17", time: "15:00", mode: "Office", place: DEMO_COMPANY.address, status: "skipped" },
+    ],
+    events: [
+      { at: "2026-12-11T05:10:00Z", by: "company", text: "Contact unlocked. Hiring card opened." },
+      { at: "2026-12-11T05:20:00Z", by: "company", text: "Proposed 2 interview slots." },
+      { at: "2026-12-11T09:02:00Z", by: "candidate", text: "Picked an interview slot. Calendar invites sent to both sides." },
+    ],
+    messages: [
+      { id: "c1", at: "2026-12-11T05:22:00Z", from: "company", text: "Hi Neha, please bring your GST return working for one client if possible." },
+      { id: "c2", at: "2026-12-11T09:05:00Z", from: "candidate", text: "Sure, I will bring a sample GSTR-3B working. Is there parking near the office?" },
+      { id: "c3", at: "2026-12-11T09:30:00Z", from: "company", text: "Yes, use the Palika Bazaar parking. Ask for Anita at reception." },
+    ],
+    emails: [], createdAt: "2026-12-11T05:10:00Z", updatedAt: "2026-12-11T09:30:00Z",
+  };
+  h1.emails = [
+    ...mailsFor("unlocked", h1, neha).map((m, i) => ({ ...m, id: `e1${i}`, at: "2026-12-11T05:10:00Z" })),
+    ...mailsFor("confirmed", h1, neha).map((m, i) => ({ ...m, id: `e2${i}`, at: "2026-12-11T09:02:00Z" })),
+  ];
+  const h2: Hiring = {
+    id: "h-rohit", candidateId: "vm102", company: DEMO_COMPANY.name, role: rohit.role, stage: "Interview proposed", round: 1,
+    slots: [
+      { id: "s3", round: 1, date: "2026-12-18", time: "10:30", mode: "Video", place: "Google Meet link sent after confirmation", status: "proposed" },
+      { id: "s4", round: 1, date: "2026-12-18", time: "16:00", mode: "Video", place: "Google Meet link sent after confirmation", status: "proposed" },
+      { id: "s5", round: 1, date: "2026-12-19", time: "12:00", mode: "Office", place: DEMO_COMPANY.address, status: "proposed" },
+    ],
+    events: [
+      { at: "2026-12-12T06:00:00Z", by: "company", text: "Contact unlocked. Hiring card opened." },
+      { at: "2026-12-12T06:15:00Z", by: "company", text: "Proposed 3 interview slots." },
+    ],
+    messages: [],
+    emails: [], createdAt: "2026-12-12T06:00:00Z", updatedAt: "2026-12-12T06:15:00Z",
+  };
+  h2.emails = [
+    ...mailsFor("unlocked", h2, rohit).map((m, i) => ({ ...m, id: `e3${i}`, at: "2026-12-12T06:00:00Z" })),
+    ...mailsFor("slots", h2, rohit).map((m, i) => ({ ...m, id: `e4${i}`, at: "2026-12-12T06:15:00Z" })),
+  ];
+  return [h1, h2];
+}
+
 export const SEED_STATE: DbState = {
-  version: 5,
+  version: 6,
   requirements: [
     { id: "rq1", company: "Sharma & Co. Chartered Accountants", city: "Delhi", role: "Accountant", tier: "Mid", slabId: "s40", skills: ["Tally", "GST", "TDS"], openings: 2, urgency: "Immediate", contactName: "A. Sharma", phone: "+91 98100 00000", createdAt: "2026-12-10" },
     { id: "rq2", company: "Northline Logistics", city: "Gurugram", role: "Senior Accountant", tier: "Top", slabId: "s40", skills: ["Tally", "GST", "TDS", "Book Closing"], openings: 1, urgency: "Within 30 days", contactName: "P. Nair", phone: "+91 98100 00001", createdAt: "2026-12-11" },
@@ -78,5 +126,10 @@ export const SEED_STATE: DbState = {
     { id: "rq4", company: "Bharat Busy Traders", city: "Jaipur", role: "Accountant", tier: "Any", slabId: "s30", skills: ["Busy", "GST", "TDS"], openings: 1, urgency: "Exploring", contactName: "M. Agarwal", phone: "+91 98100 00003", createdAt: "2026-12-12" },
   ],
   candidates: SEED_CANDIDATES,
-  shortlist: [{ candidateId: "vm106", status: "Shortlisted", addedAt: "2026-12-10" }],
+  shortlist: [
+    { candidateId: "vm101", status: "Unlocked", addedAt: "2026-12-10", unlockedAt: "2026-12-11" },
+    { candidateId: "vm102", status: "Unlocked", addedAt: "2026-12-11", unlockedAt: "2026-12-12" },
+    { candidateId: "vm106", status: "Shortlisted", addedAt: "2026-12-10" },
+  ],
+  hirings: seedHirings(),
 };
