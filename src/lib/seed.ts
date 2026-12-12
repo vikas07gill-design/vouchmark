@@ -52,8 +52,13 @@ export const SEED_CANDIDATES: Candidate[] = [
 ];
 
 export const SEED_STATE: DbState = {
-  version: 2,
-  requirements: [],
+  version: 3,
+  requirements: [
+    { id: "rq1", company: "Sharma & Co. Chartered Accountants", city: "Delhi", role: "Accountant", tier: "Mid", slabId: "s40", skills: ["Tally", "GST", "TDS"], openings: 2, urgency: "Immediate", contactName: "A. Sharma", phone: "+91 98100 00000", createdAt: "2026-12-10" },
+    { id: "rq2", company: "Northline Logistics", city: "Gurugram", role: "Senior Accountant", tier: "Top", slabId: "s40", skills: ["Tally", "GST", "TDS", "Book Closing"], openings: 1, urgency: "Within 30 days", contactName: "P. Nair", phone: "+91 98100 00001", createdAt: "2026-12-11" },
+    { id: "rq3", company: "Kiran Retail Pvt Ltd", city: "Pune", role: "Accounts Executive", tier: "Starting", slabId: "s20", skills: ["Tally", "Entry Work", "GST"], openings: 3, urgency: "Immediate", contactName: "K. Joshi", phone: "+91 98100 00002", createdAt: "2026-12-12" },
+    { id: "rq4", company: "Bharat Busy Traders", city: "Jaipur", role: "Accountant", tier: "Any", slabId: "s30", skills: ["Busy", "GST", "TDS"], openings: 1, urgency: "Exploring", contactName: "M. Agarwal", phone: "+91 98100 00003", createdAt: "2026-12-12" },
+  ],
   candidates: SEED_CANDIDATES,
   shortlist: [{ candidateId: "vm106", status: "Shortlisted", addedAt: "2026-12-10" }],
 };

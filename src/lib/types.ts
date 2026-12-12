@@ -68,6 +68,7 @@ export type Candidate = {
   evaluation?: Evaluation;
   gaps: GapItem[];
   retestRequested?: boolean;
+  prepDone?: string[];
   verificationRequests: number; // employers asking us to test this profile
   createdAt: string;
 };

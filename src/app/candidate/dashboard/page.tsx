@@ -1,31 +1,54 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { courseById, slabById } from "@/lib/config";
-import { SCORE_LABELS, type ScoreKey } from "@/lib/types";
+import { SALARY_SLABS, courseById, slabById } from "@/lib/config";
+import { SCORE_LABELS, SKILLS, type Candidate, type ScoreKey, type Skill } from "@/lib/types";
 import { fmtDate, inr } from "@/lib/format";
-import { Button, Card, PageHeader, ScoreBar, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
+import { Button, Card, ScoreBar, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
 import { SlotPicker } from "@/components/SlotPicker";
+
+const PREP = [
+  "Keep Tally or Busy open with a sample company",
+  "Have one month's GSTR-1 and GSTR-3B ready to walk through",
+  "Revise TDS sections 194C, 194J, 194I and due dates",
+  "Prepare a bank reconciliation example",
+  "Be ready to explain one month-end or year-end closing you did",
+  "Stable internet, camera on, screen sharing tested",
+];
+
+function strength(c: Candidate) {
+  const checks: [string, boolean][] = [
+    ["Basic details", !!(c.contact.fullName && c.contact.phone && c.contact.email)],
+    ["Resume uploaded", !!c.contact.resumeFile],
+    ["3+ skills added", c.skills.length >= 3],
+    ["Current employer added", !!c.contact.currentEmployer],
+    ["Interview booked or done", c.status !== "Untested"],
+    ["Badge earned", c.status === "Tested" || !!c.evaluation],
+  ];
+  return { pct: Math.round((checks.filter((x) => x[1]).length / checks.length) * 100), checks };
+}
 
 export default function Dashboard() {
   const { ready, me, db, signInAs, signOutCandidate, setGapMode, requestRetest, updateCandidate } = useStore();
+  const [editing, setEditing] = useState(false);
   if (!ready) return null;
 
   if (!me) {
     return (
-      <div className="mx-auto max-w-2xl">
-        <PageHeader eyebrow="Candidate dashboard" title="No profile on this device yet" sub="Create your free profile, or open a sample profile to explore the dashboard." />
-        <Card className="space-y-4">
-          <Link href="/candidate/onboarding" className="inline-flex rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Create my profile</Link>
-          <div>
-            <p className="mb-2 text-sm font-semibold text-slate-700">Demo: view as a sample candidate</p>
-            <div className="flex flex-wrap gap-2">
-              {["vm102", "vm103", "vm108", "vm111"].map((id) => {
-                const c = db.candidates.find((x) => x.id === id);
-                if (!c) return null;
-                return <Button key={id} variant="secondary" onClick={() => signInAs(id)}>{c.contact.fullName} · {c.status}</Button>;
-              })}
-            </div>
+      <div className="mx-auto max-w-2xl space-y-6">
+        <div className="rounded-[2rem] bg-slate-950 p-10 text-center text-white">
+          <h1 className="text-3xl font-extrabold">Your accountant dashboard</h1>
+          <p className="mt-2 text-slate-300">Track your badge, salary slab, interview and job matches in one place.</p>
+          <Link href="/candidate/onboarding" className="mt-6 inline-flex rounded-full bg-amber-400 px-6 py-3 font-semibold text-slate-950">Create my free profile</Link>
+        </div>
+        <Card>
+          <p className="mb-3 text-sm font-semibold text-slate-700">Demo: view as a sample accountant</p>
+          <div className="flex flex-wrap gap-2">
+            {["vm101", "vm102", "vm103", "vm108", "vm111"].map((id) => {
+              const c = db.candidates.find((x) => x.id === id);
+              return c && <Button key={id} variant="secondary" onClick={() => signInAs(id)}>{c.contact.fullName} · {c.status}</Button>;
+            })}
           </div>
         </Card>
       </div>
@@ -34,137 +57,283 @@ export default function Dashboard() {
 
   const ev = me.evaluation;
   const slab = slabById(ev?.slabId);
+  const { pct, checks } = strength(me);
+  const shortlists = db.shortlist.filter((s) => s.candidateId === me.id).length;
+  const views = 12 + me.verificationRequests * 7 + shortlists * 9 + (me.status === "Tested" ? 25 : 0) + (parseInt(me.id.replace(/\D/g, "")) % 9);
   const gapsOpen = me.gaps.filter((g) => g.mode !== "completed");
   const allGapsDone = me.gaps.length > 0 && gapsOpen.length === 0;
+  const mySlabIdx = SALARY_SLABS.findIndex((s) => s.id === ev?.slabId);
+  const jobs = (db.requirements ?? []).map((r) => {
+    const skillHit = r.skills.filter((s) => me.skills.includes(s)).length;
+    const tierOk = r.tier === "Any" || (ev && ["Starting", "Mid", "Top"].indexOf(ev.tier) >= ["Starting", "Mid", "Top"].indexOf(r.tier));
+    const slabOk = ev ? r.slabId === ev.slabId : SALARY_SLABS.find((s) => s.id === r.slabId)!.max >= me.expectedSalary;
+    const score = Math.round(((skillHit / r.skills.length) * 60) + (tierOk ? 20 : 0) + (slabOk ? 20 : 0));
+    return { r, score };
+  }).sort((a, b) => b.score - a.score);
+  const prepDone = me.prepDone ?? [];
+
+  const steps = [
+    { label: "Profile created", done: true, date: me.createdAt },
+    { label: "Interview booked", done: !!me.slot || !!ev, date: me.slot?.date },
+    { label: "Badge earned", done: !!ev, date: ev?.date },
+    { label: "Skill gaps closed", done: me.gaps.length === 0 ? !!ev : allGapsDone },
+    { label: "Hired", done: db.shortlist.some((s) => s.candidateId === me.id && s.status === "Hired") },
+  ];
 
   return (
-    <div>
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <PageHeader eyebrow="Candidate dashboard" title={`Hi, ${me.contact.fullName.split(" ")[0]}`} sub={`${me.role} · ${me.experienceYears} yrs · ${me.city} · Profile ID ${me.id.toUpperCase()}`} />
-        <Button variant="ghost" onClick={signOutCandidate}>Switch profile</Button>
-      </div>
+    <div className="space-y-6">
+      {/* Header */}
+      <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-8 text-white sm:p-10">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-amber-500/25 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <div className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-2xl font-extrabold text-slate-950">
+              {me.contact.fullName.split(" ").map((x) => x[0]).slice(0, 2).join("")}
+            </div>
+            <div>
+              <p className="text-sm text-slate-400">Welcome back</p>
+              <h1 className="text-2xl font-extrabold sm:text-3xl">{me.contact.fullName}</h1>
+              <p className="text-sm text-slate-400">{me.role} · {me.experienceYears} yrs · {me.city} · ID {me.id.toUpperCase()}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusPill status={me.status} />
+            {ev && <TierBadge tier={ev.tier} />}
+            <button onClick={() => setEditing(!editing)} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-white/25 hover:bg-white/10">{editing ? "Close editor" : "Edit profile"}</button>
+            <button onClick={signOutCandidate} className="rounded-full px-4 py-2 text-sm text-slate-400 hover:text-white">Switch</button>
+          </div>
+        </div>
+        <div className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Stat n={slab ? slab.label.replace(" / month", "") : inr(me.expectedSalary)} l={slab ? "Verified salary slab" : "Expected salary"} />
+          <Stat n={String(views)} l="Employer profile views" />
+          <Stat n={String(shortlists + me.verificationRequests)} l="Employers interested" />
+          <Stat n={`${pct}%`} l="Profile strength" />
+        </div>
+      </section>
 
-      {/* Status track */}
-      <Card className="mb-6">
-        <div className="grid gap-2 sm:grid-cols-3">
-          {(["Untested", "Pending Review", "Tested"] as const).map((s, i) => {
-            const idx = ["Untested", "Pending Review", "Tested"].indexOf(me.status);
-            return (
-              <div key={s} className={cx("rounded-lg px-3 py-2 text-sm font-medium", i < idx ? "bg-emerald-100 text-emerald-800" : i === idx ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-400")}>
-                {i + 1}. {s === "Tested" ? "Tested & Badged" : s}
+      {editing && <EditProfile c={me} onSave={(p) => { updateCandidate(me.id, p); setEditing(false); }} />}
+
+      {/* Timeline */}
+      <Card>
+        <div className="grid gap-4 sm:grid-cols-5">
+          {steps.map((s, i) => (
+            <div key={s.label} className="flex items-center gap-3 sm:flex-col sm:items-start">
+              <span className={cx("grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold", s.done ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-400")}>{s.done ? "✓" : i + 1}</span>
+              <div>
+                <p className={cx("text-sm font-semibold", !s.done && "text-slate-400")}>{s.label}</p>
+                {s.done && s.date && <p className="text-xs text-slate-500">{fmtDate(s.date)}</p>}
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {/* Main status card */}
           {me.status === "Tested" && ev && slab ? (
-            <>
-              <Card className="grid gap-5 border-emerald-200 sm:grid-cols-2">
-                <div>
-                  <p className="text-xs font-semibold uppercase text-slate-500">Your badge</p>
-                  <div className="mt-2"><TierBadge tier={ev.tier} size="lg" /></div>
-                  <p className="mt-2 text-xs text-slate-500">Evaluated {fmtDate(ev.date)} by {ev.evaluator}</p>
-                </div>
-                <div className="rounded-xl bg-emerald-50 p-4">
-                  <p className="text-xs font-semibold uppercase text-emerald-700">🔒 Locked salary slab</p>
-                  <p className="mt-1 text-xl font-bold text-emerald-900">{slab.label}</p>
-                  <p className="mt-1 text-xs text-emerald-800">Shown to employers. It changes only after a re-evaluation.</p>
-                </div>
-              </Card>
-              <Card>
-                <h2 className="font-semibold">Interview observation notes</h2>
-                <p className="mt-2 text-sm text-slate-700">{ev.notes}</p>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {(Object.keys(SCORE_LABELS) as ScoreKey[]).map((k) => <ScoreBar key={k} label={SCORE_LABELS[k]} value={ev.scores[k]} />)}
-                </div>
-              </Card>
-            </>
+            <Card>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-lg font-bold">Your evaluation</h2>
+                <p className="text-xs text-slate-500">{fmtDate(ev.date)} · by {ev.evaluator}</p>
+              </div>
+              <p className="mt-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-700">“{ev.notes}”</p>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                {(Object.keys(SCORE_LABELS) as ScoreKey[]).map((k) => <ScoreBar key={k} label={SCORE_LABELS[k]} value={ev.scores[k]} />)}
+              </div>
+            </Card>
           ) : me.status === "Pending Review" && me.slot ? (
             <Card className="border-orange-200">
-              <h2 className="font-semibold">Your interview is booked</h2>
-              <p className="mt-2 text-2xl font-bold">{fmtDate(me.slot.date)} · {me.slot.time}</p>
-              <p className="mt-2 text-sm text-slate-600">Keep Tally/Busy open and have a sample GST return ready to walk through. You&apos;ll get your badge and salary slab within 24 hours.</p>
-              <Button variant="secondary" className="mt-4" onClick={() => updateCandidate(me.id, { slot: undefined, status: "Untested" })}>Cancel slot</Button>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase text-orange-700">Interview booked</p>
+                  <p className="mt-1 text-3xl font-extrabold">{fmtDate(me.slot.date)} · {me.slot.time}</p>
+                  <p className="mt-1 text-sm text-slate-500">45 min live observation on video. Badge within 24 hours.</p>
+                </div>
+                <Button variant="secondary" onClick={() => updateCandidate(me.id, { slot: undefined, status: me.evaluation ? "Tested" : "Untested" })}>Cancel slot</Button>
+              </div>
             </Card>
           ) : (
             <Card>
-              <h2 className="font-semibold">Book your live observation interview</h2>
-              <p className="mb-4 mt-1 text-sm text-slate-600">You&apos;re listed as <b>Untested</b>. Get tested to earn a badge, a verified salary slab and access to employers.</p>
+              <h2 className="text-lg font-bold">Book your live interview</h2>
+              <p className="mb-4 mt-1 text-sm text-slate-600">You&apos;re <b>Untested</b>. Employers can&apos;t see your name or contact yet. Get tested to earn a badge and a verified salary slab.</p>
               <SlotPicker candidateId={me.id} />
             </Card>
           )}
 
+          {/* Prep checklist */}
+          {me.status !== "Tested" && (
+            <Card>
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-bold">Interview prep checklist</h2>
+                <span className="text-sm text-slate-500">{prepDone.length}/{PREP.length} ready</span>
+              </div>
+              <ul className="mt-3 space-y-2">
+                {PREP.map((p) => {
+                  const on = prepDone.includes(p);
+                  return (
+                    <li key={p}>
+                      <button onClick={() => updateCandidate(me.id, { prepDone: on ? prepDone.filter((x) => x !== p) : [...prepDone, p] })}
+                        className={cx("flex w-full items-center gap-3 rounded-xl p-3 text-left text-sm ring-1", on ? "bg-emerald-50 ring-emerald-200" : "ring-slate-200 hover:bg-slate-50")}>
+                        <span className={cx("grid h-5 w-5 shrink-0 place-items-center rounded-md text-xs", on ? "bg-emerald-500 text-white" : "ring-1 ring-slate-300")}>{on && "✓"}</span>
+                        <span className={on ? "text-slate-500 line-through" : ""}>{p}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          )}
+
+          {/* Skill gaps */}
           {me.gaps.length > 0 && (
             <Card>
-              <h2 className="font-semibold">Skill gaps &amp; recommended modules</h2>
-              <p className="mt-1 text-sm text-slate-600">Close these to upgrade your badge. Study on your own or take the short course, then request a re-test.</p>
+              <h2 className="text-lg font-bold">Upgrade your badge</h2>
+              <p className="mt-1 text-sm text-slate-600">Finish these modules, then request a re-test to move up a tier and a salary slab.</p>
               <div className="mt-4 space-y-3">
                 {me.gaps.map((g) => {
                   const c = courseById(g.courseId);
                   return (
-                    <div key={g.courseId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4">
+                    <div key={g.courseId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4">
                       <div>
                         <p className="font-semibold">{c.title} <span className="text-xs font-normal text-slate-500">· {c.hours} hrs</span></p>
                         <p className="text-sm text-slate-500">{c.covers}</p>
                       </div>
-                      {g.mode === "completed" ? (
-                        <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">✓ Completed</span>
-                      ) : (
+                      {g.mode === "completed" ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">✓ Completed</span> : g.mode === "not-started" ? (
                         <div className="flex gap-2">
-                          {g.mode === "not-started" && <>
-                            <Button variant="secondary" onClick={() => setGapMode(me.id, g.courseId, "self-study")}>Self-study</Button>
-                            <Button variant="gold" onClick={() => setGapMode(me.id, g.courseId, "enrolled")}>Enrol in course</Button>
-                          </>}
-                          {g.mode !== "not-started" && <>
-                            <span className="self-center text-xs text-slate-500">{g.mode === "enrolled" ? "Enrolled" : "Self-studying"}</span>
-                            <Button onClick={() => setGapMode(me.id, g.courseId, "completed")}>Mark complete</Button>
-                          </>}
+                          <Button variant="secondary" onClick={() => setGapMode(me.id, g.courseId, "self-study")}>Self-study</Button>
+                          <Button variant="gold" onClick={() => setGapMode(me.id, g.courseId, "enrolled")}>Enrol</Button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-slate-500">{g.mode === "enrolled" ? "Enrolled" : "Self-studying"}</span>
+                          <Button onClick={() => setGapMode(me.id, g.courseId, "completed")}>Mark complete</Button>
                         </div>
                       )}
                     </div>
                   );
                 })}
               </div>
-              <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 p-4">
-                <p className="text-sm text-slate-600">{me.retestRequested ? "Re-test requested. Pick a slot below." : allGapsDone ? "All modules done. You're ready for a re-test." : `${gapsOpen.length} module(s) left before re-test.`}</p>
-                <Button disabled={!allGapsDone || me.retestRequested} onClick={() => requestRetest(me.id)}>Request re-evaluation</Button>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4">
+                <p className="text-sm text-slate-600">{me.retestRequested ? "Re-test requested. Pick a slot below." : allGapsDone ? "All done. You're ready for a re-test." : `${gapsOpen.length} module(s) left before re-test.`}</p>
+                <Button disabled={!allGapsDone || me.retestRequested} onClick={() => requestRetest(me.id)}>Request re-test</Button>
               </div>
               {me.retestRequested && <div className="mt-4"><SlotPicker candidateId={me.id} /></div>}
             </Card>
           )}
+
+          {/* Job matches */}
+          <Card>
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold">Jobs matching your profile</h2>
+              <span className="text-xs text-slate-500">from employer requirements</span>
+            </div>
+            <ul className="mt-4 space-y-3">
+              {jobs.map(({ r, score }) => (
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4">
+                  <div>
+                    <p className="font-semibold">{r.role} · {r.company}</p>
+                    <p className="text-sm text-slate-500">{r.city} · {SALARY_SLABS.find((s) => s.id === r.slabId)?.label} · {r.openings} opening{r.openings > 1 ? "s" : ""} · {r.urgency}</p>
+                    <div className="mt-2 flex flex-wrap gap-1">{r.skills.map((s) => <SkillTag key={s} on={me.skills.includes(s)}>{s}</SkillTag>)}</div>
+                  </div>
+                  <div className="text-right">
+                    <p className={cx("text-2xl font-extrabold", score >= 80 ? "text-emerald-600" : score >= 50 ? "text-amber-600" : "text-slate-400")}>{score}%</p>
+                    <p className="text-xs text-slate-500">match</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {me.status !== "Tested" && <p className="mt-3 text-xs text-slate-500">Employers only see tested profiles in full. Get your badge to be put forward for these roles.</p>}
+          </Card>
         </div>
 
+        {/* Sidebar */}
         <aside className="space-y-6">
-          <Card>
-            <div className="flex items-center justify-between"><h2 className="font-semibold">Public preview</h2><StatusPill status={me.status} /></div>
-            <p className="mt-1 text-xs text-slate-500">This is what employers see. Your name, phone, email, resume and employer are hidden.</p>
-            <dl className="mt-3 space-y-2 text-sm">
-              <div className="flex justify-between"><dt className="text-slate-500">Role</dt><dd>{me.role}</dd></div>
-              <div className="flex justify-between"><dt className="text-slate-500">Experience</dt><dd>{me.experienceYears} yrs</dd></div>
-              <div className="flex justify-between"><dt className="text-slate-500">City</dt><dd>{me.city}</dd></div>
-              <div className="flex justify-between"><dt className="text-slate-500">Expected</dt><dd>{inr(me.expectedSalary)}/mo</dd></div>
-            </dl>
-            <div className="mt-3 flex flex-wrap gap-1.5">{me.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>
-          </Card>
-          <Card>
-            <h2 className="font-semibold">Private details</h2>
-            <dl className="mt-3 space-y-1 text-sm text-slate-700">
-              <dd>{me.contact.fullName}</dd><dd>{me.contact.phone}</dd><dd>{me.contact.email}</dd>
-              {me.contact.currentEmployer && <dd>{me.contact.currentEmployer}</dd>}
-              {me.contact.resumeFile && <dd>📄 {me.contact.resumeFile}</dd>}
-            </dl>
-          </Card>
-          {me.verificationRequests > 0 && (
-            <Card className="border-amber-300 bg-amber-50">
-              <p className="text-sm font-semibold text-amber-900">🔥 {me.verificationRequests} employer{me.verificationRequests > 1 ? "s" : ""} asked us to verify you</p>
-              <p className="mt-1 text-xs text-amber-800">Book your interview to get in front of them.</p>
-            </Card>
+          {ev && slab && (
+            <div className="rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white">
+              <p className="text-xs font-semibold uppercase text-emerald-100">Grammerflow verified</p>
+              <p className="mt-2 text-xl font-extrabold">{ev.tier} badge · {me.role}</p>
+              <p className="mt-1 text-emerald-50">{slab.label}</p>
+              <p className="mt-4 text-xs text-emerald-100">Share this on LinkedIn or WhatsApp to show employers you&apos;re verified.</p>
+              <button onClick={() => navigator.clipboard?.writeText(`${location.origin}/talent/${me.id}`)} className="mt-3 w-full rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Copy badge link</button>
+            </div>
           )}
+
+          <Card>
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold">Profile strength</h2>
+              <span className="text-sm font-bold">{pct}%</span>
+            </div>
+            <div className="mt-2 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-gradient-to-r from-amber-400 to-emerald-500" style={{ width: `${pct}%` }} /></div>
+            <ul className="mt-4 space-y-1.5 text-sm">
+              {checks.map(([l, ok]) => <li key={l} className={ok ? "text-slate-700" : "text-slate-400"}>{ok ? "✓" : "○"} {l}</li>)}
+            </ul>
+          </Card>
+
+          <Card>
+            <h2 className="font-bold">Your salary vs market</h2>
+            <div className="mt-4 space-y-2">
+              {SALARY_SLABS.map((s, i) => (
+                <div key={s.id} className={cx("flex items-center justify-between rounded-xl px-3 py-2 text-sm", i === mySlabIdx ? "bg-emerald-50 font-semibold text-emerald-900 ring-1 ring-emerald-200" : "text-slate-500")}>
+                  <span>{s.label.replace(" / month", "")}</span>
+                  <span>{i === mySlabIdx ? "You" : me.expectedSalary >= s.min && me.expectedSalary < s.max && mySlabIdx < 0 ? "Your ask" : ""}</span>
+                </div>
+              ))}
+            </div>
+            <Link href="/salary" className="mt-3 block text-sm font-semibold text-amber-700">Open Salary Guide →</Link>
+          </Card>
+
+          <Card>
+            <h2 className="font-bold">Public preview</h2>
+            <p className="mt-1 text-xs text-slate-500">What employers see. Your name, phone, email, resume and employer stay hidden.</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">{me.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>
+            <Link href={`/talent/${me.id}`} className="mt-3 block text-sm font-semibold text-amber-700">View as employer →</Link>
+          </Card>
         </aside>
       </div>
     </div>
   );
+}
+
+function Stat({ n, l }: { n: string; l: string }) {
+  return (
+    <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+      <p className="text-xl font-extrabold">{n}</p>
+      <p className="text-xs text-slate-400">{l}</p>
+    </div>
+  );
+}
+
+function EditProfile({ c, onSave }: { c: Candidate; onSave: (p: Partial<Candidate>) => void }) {
+  const [f, setF] = useState({ city: c.city, role: c.role, experienceYears: c.experienceYears, expectedSalary: c.expectedSalary, skills: c.skills, phone: c.contact.phone, email: c.contact.email, currentEmployer: c.contact.currentEmployer });
+  return (
+    <Card className="space-y-4">
+      <h2 className="text-lg font-bold">Edit profile</h2>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <L label="Role"><select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{["Accounts Executive", "Accountant", "Senior Accountant", "Accounts Manager"].map((r) => <option key={r}>{r}</option>)}</select></L>
+        <L label="City"><input value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></L>
+        <L label="Experience (yrs)"><input type="number" value={f.experienceYears} onChange={(e) => setF({ ...f, experienceYears: Number(e.target.value) })} /></L>
+        <L label="Expected salary (₹/mo)"><input type="number" step={1000} value={f.expectedSalary} onChange={(e) => setF({ ...f, expectedSalary: Number(e.target.value) })} /></L>
+        <L label="Mobile (private)"><input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></L>
+        <L label="Email (private)"><input value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></L>
+        <L label="Current employer (private)"><input value={f.currentEmployer} onChange={(e) => setF({ ...f, currentEmployer: e.target.value })} /></L>
+      </div>
+      <L label="Skills">
+        <div className="flex flex-wrap gap-2">
+          {SKILLS.map((s: Skill) => (
+            <button key={s} type="button" onClick={() => setF({ ...f, skills: f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s] })}
+              className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>{s}</button>
+          ))}
+        </div>
+      </L>
+      {c.status === "Tested" && <p className="text-xs text-slate-500">Your badge and salary slab stay locked. They change only after a re-test.</p>}
+      <div className="flex justify-end">
+        <Button onClick={() => { const { phone, email, currentEmployer, ...pub } = f; onSave({ ...pub, contact: { ...c.contact, phone, email, currentEmployer } }); }}>Save changes</Button>
+      </div>
+    </Card>
+  );
+}
+
+function L({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="flex flex-col gap-1.5"><label>{label}</label>{children}</div>;
 }
