@@ -14,7 +14,7 @@ export function Footer() {
           <p className="text-sm text-slate-500">Verified accountants. Transparent salaries. Built for Indian SMEs and CA firms.</p>
         </div>
         <FooterCol title="Employers" links={[["/talent", "Find Talent"], ["/salary", "Salary Guide"], ["/employer/post", "Post a Requirement"], ["/employer/shortlist", "My Shortlist"]]} />
-        <FooterCol title="Accountants" links={[["/candidate/onboarding", "Get Verified"], ["/candidate/dashboard", "My Dashboard"], ["/salary", "Check your market salary"]]} />
+        <FooterCol title="Accountants" links={[["/candidate/onboarding", "Get Verified"], ["/candidate/dashboard", "My Dashboard"], ["/candidate/resume", "Resume & Documents"], ["/salary", "Check your market salary"]]} />
         <FooterCol title="Team" links={[["/admin/evaluate", "Evaluator console"]]} />
       </div>
       <div className="border-t border-slate-100">

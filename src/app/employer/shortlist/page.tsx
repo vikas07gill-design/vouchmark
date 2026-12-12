@@ -60,7 +60,7 @@ export default function Shortlist() {
                     <p>📞 <a className="font-semibold" href={`tel:${p.contact.phone}`}>{p.contact.phone}</a></p>
                     <p>✉️ <a className="font-semibold" href={`mailto:${p.contact.email}`}>{p.contact.email}</a></p>
                     <p>🏢 {p.contact.currentEmployer || "Not shared"}</p>
-                    <p>📄 {p.contact.resumeFile} <span className="text-xs text-slate-500">(download in live version)</span></p>
+                    <p>📄 <Link href={`/resume/${p.id}`} className="font-semibold underline">Resume &amp; verified documents</Link></p>
                     {p.evaluation && <p className="sm:col-span-2 text-slate-700"><b>Evaluator notes:</b> {p.evaluation.notes}</p>}
                   </div>
                 ) : (

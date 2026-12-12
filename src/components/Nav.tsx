@@ -57,6 +57,7 @@ export function Nav() {
           <p className="px-2 pb-1 pt-3 text-xs font-semibold uppercase text-slate-400">Accountants</p>
           <Link href="/candidate/onboarding" className="block rounded-lg px-2 py-2 text-slate-700 hover:bg-slate-50">Get Verified</Link>
           <Link href="/candidate/dashboard" className="block rounded-lg px-2 py-2 text-slate-700 hover:bg-slate-50">My Dashboard</Link>
+          <Link href="/candidate/resume" className="block rounded-lg px-2 py-2 text-slate-700 hover:bg-slate-50">My Resume &amp; Documents</Link>
         </div>
       )}
     </header>

@@ -54,6 +54,47 @@ export type Evaluation = {
 // the viewing employer has unlocked it.
 export type Contact = { fullName: string; phone: string; email: string; currentEmployer: string; resumeFile: string };
 
+export type DocKind = "photo" | "certificate" | "joining" | "relieving" | "experience" | "payslip";
+export const DOC_LABELS: Record<DocKind, string> = {
+  photo: "Profile photo",
+  certificate: "Certificate / marksheet",
+  joining: "Joining / offer letter",
+  relieving: "Relieving letter",
+  experience: "Experience letter",
+  payslip: "Last payslip",
+};
+// File bytes live in IndexedDB (see lib/files.ts); only this metadata is in the main store.
+export type DocMeta = {
+  id: string;
+  kind: DocKind;
+  name: string;
+  mime: string;
+  originalBytes: number;
+  storedBytes: number;
+  uploadedAt: string;
+  verified: boolean;
+  sample?: boolean; // seeded demo document with no file
+};
+export type Education = { id: string; degree: string; institute: string; year: string; score: string; certDocId?: string };
+export type Job = {
+  id: string;
+  company: string;
+  title: string;
+  from: string; // YYYY-MM
+  to?: string; // empty = current
+  duties: string;
+  docIds: Partial<Record<"joining" | "relieving" | "experience" | "payslip", string>>;
+};
+export type Resume = {
+  photoDocId?: string;
+  summary: string;
+  education: Education[];
+  jobs: Job[];
+  certifications: string[];
+  languages: string[];
+  docs: Record<string, DocMeta>;
+};
+
 export type Candidate = {
   id: string;
   chapter: Chapter;
@@ -69,6 +110,7 @@ export type Candidate = {
   gaps: GapItem[];
   retestRequested?: boolean;
   prepDone?: string[];
+  resume?: Resume;
   verificationRequests: number; // employers asking us to test this profile
   createdAt: string;
 };

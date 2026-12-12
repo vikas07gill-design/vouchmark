@@ -47,7 +47,6 @@ export default function Onboarding() {
               <Field label="Mobile"><input placeholder="+91 98xxx xxxxx" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></Field>
               <Field label="Email"><input type="email" value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
               <Field label="Current employer (optional)"><input value={f.currentEmployer} onChange={(e) => set("currentEmployer", e.target.value)} /></Field>
-              <Field label="Resume (PDF)"><input type="file" accept=".pdf" onChange={(e) => set("resumeFile", e.target.files?.[0]?.name ?? "")} /></Field>
             </div>
           </fieldset>
           <fieldset className="space-y-3">
@@ -93,7 +92,11 @@ export default function Onboarding() {
           <p className="text-4xl">✓</p>
           <h2 className="text-xl font-semibold">Your profile is live</h2>
           <p className="text-slate-600">Employers can now see your anonymous preview. Your name and contact stay private.</p>
-          <Button onClick={() => router.push("/candidate/dashboard")}>Open my dashboard</Button>
+          <p className="text-sm text-slate-600">Next: build your resume. No upload needed, just fill in education and jobs and attach certificates.</p>
+          <div className="flex justify-center gap-2">
+            <Button onClick={() => router.push("/candidate/resume")}>Build my resume</Button>
+            <Button variant="secondary" onClick={() => router.push("/candidate/dashboard")}>Open dashboard</Button>
+          </div>
         </Card>
       )}
     </div>

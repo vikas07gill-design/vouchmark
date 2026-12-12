@@ -20,7 +20,9 @@ const PREP = [
 function strength(c: Candidate) {
   const checks: [string, boolean][] = [
     ["Basic details", !!(c.contact.fullName && c.contact.phone && c.contact.email)],
-    ["Resume uploaded", !!c.contact.resumeFile],
+    ["Resume: education added", (c.resume?.education.length ?? 0) > 0],
+    ["Resume: work history added", (c.resume?.jobs.length ?? 0) > 0],
+    ["Certificates / letters uploaded", Object.keys(c.resume?.docs ?? {}).length > 0],
     ["3+ skills added", c.skills.length >= 3],
     ["Current employer added", !!c.contact.currentEmployer],
     ["Interview booked or done", c.status !== "Untested"],
@@ -259,6 +261,8 @@ export default function Dashboard() {
             </div>
           )}
 
+          <ResumeCard c={me} />
+
           <Card>
             <div className="flex items-center justify-between">
               <h2 className="font-bold">Profile strength</h2>
@@ -292,6 +296,23 @@ export default function Dashboard() {
         </aside>
       </div>
     </div>
+  );
+}
+
+function ResumeCard({ c }: { c: Candidate }) {
+  const docs = Object.values(c.resume?.docs ?? {});
+  const verified = docs.filter((d) => d.verified).length;
+  return (
+    <Card>
+      <h2 className="font-bold">Resume &amp; documents</h2>
+      <p className="mt-1 text-xs text-slate-500">Auto-built from your details. Documents stay ready for your next job.</p>
+      <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+        <div className="rounded-xl bg-slate-50 p-2"><p className="text-lg font-extrabold">{c.resume?.jobs.length ?? 0}</p><p className="text-[11px] text-slate-500">jobs</p></div>
+        <div className="rounded-xl bg-slate-50 p-2"><p className="text-lg font-extrabold">{docs.length}</p><p className="text-[11px] text-slate-500">documents</p></div>
+        <div className="rounded-xl bg-emerald-50 p-2"><p className="text-lg font-extrabold text-emerald-700">{verified}</p><p className="text-[11px] text-slate-500">verified</p></div>
+      </div>
+      <Link href="/candidate/resume" className="mt-4 block rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-slate-700">{c.resume ? "Edit resume & documents" : "Build my resume"}</Link>
+    </Card>
   );
 }
 

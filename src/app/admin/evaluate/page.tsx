@@ -5,6 +5,7 @@ import { COURSES, DAILY_INTERVIEW_CAP, SALARY_SLABS, slabById } from "@/lib/conf
 import { BADGE_TIERS, SCORE_LABELS, type BadgeTier, type Candidate, type CourseId, type ScoreKey, type Scores } from "@/lib/types";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { Button, Card, PageHeader, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
+import { ResumeView } from "@/components/ResumeView";
 
 const KEYS = Object.keys(SCORE_LABELS) as ScoreKey[];
 const SCORE_TO_COURSE: Partial<Record<ScoreKey, CourseId>> = { gst: "gst", tds: "tds", tally: "tally", busy: "busy", bookClosing: "closing", technical: "recon" };
@@ -62,7 +63,7 @@ export default function Evaluate() {
 }
 
 function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
-  const { publishEvaluation } = useStore();
+  const { publishEvaluation, updateCandidate } = useStore();
   const init: Scores = c.evaluation?.scores ?? { technical: 3, gst: 3, tds: 3, tally: 3, busy: 3, bookClosing: 3, communication: 3, ownership: 3 };
   const [scores, setScores] = useState<Scores>(init);
   const [tier, setTier] = useState<BadgeTier>(c.evaluation?.tier ?? suggestTier(init));
@@ -107,6 +108,15 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">{c.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>
       </Card>
+
+      <details className="rounded-3xl bg-white ring-1 ring-slate-200">
+        <summary className="cursor-pointer p-5 font-semibold">Resume &amp; document verification ({Object.values(c.resume?.docs ?? {}).filter((d) => d.verified).length}/{Object.keys(c.resume?.docs ?? {}).length} verified)</summary>
+        <div className="p-3 pt-0">
+          {c.resume ? (
+            <ResumeView c={c} onVerify={(docId, v) => updateCandidate(c.id, { resume: { ...c.resume!, docs: { ...c.resume!.docs, [docId]: { ...c.resume!.docs[docId], verified: v } } } })} />
+          ) : <p className="p-4 text-sm text-slate-500">This candidate hasn&apos;t built a resume yet.</p>}
+        </div>
+      </details>
 
       <Card>
         <h3 className="font-semibold">Scores (1 = basic exposure, 5 = independent ownership)</h3>
