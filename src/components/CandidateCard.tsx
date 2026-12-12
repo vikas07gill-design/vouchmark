@@ -1,0 +1,78 @@
+"use client";
+import type { PublicCandidate } from "@/lib/privacy";
+import { slabById } from "@/lib/config";
+import { inr } from "@/lib/format";
+import { Button, Card, Lock, SkillTag, StatusPill, TierBadge, cx } from "./ui";
+
+type Props = {
+  c: PublicCandidate;
+  shortlisted?: boolean;
+  onShortlist?: () => void;
+  onRequestVerification?: () => void;
+  requested?: boolean;
+};
+
+export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerification, requested }: Props) {
+  const tested = c.status === "Tested";
+  const slab = slabById(c.evaluation?.slabId);
+  return (
+    <Card className={cx("flex flex-col gap-4", tested ? "border-emerald-200" : "border-dashed bg-slate-50/60")}>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusPill status={c.status} />
+            {tested && c.evaluation && <TierBadge tier={c.evaluation.tier} />}
+          </div>
+          <h3 className="mt-2 font-semibold text-slate-900">{c.role}</h3>
+          <p className="text-sm text-slate-500">
+            {c.experienceYears} yrs exp · {c.city} · ID {c.id.toUpperCase()}
+          </p>
+        </div>
+      </div>
+
+      {tested && slab ? (
+        <div className="rounded-xl bg-emerald-50 px-3 py-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Verified salary slab</p>
+          <p className="font-semibold text-emerald-900">{slab.label}</p>
+        </div>
+      ) : (
+        <div className="rounded-xl bg-slate-100 px-3 py-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Expected salary (self-declared)</p>
+          <p className="font-semibold text-slate-700">{inr(c.expectedSalary)} / month</p>
+        </div>
+      )}
+
+      <div>
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{tested ? "Verified skills" : "Claimed skills (not verified)"}</p>
+        <div className="flex flex-wrap gap-1.5">{c.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>
+      </div>
+
+      <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
+        <Lock />
+        {c.contact ? (
+          <span className="text-slate-800">{c.contact.fullName} · {c.contact.phone}</span>
+        ) : tested ? (
+          <span>Name, phone, email &amp; resume unlock after shortlist fee</span>
+        ) : (
+          <span>Contact details hidden until this profile is tested</span>
+        )}
+      </div>
+
+      <div className="mt-auto flex gap-2">
+        {tested ? (
+          <Button variant={shortlisted ? "secondary" : "primary"} className="flex-1" onClick={onShortlist}>
+            {shortlisted ? "✓ Shortlisted" : "Add to shortlist"}
+          </Button>
+        ) : c.status === "Pending Review" ? (
+          <p className="flex-1 rounded-lg bg-orange-50 px-3 py-2 text-center text-xs font-medium text-orange-800">
+            Interview scheduled. Badge coming soon.
+          </p>
+        ) : (
+          <Button variant="gold" className="flex-1" onClick={onRequestVerification} disabled={requested}>
+            {requested ? "✓ Verification requested" : "Request verification for this profile"}
+          </Button>
+        )}
+      </div>
+    </Card>
+  );
+}

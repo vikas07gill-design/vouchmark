@@ -1,0 +1,104 @@
+"use client";
+import { useMemo, useState } from "react";
+import { useStore } from "@/lib/store";
+import { toPublic } from "@/lib/privacy";
+import { BADGE_TIERS, type BadgeTier, type Skill } from "@/lib/types";
+import { SALARY_SLABS } from "@/lib/config";
+import { CandidateCard } from "@/components/CandidateCard";
+import { PageHeader, cx } from "@/components/ui";
+
+const CAPS: Skill[] = ["Tally", "Busy", "GST", "TDS", "Book Closing", "Reconciliation"];
+
+export default function TalentPage() {
+  const { db, toggleShortlist, requestVerification, isUnlocked } = useStore();
+  const [view, setView] = useState<"tested" | "all">("tested");
+  const [tiers, setTiers] = useState<BadgeTier[]>([]);
+  const [slab, setSlab] = useState<string>("");
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [city, setCity] = useState("");
+  const [requested, setRequested] = useState<string[]>([]);
+
+  const list = useMemo(() => {
+    return db.candidates
+      .filter((c) => (view === "tested" ? c.status === "Tested" : true))
+      .filter((c) => !tiers.length || (c.evaluation && tiers.includes(c.evaluation.tier)))
+      .filter((c) => {
+        if (!slab) return true;
+        const s = SALARY_SLABS.find((x) => x.id === slab)!;
+        if (c.status === "Tested") return c.evaluation?.slabId === slab;
+        return c.expectedSalary >= s.min && c.expectedSalary <= s.max;
+      })
+      .filter((c) => skills.every((s) => c.skills.includes(s)))
+      .filter((c) => !city || c.city.toLowerCase().includes(city.toLowerCase()))
+      .sort((a, b) => Number(b.status === "Tested") - Number(a.status === "Tested"))
+      .map((c) => toPublic(c, isUnlocked(c.id)));
+  }, [db.candidates, view, tiers, slab, skills, city, isUnlocked]);
+
+  const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+  const testedCount = db.candidates.filter((c) => c.status === "Tested").length;
+
+  return (
+    <div>
+      <PageHeader eyebrow="Talent directory · Accounting & Finance" title="Find verified accountants"
+        sub="Tested profiles show a badge and a verified salary slab. Untested profiles are anonymous previews: contact details stay hidden until we test them." />
+      <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+        <aside className="space-y-6">
+          <div className="grid grid-cols-2 rounded-lg bg-slate-200 p-1 text-sm font-semibold">
+            {(["tested", "all"] as const).map((v) => (
+              <button key={v} onClick={() => setView(v)} className={cx("rounded-md py-1.5", view === v ? "bg-white shadow" : "text-slate-600")}>
+                {v === "tested" ? `Tested only (${testedCount})` : `All (${db.candidates.length})`}
+              </button>
+            ))}
+          </div>
+          <Filter title="Badge tier">
+            {BADGE_TIERS.map((t) => <Check key={t} label={t} on={tiers.includes(t)} onClick={() => setTiers(toggle(tiers, t))} />)}
+          </Filter>
+          <Filter title="Salary slab">
+            <select className="w-full" value={slab} onChange={(e) => setSlab(e.target.value)}>
+              <option value="">Any slab</option>
+              {SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}{s.id === "s40" ? " ★ focus" : ""}</option>)}
+            </select>
+          </Filter>
+          <Filter title="Software & capability">
+            {CAPS.map((s) => <Check key={s} label={s} on={skills.includes(s)} onClick={() => setSkills(toggle(skills, s))} />)}
+          </Filter>
+          <Filter title="City">
+            <input className="w-full" placeholder="e.g. Gurugram" value={city} onChange={(e) => setCity(e.target.value)} />
+          </Filter>
+        </aside>
+        <section>
+          <p className="mb-4 text-sm text-slate-500">{list.length} profile{list.length === 1 ? "" : "s"}</p>
+          {list.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500">No profiles match these filters. Try widening them, or switch to “All”.</p>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {list.map((c) => (
+                <CandidateCard key={c.id} c={c}
+                  shortlisted={db.shortlist.some((s) => s.candidateId === c.id)}
+                  onShortlist={() => toggleShortlist(c.id)}
+                  requested={requested.includes(c.id)}
+                  onRequestVerification={() => { requestVerification(c.id); setRequested([...requested, c.id]); }} />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function Filter({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{title}</p>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
+  );
+}
+function Check({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className={cx("rounded-full px-3 py-1 text-sm ring-1", on ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50")}>
+      {label}
+    </button>
+  );
+}

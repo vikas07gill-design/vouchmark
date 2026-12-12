@@ -1,0 +1,172 @@
+"use client";
+import { useMemo, useState } from "react";
+import { useStore } from "@/lib/store";
+import { COURSES, DAILY_INTERVIEW_CAP, SALARY_SLABS, slabById } from "@/lib/config";
+import { BADGE_TIERS, SCORE_LABELS, type BadgeTier, type Candidate, type CourseId, type ScoreKey, type Scores } from "@/lib/types";
+import { fmtDate, inr, todayISO } from "@/lib/format";
+import { Button, Card, PageHeader, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
+
+const KEYS = Object.keys(SCORE_LABELS) as ScoreKey[];
+const SCORE_TO_COURSE: Partial<Record<ScoreKey, CourseId>> = { gst: "gst", tds: "tds", tally: "tally", busy: "busy", bookClosing: "closing", technical: "recon" };
+
+function suggestTier(s: Scores): BadgeTier {
+  const core = (s.technical + s.gst + s.tds + s.communication + s.ownership) / 5;
+  if (core >= 4.4 && s.bookClosing >= 4 && s.ownership >= 4) return "Top";
+  if (core >= 3.4) return "Mid";
+  return "Starting";
+}
+const tierSlab: Record<BadgeTier, string> = { Starting: "s20", Mid: "s30", Top: "s40" };
+
+export default function Evaluate() {
+  const { ready, db, slotsUsed } = useStore();
+  const [sel, setSel] = useState<string | null>(null);
+  const queue = useMemo(() => {
+    const rank = (c: Candidate) => (c.status === "Pending Review" ? 0 : c.status === "Untested" ? 1 : 2);
+    return [...db.candidates].sort((a, b) => rank(a) - rank(b) || b.verificationRequests - a.verificationRequests);
+  }, [db.candidates]);
+  if (!ready) return null;
+  const current = db.candidates.find((c) => c.id === sel);
+  const today = todayISO();
+
+  return (
+    <div>
+      <PageHeader eyebrow="Internal · Evaluator console" title="Live observation scorecard"
+        sub="Score the candidate during the interview, assign a badge tier, lock the salary slab, prescribe modules and publish." />
+      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+        <aside className="space-y-3">
+          <Card className="bg-slate-900 text-white">
+            <p className="text-xs uppercase text-slate-400">Today&apos;s interview capacity</p>
+            <p className="text-2xl font-bold">{slotsUsed(today)} / {DAILY_INTERVIEW_CAP}</p>
+          </Card>
+          {queue.map((c) => (
+            <button key={c.id} onClick={() => setSel(c.id)}
+              className={cx("w-full rounded-xl border p-3 text-left text-sm", sel === c.id ? "border-slate-900 bg-white ring-2 ring-slate-900" : "border-slate-200 bg-white hover:border-slate-400")}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold">{c.contact.fullName}</span>
+                <StatusPill status={c.status} />
+              </div>
+              <p className="text-slate-500">{c.role} · {c.experienceYears} yrs · {c.city}</p>
+              <p className="mt-1 text-xs text-slate-500">
+                {c.slot && `🗓 ${fmtDate(c.slot.date)} ${c.slot.time} · `}
+                {c.verificationRequests > 0 && `🔥 ${c.verificationRequests} employer request(s) · `}
+                {c.retestRequested && "↻ Re-test requested"}
+                {c.evaluation && !c.retestRequested && `Badge: ${c.evaluation.tier}`}
+              </p>
+            </button>
+          ))}
+        </aside>
+        <section>{current ? <Scorecard key={current.id} c={current} onDone={() => setSel(null)} /> : <Card className="text-center text-slate-500">Pick a candidate from the queue to start scoring.</Card>}</section>
+      </div>
+    </div>
+  );
+}
+
+function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
+  const { publishEvaluation } = useStore();
+  const init: Scores = c.evaluation?.scores ?? { technical: 3, gst: 3, tds: 3, tally: 3, busy: 3, bookClosing: 3, communication: 3, ownership: 3 };
+  const [scores, setScores] = useState<Scores>(init);
+  const [tier, setTier] = useState<BadgeTier>(c.evaluation?.tier ?? suggestTier(init));
+  const [slabId, setSlabId] = useState(c.evaluation?.slabId ?? tierSlab[suggestTier(init)]);
+  const [courses, setCourses] = useState<CourseId[]>(c.gaps.filter((g) => g.mode !== "completed").map((g) => g.courseId));
+  const [notes, setNotes] = useState(c.evaluation?.notes ?? "");
+  const [evaluator, setEvaluator] = useState("R. Mehta");
+  const [done, setDone] = useState(false);
+  const suggested = suggestTier(scores);
+
+  const setScore = (k: ScoreKey, v: number) => {
+    const next = { ...scores, [k]: v };
+    setScores(next);
+    const course = SCORE_TO_COURSE[k];
+    if (course) setCourses((cs) => (v <= 2 ? (cs.includes(course) ? cs : [...cs, course]) : cs.filter((x) => x !== course)));
+  };
+
+  if (done) {
+    return (
+      <Card className="space-y-3 text-center">
+        <p className="text-4xl">✓</p>
+        <h2 className="text-xl font-semibold">Published as a Tested profile</h2>
+        <p className="text-slate-600">{c.contact.fullName} now shows the <b>{tier}</b> badge and <b>{slabById(slabId)?.label}</b> in the talent directory.</p>
+        <Button onClick={onDone}>Back to queue</Button>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <Card>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-semibold">{c.contact.fullName}</h2>
+            <p className="text-sm text-slate-500">{c.role} · {c.experienceYears} yrs · {c.city} · {c.contact.currentEmployer || "—"}</p>
+            <p className="text-sm text-slate-500">{c.contact.phone} · {c.contact.email}</p>
+          </div>
+          <div className="text-right text-sm">
+            <p className="text-slate-500">Expected</p>
+            <p className="font-semibold">{inr(c.expectedSalary)}/mo</p>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">{c.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>
+      </Card>
+
+      <Card>
+        <h3 className="font-semibold">Scores (1 = basic exposure, 5 = independent ownership)</h3>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {KEYS.map((k) => (
+            <div key={k}>
+              <div className="flex justify-between text-sm"><span>{SCORE_LABELS[k]}</span><b>{scores[k]}</b></div>
+              <div className="mt-1 flex gap-1">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button key={n} onClick={() => setScore(k, n)}
+                    className={cx("h-8 flex-1 rounded-md text-sm font-semibold", n <= scores[k] ? (scores[k] >= 4 ? "bg-emerald-500 text-white" : scores[k] >= 3 ? "bg-amber-400" : "bg-rose-400 text-white") : "bg-slate-100 text-slate-400")}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card className="space-y-3">
+          <h3 className="font-semibold">Badge tier</h3>
+          <p className="text-xs text-slate-500">Suggested from scores: <b>{suggested}</b></p>
+          <div className="flex flex-wrap gap-2">
+            {BADGE_TIERS.map((t) => (
+              <button key={t} onClick={() => { setTier(t); setSlabId(tierSlab[t]); }} className={cx("rounded-full p-0.5", tier === t && "ring-2 ring-slate-900")}>
+                <TierBadge tier={t} />
+              </button>
+            ))}
+          </div>
+          <h3 className="pt-2 font-semibold">🔒 Freeze salary slab</h3>
+          <select className="w-full" value={slabId} onChange={(e) => setSlabId(e.target.value)}>
+            {SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+        </Card>
+        <Card className="space-y-2">
+          <h3 className="font-semibold">Prescribe modules</h3>
+          <p className="text-xs text-slate-500">Auto-ticked when a related score is 2 or below.</p>
+          {COURSES.map((co) => (
+            <label key={co.id} className="flex items-center gap-2 font-normal">
+              <input type="checkbox" checked={courses.includes(co.id)} onChange={() => setCourses(courses.includes(co.id) ? courses.filter((x) => x !== co.id) : [...courses, co.id])} />
+              {co.title} <span className="text-xs text-slate-400">({co.hours}h)</span>
+            </label>
+          ))}
+        </Card>
+      </div>
+
+      <Card className="space-y-3">
+        <h3 className="font-semibold">Observation notes (shown to candidate and unlocked employers)</h3>
+        <textarea rows={4} className="w-full" placeholder="What did they do on their own? Where did they need prompting?" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1"><label className="block">Evaluator</label><input value={evaluator} onChange={(e) => setEvaluator(e.target.value)} /></div>
+          <Button disabled={notes.trim().length < 20 || !evaluator} onClick={() => {
+            publishEvaluation(c.id, { date: todayISO(), evaluator, scores, tier, slabId, notes: notes.trim() }, courses);
+            setDone(true);
+          }}>Publish as Tested profile</Button>
+        </div>
+        {notes.trim().length < 20 && <p className="text-xs text-slate-500">Write at least a couple of sentences of notes to publish.</p>}
+      </Card>
+    </div>
+  );
+}

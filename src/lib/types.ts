@@ -1,0 +1,83 @@
+// Core domain types. Chapters (departments) are an enum so new ones can be
+// added later without changing components.
+export type Chapter = "finance" | "sales" | "operations" | "hr" | "tech";
+
+export const CHAPTERS: { id: Chapter; label: string; live: boolean }[] = [
+  { id: "finance", label: "Accounting & Finance", live: true },
+  { id: "sales", label: "Sales", live: false },
+  { id: "operations", label: "Operations", live: false },
+  { id: "hr", label: "HR & People", live: false },
+  { id: "tech", label: "Technology", live: false },
+];
+
+export type Region = { country: string; currency: string; locale: string };
+export const DEFAULT_REGION: Region = { country: "India", currency: "INR", locale: "en-IN" };
+
+export type BadgeTier = "Starting" | "Mid" | "Top";
+export const BADGE_TIERS: BadgeTier[] = ["Starting", "Mid", "Top"];
+
+export type ProfileStatus = "Untested" | "Pending Review" | "Tested";
+
+export type Skill = "Tally" | "Busy" | "Excel" | "GST" | "TDS" | "Book Closing" | "Reconciliation" | "Entry Work";
+export const SKILLS: Skill[] = ["Tally", "Busy", "Excel", "GST", "TDS", "Book Closing", "Reconciliation", "Entry Work"];
+
+export type SalarySlab = { id: string; min: number; max: number; label: string };
+
+export type ScoreKey = "technical" | "gst" | "tds" | "tally" | "busy" | "bookClosing" | "communication" | "ownership";
+export const SCORE_LABELS: Record<ScoreKey, string> = {
+  technical: "Accounting fundamentals",
+  gst: "GST filing",
+  tds: "TDS returns",
+  tally: "Tally workflows",
+  busy: "Busy workflows",
+  bookClosing: "Book closing / finalisation",
+  communication: "Communication & clarity",
+  ownership: "Independent ownership",
+};
+export type Scores = Record<ScoreKey, number>; // 1-5
+
+export type CourseId = "gst" | "tds" | "tally" | "busy" | "closing" | "recon";
+export type Course = { id: CourseId; title: string; hours: number; covers: string };
+
+export type GapItem = { courseId: CourseId; mode: "not-started" | "self-study" | "enrolled" | "completed" };
+
+export type Evaluation = {
+  date: string;
+  evaluator: string;
+  scores: Scores;
+  tier: BadgeTier;
+  slabId: string;
+  notes: string;
+};
+
+// Private contact details. Never rendered unless the profile is Tested AND
+// the viewing employer has unlocked it.
+export type Contact = { fullName: string; phone: string; email: string; currentEmployer: string; resumeFile: string };
+
+export type Candidate = {
+  id: string;
+  chapter: Chapter;
+  role: string;
+  city: string;
+  experienceYears: number;
+  skills: Skill[];
+  expectedSalary: number; // monthly
+  status: ProfileStatus;
+  contact: Contact;
+  slot?: { date: string; time: string };
+  evaluation?: Evaluation;
+  gaps: GapItem[];
+  retestRequested?: boolean;
+  verificationRequests: number; // employers asking us to test this profile
+  createdAt: string;
+};
+
+export type ShortlistStatus = "Shortlisted" | "Unlocked" | "Hired";
+export type ShortlistEntry = { candidateId: string; status: ShortlistStatus; addedAt: string; unlockedAt?: string };
+
+export type DbState = {
+  version: number;
+  candidates: Candidate[];
+  shortlist: ShortlistEntry[];
+  myCandidateId?: string; // the candidate "logged in" on this browser (demo)
+};

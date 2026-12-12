@@ -1,0 +1,58 @@
+import type { Candidate, DbState, Scores } from "./types";
+
+const s = (t: number, g: number, d: number, ta: number, b: number, bc: number, c: number, o: number): Scores => ({
+  technical: t, gst: g, tds: d, tally: ta, busy: b, bookClosing: bc, communication: c, ownership: o,
+});
+
+const base = { chapter: "finance" as const, verificationRequests: 0, gaps: [] };
+
+export const SEED_CANDIDATES: Candidate[] = [
+  { ...base, id: "vm101", role: "Senior Accountant", city: "Gurugram", experienceYears: 6, skills: ["Tally", "Excel", "GST", "TDS", "Book Closing", "Reconciliation"], expectedSalary: 48000, status: "Tested",
+    contact: { fullName: "Neha Arora", phone: "+91 98110 23456", email: "neha.arora@example.in", currentEmployer: "Kapoor & Associates (CA firm)", resumeFile: "neha-arora-cv.pdf" },
+    evaluation: { date: "2026-11-28", evaluator: "R. Mehta", scores: s(5, 5, 4, 5, 3, 5, 4, 5), tier: "Top", slabId: "s40", notes: "Closed FY25 books for 3 SME clients on her own. Walked through GSTR-2B vs books mismatch and ITC reversal without prompting. Clear communicator, ready to own the finance desk of a ₹20–50 Cr company." }, createdAt: "2026-11-20" },
+  { ...base, id: "vm102", role: "Accountant", city: "Delhi", experienceYears: 4, skills: ["Tally", "Busy", "GST", "TDS", "Reconciliation", "Entry Work"], expectedSalary: 42000, status: "Tested",
+    contact: { fullName: "Rohit Sharma", phone: "+91 98731 55120", email: "rohit.s@example.in", currentEmployer: "Shree Balaji Traders", resumeFile: "rohit-sharma-cv.pdf" },
+    evaluation: { date: "2026-11-30", evaluator: "R. Mehta", scores: s(4, 4, 4, 4, 5, 3, 4, 3), tier: "Mid", slabId: "s40", notes: "Strong in Busy and monthly GST/TDS cycle. Has supported year-end closing but not led it. Recommended closing module to move to Top." },
+    gaps: [{ courseId: "closing", mode: "enrolled" }], createdAt: "2026-11-22" },
+  { ...base, id: "vm103", role: "Accounts Executive", city: "Noida", experienceYears: 2, skills: ["Tally", "Excel", "GST", "Entry Work"], expectedSalary: 26000, status: "Tested",
+    contact: { fullName: "Pooja Verma", phone: "+91 99580 11223", email: "pooja.v@example.in", currentEmployer: "Metro Auto Parts", resumeFile: "pooja-verma-cv.pdf" },
+    evaluation: { date: "2026-12-02", evaluator: "S. Iyer", scores: s(3, 3, 2, 4, 1, 2, 4, 3), tier: "Starting", slabId: "s20", notes: "Accurate voucher entry and GSTR-1 prep. TDS and reconciliation exposure is limited. Good attitude, picks up quickly." },
+    gaps: [{ courseId: "tds", mode: "self-study" }, { courseId: "recon", mode: "not-started" }], createdAt: "2026-11-25" },
+  { ...base, id: "vm104", role: "Senior Accountant", city: "Mumbai", experienceYears: 8, skills: ["Tally", "Excel", "GST", "TDS", "Book Closing", "Reconciliation"], expectedSalary: 55000, status: "Tested",
+    contact: { fullName: "Imran Shaikh", phone: "+91 98200 44781", email: "imran.shaikh@example.in", currentEmployer: "Coastal Logistics Pvt Ltd", resumeFile: "imran-shaikh-cv.pdf" },
+    evaluation: { date: "2026-11-26", evaluator: "S. Iyer", scores: s(5, 5, 5, 5, 2, 5, 5, 5), tier: "Top", slabId: "s50", notes: "Handles statutory audit support and finalisation end to end. Explained TDS correction returns and 26AS matching clearly. Busy exposure is minimal." }, createdAt: "2026-11-18" },
+  { ...base, id: "vm105", role: "Accountant", city: "Jaipur", experienceYears: 3, skills: ["Busy", "Excel", "GST", "TDS", "Entry Work"], expectedSalary: 32000, status: "Tested",
+    contact: { fullName: "Ankit Jain", phone: "+91 94140 77812", email: "ankit.jain@example.in", currentEmployer: "Jain Textiles", resumeFile: "ankit-jain-cv.pdf" },
+    evaluation: { date: "2026-12-03", evaluator: "R. Mehta", scores: s(4, 4, 3, 2, 5, 2, 3, 3), tier: "Mid", slabId: "s30", notes: "Very fluent in Busy for billing and inventory. GST returns done monthly. Needs Tally and closing practice for wider fit." },
+    gaps: [{ courseId: "tally", mode: "not-started" }, { courseId: "closing", mode: "not-started" }], createdAt: "2026-11-27" },
+  { ...base, id: "vm106", role: "Accountant", city: "Pune", experienceYears: 5, skills: ["Tally", "Excel", "GST", "TDS", "Reconciliation", "Book Closing"], expectedSalary: 45000, status: "Tested",
+    contact: { fullName: "Sneha Kulkarni", phone: "+91 98902 33019", email: "sneha.k@example.in", currentEmployer: "Deshpande & Co. (CA firm)", resumeFile: "sneha-kulkarni-cv.pdf" },
+    evaluation: { date: "2026-12-05", evaluator: "S. Iyer", scores: s(4, 5, 4, 5, 2, 4, 4, 4), tier: "Top", slabId: "s40", notes: "Manages GST for 12 clients at a CA firm, independently prepares monthly MIS and quarter-end closing. Strong fit for ₹40–50k mid-level roles." }, createdAt: "2026-11-29" },
+  { ...base, id: "vm107", role: "Accountant", city: "Ahmedabad", experienceYears: 4, skills: ["Tally", "GST", "TDS", "Reconciliation"], expectedSalary: 40000, status: "Tested",
+    contact: { fullName: "Karan Patel", phone: "+91 97250 66431", email: "karan.p@example.in", currentEmployer: "Patel Pharma Distributors", resumeFile: "karan-patel-cv.pdf" },
+    evaluation: { date: "2026-12-06", evaluator: "R. Mehta", scores: s(4, 4, 4, 4, 2, 3, 3, 4), tier: "Mid", slabId: "s40", notes: "Reliable on monthly compliance and vendor reconciliations. Communication is adequate. Closing exposure is assisted, not owned." }, createdAt: "2026-12-01" },
+  // Pending review: interview booked, not yet scored
+  { ...base, id: "vm108", role: "Accountant", city: "Chandigarh", experienceYears: 5, skills: ["Tally", "Busy", "GST", "TDS", "Book Closing"], expectedSalary: 46000, status: "Pending Review",
+    contact: { fullName: "Gurpreet Singh", phone: "+91 98140 90876", email: "gurpreet.s@example.in", currentEmployer: "Punjab Agro Foods", resumeFile: "gurpreet-singh-cv.pdf" },
+    slot: { date: "2026-12-14", time: "11:00" }, verificationRequests: 2, createdAt: "2026-12-08" },
+  { ...base, id: "vm109", role: "Senior Accountant", city: "Bengaluru", experienceYears: 7, skills: ["Tally", "Excel", "GST", "TDS", "Book Closing", "Reconciliation"], expectedSalary: 50000, status: "Pending Review",
+    contact: { fullName: "Divya Reddy", phone: "+91 99000 12874", email: "divya.r@example.in", currentEmployer: "Sai Infra Projects", resumeFile: "divya-reddy-cv.pdf" },
+    slot: { date: "2026-12-14", time: "15:00" }, createdAt: "2026-12-09" },
+  // Untested listings
+  { ...base, id: "vm110", role: "Accountant", city: "Lucknow", experienceYears: 3, skills: ["Tally", "GST", "Entry Work"], expectedSalary: 30000, status: "Untested",
+    contact: { fullName: "Amit Srivastava", phone: "+91 94150 33671", email: "amit.sri@example.in", currentEmployer: "Awadh Hardware", resumeFile: "amit-cv.pdf" }, verificationRequests: 1, createdAt: "2026-12-07" },
+  { ...base, id: "vm111", role: "Accountant", city: "Hyderabad", experienceYears: 5, skills: ["Tally", "Busy", "GST", "TDS", "Reconciliation", "Book Closing"], expectedSalary: 45000, status: "Untested",
+    contact: { fullName: "Mohammed Faizan", phone: "+91 98490 22145", email: "faizan.m@example.in", currentEmployer: "Deccan Electricals", resumeFile: "faizan-cv.pdf" }, createdAt: "2026-12-10" },
+  { ...base, id: "vm112", role: "Accounts Executive", city: "Kolkata", experienceYears: 1, skills: ["Tally", "Excel", "Entry Work"], expectedSalary: 20000, status: "Untested",
+    contact: { fullName: "Riya Das", phone: "+91 98300 44512", email: "riya.das@example.in", currentEmployer: "Das Printers", resumeFile: "riya-cv.pdf" }, createdAt: "2026-12-10" },
+  { ...base, id: "vm113", role: "Senior Accountant", city: "Indore", experienceYears: 9, skills: ["Tally", "Busy", "Excel", "GST", "TDS", "Book Closing", "Reconciliation"], expectedSalary: 52000, status: "Untested",
+    contact: { fullName: "Vikram Joshi", phone: "+91 94250 66780", email: "vikram.j@example.in", currentEmployer: "Malwa Steel", resumeFile: "vikram-cv.pdf" }, verificationRequests: 3, createdAt: "2026-12-11" },
+  { ...base, id: "vm114", role: "Accountant", city: "Gurugram", experienceYears: 4, skills: ["Tally", "GST", "TDS", "Reconciliation"], expectedSalary: 40000, status: "Untested",
+    contact: { fullName: "Simran Kaur", phone: "+91 98100 55432", email: "simran.k@example.in", currentEmployer: "NextGen Retail", resumeFile: "simran-cv.pdf" }, createdAt: "2026-12-11" },
+];
+
+export const SEED_STATE: DbState = {
+  version: 1,
+  candidates: SEED_CANDIDATES,
+  shortlist: [{ candidateId: "vm106", status: "Shortlisted", addedAt: "2026-12-10" }],
+};

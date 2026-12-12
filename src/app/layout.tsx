@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+import { StoreProvider } from "@/lib/store";
+import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
+
+const inter = Inter({ subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: "VouchMark · Verified Accountants, Transparent Salaries",
+  description: "Hire tested, badged accountants for GST, TDS, Tally, Busy and book closing. Every badge comes with a verified salary slab.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-IN">
+      <body className={`${inter.className} min-h-screen bg-slate-50 text-slate-900 antialiased`}>
+        <StoreProvider>
+          <Nav />
+          <main className="mx-auto max-w-7xl px-4 py-10">{children}</main>
+          <Footer />
+        </StoreProvider>
+      </body>
+    </html>
+  );
+}
