@@ -1,12 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { Candidate, CourseId, DbState, Evaluation, GapItem, ShortlistEntry } from "./types";
+import type { Candidate, CourseId, DbState, Evaluation, GapItem, Requirement, ShortlistEntry } from "./types";
 import { SEED_STATE } from "./seed";
 import { DAILY_INTERVIEW_CAP } from "./config";
 import { todayISO } from "./format";
 
-const KEY = "grammerflow-db-v1";
+const KEY = "grammerflow-db-v2";
 
 type Store = {
   ready: boolean;
@@ -28,6 +28,7 @@ type Store = {
   shortlistEntry: (id: string) => ShortlistEntry | undefined;
   signOutCandidate: () => void;
   signInAs: (id: string) => void;
+  addRequirement: (r: Omit<Requirement, "id" | "createdAt">) => void;
   reset: () => void;
 };
 
@@ -121,6 +122,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       shortlistEntry: entry,
       signOutCandidate: () => setDb((d) => ({ ...d, myCandidateId: undefined })),
       signInAs: (id) => setDb((d) => ({ ...d, myCandidateId: id })),
+      addRequirement: (r) =>
+        setDb((d) => ({ ...d, requirements: [{ ...r, id: `rq${Date.now()}`, createdAt: todayISO() }, ...(d.requirements ?? [])] })),
       reset: () => setDb(SEED_STATE),
     };
   }, [db, ready, patchCandidate, slotsUsed, slotTaken]);

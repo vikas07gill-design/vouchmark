@@ -32,7 +32,7 @@ export function StatusPill({ status }: { status: ProfileStatus }) {
 }
 
 export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cx("rounded-2xl border border-slate-200 bg-white p-5 shadow-sm", className)}>{children}</div>;
+  return <div className={cx("rounded-3xl border border-slate-200 bg-white p-6 shadow-sm", className)}>{children}</div>;
 }
 
 export function Button({
@@ -45,7 +45,7 @@ export function Button({
     gold: "bg-amber-500 text-slate-900 hover:bg-amber-400 disabled:bg-amber-200",
   }[variant];
   return (
-    <button {...rest} className={cx("inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed", v, className)}>
+    <button {...rest} className={cx("inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed", v, className)}>
       {children}
     </button>
   );

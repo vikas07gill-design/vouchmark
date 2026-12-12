@@ -1,0 +1,117 @@
+"use client";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { useStore } from "@/lib/store";
+import { SALARY_SLABS } from "@/lib/config";
+import type { Skill } from "@/lib/types";
+import { Card, PageHeader, TierBadge, cx } from "@/components/ui";
+
+const ROLES = ["Accounts Executive", "Accountant", "Senior Accountant", "Accounts Manager"];
+const EXP = [
+  { id: "0-2", label: "0–2 yrs", min: 0, max: 2, base: 0 },
+  { id: "2-4", label: "2–4 yrs", min: 2, max: 4, base: 1 },
+  { id: "4-7", label: "4–7 yrs", min: 4, max: 7, base: 2 },
+  { id: "7+", label: "7+ yrs", min: 7, max: 40, base: 3 },
+];
+const METROS = ["Mumbai", "Delhi", "Gurugram", "Noida", "Bengaluru", "Pune", "Hyderabad", "Chennai", "Kolkata", "Ahmedabad"];
+const PREMIUM: Skill[] = ["GST", "TDS", "Book Closing"];
+
+export default function SalaryGuide() {
+  const { db } = useStore();
+  const [role, setRole] = useState("Accountant");
+  const [exp, setExp] = useState("4-7");
+  const [metro, setMetro] = useState(true);
+  const [skills, setSkills] = useState<Skill[]>(["Tally", "GST", "TDS"]);
+
+  const e = EXP.find((x) => x.id === exp)!;
+  const roleBump = role === "Senior Accountant" || role === "Accounts Manager" ? 1 : role === "Accounts Executive" ? -1 : 0;
+  const skillBump = PREMIUM.every((s) => skills.includes(s)) ? 1 : 0;
+  const idx = Math.max(0, Math.min(SALARY_SLABS.length - 1, e.base + roleBump + skillBump - (metro ? 0 : 1)));
+  const slab = SALARY_SLABS[idx];
+
+  const peers = useMemo(
+    () => db.candidates.filter((c) => c.status === "Tested" && c.experienceYears >= e.min && c.experienceYears < e.max + (e.id === "7+" ? 1 : 0)),
+    [db.candidates, e],
+  );
+  const tierCounts = (["Starting", "Mid", "Top"] as const).map((t) => [t, db.candidates.filter((c) => c.evaluation?.tier === t)] as const);
+
+  return (
+    <div>
+      <PageHeader eyebrow="Salary Guide · Accounting & Finance" title="What should an accountant earn?"
+        sub="Pick a role, experience and skills to see the verified salary slab for that profile in India. Based on our evaluations and slab rules." />
+      <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <Card className="space-y-6">
+          <Choice label="Role" opts={ROLES} value={role} onChange={setRole} />
+          <Choice label="Experience" opts={EXP.map((x) => x.label)} value={e.label} onChange={(l) => setExp(EXP.find((x) => x.label === l)!.id)} />
+          <Choice label="City type" opts={["Metro / Tier 1", "Tier 2 / 3"]} value={metro ? "Metro / Tier 1" : "Tier 2 / 3"} onChange={(v) => setMetro(v.startsWith("Metro"))} />
+          <div>
+            <p className="mb-2 text-sm font-semibold text-slate-700">Hands-on skills</p>
+            <div className="flex flex-wrap gap-2">
+              {(["Tally", "Busy", "Excel", "GST", "TDS", "Book Closing", "Reconciliation"] as Skill[]).map((s) => (
+                <button key={s} onClick={() => setSkills(skills.includes(s) ? skills.filter((x) => x !== s) : [...skills, s])}
+                  className={cx("rounded-full px-3 py-1.5 text-sm ring-1", skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>{s}</button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-slate-500">GST + TDS + Book Closing together move a profile up one slab.</p>
+          </div>
+        </Card>
+
+        <div className="space-y-6">
+          <div className="rounded-3xl bg-slate-950 p-8 text-white">
+            <p className="text-sm text-slate-400">{role} · {e.label} · {metro ? "Metro" : "Tier 2/3"}</p>
+            <p className="mt-2 text-4xl font-extrabold text-amber-300">{slab.label.replace(" / month", "")}</p>
+            <p className="text-slate-400">per month · verified slab</p>
+            <div className="mt-6 flex gap-1.5">
+              {SALARY_SLABS.map((s, i) => <div key={s.id} className={cx("h-2 flex-1 rounded-full", i === idx ? "bg-amber-400" : "bg-white/15")} />)}
+            </div>
+            <div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>₹20k</span><span>₹65k</span></div>
+            <p className="mt-6 text-sm text-slate-300">Annual CTC ≈ <b className="text-white">₹{((slab.min * 12) / 100000).toFixed(1)}–{((slab.max * 12) / 100000).toFixed(1)} lakh</b></p>
+          </div>
+          <Card>
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold">Tested accountants with {e.label}</h2>
+              <Link href="/talent" className="text-sm font-semibold text-amber-700">See all →</Link>
+            </div>
+            {peers.length === 0 ? <p className="mt-3 text-sm text-slate-500">None tested in this band yet.</p> : (
+              <ul className="mt-3 divide-y divide-slate-100">
+                {peers.map((p) => (
+                  <li key={p.id} className="flex items-center justify-between py-2.5 text-sm">
+                    <Link href={`/talent/${p.id}`} className="hover:underline">{p.role} · {p.experienceYears} yrs · {p.city}</Link>
+                    <span className="flex items-center gap-2">{p.evaluation && <TierBadge tier={p.evaluation.tier} />}<b>{SALARY_SLABS.find((s) => s.id === p.evaluation?.slabId)?.label.replace(" / month", "")}</b></span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+      </div>
+
+      <div className="mt-10 grid gap-4 sm:grid-cols-3">
+        {tierCounts.map(([t, list]) => {
+          const avg = list.length ? Math.round(list.reduce((a, c) => { const s = SALARY_SLABS.find((x) => x.id === c.evaluation?.slabId)!; return a + (s.min + s.max) / 2; }, 0) / list.length / 1000) : 0;
+          return (
+            <Card key={t}>
+              <TierBadge tier={t} />
+              <p className="mt-3 text-3xl font-extrabold">{avg ? `₹${avg}k` : "—"}</p>
+              <p className="text-sm text-slate-500">average mid-slab · {list.length} tested</p>
+            </Card>
+          );
+        })}
+      </div>
+      <p className="mt-4 text-xs text-slate-400">Demo figures from sample data. Metro list: {METROS.join(", ")}.</p>
+    </div>
+  );
+}
+
+function Choice({ label, opts, value, onChange }: { label: string; opts: string[]; value: string; onChange: (v: string) => void }) {
+  return (
+    <div>
+      <p className="mb-2 text-sm font-semibold text-slate-700">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        {opts.map((o) => (
+          <button key={o} onClick={() => onChange(o)} className={cx("rounded-full px-3.5 py-1.5 text-sm ring-1", value === o ? "bg-amber-400 font-semibold ring-amber-500" : "bg-white ring-slate-300 hover:bg-slate-50")}>{o}</button>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -75,8 +75,24 @@ export type Candidate = {
 export type ShortlistStatus = "Shortlisted" | "Unlocked" | "Hired";
 export type ShortlistEntry = { candidateId: string; status: ShortlistStatus; addedAt: string; unlockedAt?: string };
 
+export type Requirement = {
+  id: string;
+  company: string;
+  city: string;
+  role: string;
+  tier: BadgeTier | "Any";
+  slabId: string;
+  skills: Skill[];
+  openings: number;
+  urgency: "Immediate" | "Within 30 days" | "Exploring";
+  contactName: string;
+  phone: string;
+  createdAt: string;
+};
+
 export type DbState = {
   version: number;
+  requirements: Requirement[];
   candidates: Candidate[];
   shortlist: ShortlistEntry[];
   myCandidateId?: string; // the candidate "logged in" on this browser (demo)

@@ -1,20 +1,42 @@
 "use client";
-import { BRAND, DOMAIN } from "@/lib/config";
+import Link from "next/link";
+import { DOMAIN } from "@/lib/config";
 import { useStore } from "@/lib/store";
+import { Logo } from "./Nav";
 
 export function Footer() {
   const { reset } = useStore();
   return (
-    <footer className="mt-20 border-t border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-slate-500">
-        <p>© 2026 {BRAND} · {DOMAIN} · Chapter 1: Accounting &amp; Finance</p>
-        <p className="flex items-center gap-3">
-          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Demo mode · sample data</span>
-          <button className="underline hover:text-slate-800" onClick={() => { if (window.confirm("Reset all demo data to the starting sample?")) reset(); }}>
-            Reset demo data
-          </button>
-        </p>
+    <footer className="mt-24 border-t border-slate-200 bg-white">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-3">
+          <Logo />
+          <p className="text-sm text-slate-500">Verified accountants. Transparent salaries. Built for Indian SMEs and CA firms.</p>
+        </div>
+        <FooterCol title="Employers" links={[["/talent", "Find Talent"], ["/salary", "Salary Guide"], ["/employer/post", "Post a Requirement"], ["/employer/shortlist", "My Shortlist"]]} />
+        <FooterCol title="Accountants" links={[["/candidate/onboarding", "Get Verified"], ["/candidate/dashboard", "My Dashboard"], ["/salary", "Check your market salary"]]} />
+        <FooterCol title="Team" links={[["/admin/evaluate", "Evaluator console"]]} />
+      </div>
+      <div className="border-t border-slate-100">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500">
+          <p>© 2026 {DOMAIN} · Chapter 1: Accounting &amp; Finance</p>
+          <p className="flex items-center gap-3">
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Demo · sample data</span>
+            <button className="underline hover:text-slate-800" onClick={() => { if (window.confirm("Reset all demo data to the starting sample?")) reset(); }}>Reset demo data</button>
+          </p>
+        </div>
       </div>
     </footer>
+  );
+}
+
+function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
+  return (
+    <div>
+      <p className="mb-3 text-sm font-semibold text-slate-900">{title}</p>
+      <ul className="space-y-2 text-sm text-slate-500">
+        {links.map(([h, l]) => <li key={h + l}><Link href={h} className="hover:text-slate-900">{l}</Link></li>)}
+      </ul>
+    </div>
   );
 }

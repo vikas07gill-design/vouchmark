@@ -52,7 +52,8 @@ export const SEED_CANDIDATES: Candidate[] = [
 ];
 
 export const SEED_STATE: DbState = {
-  version: 1,
+  version: 2,
+  requirements: [],
   candidates: SEED_CANDIDATES,
   shortlist: [{ candidateId: "vm106", status: "Shortlisted", addedAt: "2026-12-10" }],
 };

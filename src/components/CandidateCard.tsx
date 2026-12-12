@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import type { PublicCandidate } from "@/lib/privacy";
 import { slabById } from "@/lib/config";
 import { inr } from "@/lib/format";
@@ -16,14 +17,14 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
   const tested = c.status === "Tested";
   const slab = slabById(c.evaluation?.slabId);
   return (
-    <Card className={cx("flex flex-col gap-4", tested ? "border-emerald-200" : "border-dashed bg-slate-50/60")}>
+    <Card className={cx("flex flex-col gap-4 transition hover:-translate-y-0.5 hover:shadow-lg", tested ? "border-emerald-200" : "border-dashed bg-slate-50/60")}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={c.status} />
             {tested && c.evaluation && <TierBadge tier={c.evaluation.tier} />}
           </div>
-          <h3 className="mt-2 font-semibold text-slate-900">{c.role}</h3>
+          <Link href={`/talent/${c.id}`} className="mt-2 block font-semibold text-slate-900 hover:underline">{c.role}</Link>
           <p className="text-sm text-slate-500">
             {c.experienceYears} yrs exp · {c.city} · ID {c.id.toUpperCase()}
           </p>
@@ -59,6 +60,7 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
       </div>
 
       <div className="mt-auto flex gap-2">
+        <Link href={`/talent/${c.id}`} className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">View</Link>
         {tested ? (
           <Button variant={shortlisted ? "secondary" : "primary"} className="flex-1" onClick={onShortlist}>
             {shortlisted ? "✓ Shortlisted" : "Add to shortlist"}
