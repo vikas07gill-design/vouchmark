@@ -21,7 +21,7 @@ export function Nav() {
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
         <Link href="/" className="flex items-center gap-2 font-bold text-slate-900">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-slate-900 text-amber-400">V✓</span>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-slate-900 text-amber-400">G✓</span>
           {BRAND}
         </Link>
         <nav className="flex flex-1 flex-wrap gap-1 text-sm">

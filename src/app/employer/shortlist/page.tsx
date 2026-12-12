@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { toPublic } from "@/lib/privacy";
-import { PLACEMENT_FEE_PCT, REPLACEMENT_DAYS, UNLOCK_FEE, slabById } from "@/lib/config";
+import { BRAND, PLACEMENT_FEE_PCT, REPLACEMENT_DAYS, UNLOCK_FEE, slabById } from "@/lib/config";
 import { fmtDate, inr } from "@/lib/format";
 import { Button, Card, Lock, PageHeader, SkillTag, TierBadge } from "@/components/ui";
 
@@ -96,7 +96,7 @@ export default function Shortlist() {
               <li><b className="text-slate-900">{PLACEMENT_FEE_PCT}% of annual CTC</b> (about one month&apos;s salary) when you hire.</li>
               <li>The {inr(UNLOCK_FEE)} is <b className="text-slate-900">fully adjusted</b> against the placement fee.</li>
               <li><b className="text-slate-900">{REPLACEMENT_DAYS}-day replacement guarantee:</b> if the hire leaves or is let go for performance, we find a replacement at no extra fee.</li>
-              <li>Hiring an unlocked candidate outside {`VouchMark`} still attracts the placement fee under the agreement.</li>
+              <li>Hiring an unlocked candidate outside {BRAND} still attracts the placement fee under the agreement.</li>
             </ul>
           </Card>
         </aside>

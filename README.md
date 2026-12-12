@@ -1,4 +1,4 @@
-# VouchMark (grammerflow.com)
+# Grammerflow (grammerflow.com)
 
 Verified skill badges, locked salary slabs and placement for accountants. Chapter 1: Accounting & Finance (India, INR).
 

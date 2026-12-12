@@ -1,6 +1,6 @@
 import type { Course, SalarySlab } from "./types";
 
-export const BRAND = "VouchMark";
+export const BRAND = "Grammerflow";
 export const DOMAIN = "grammerflow.com";
 export const DAILY_INTERVIEW_CAP = 5;
 export const UNLOCK_FEE = 5000;

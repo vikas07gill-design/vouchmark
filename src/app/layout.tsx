@@ -8,7 +8,7 @@ import { Footer } from "@/components/Footer";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "VouchMark · Verified Accountants, Transparent Salaries",
+  title: "Grammerflow · Verified Accountants, Transparent Salaries",
   description: "Hire tested, badged accountants for GST, TDS, Tally, Busy and book closing. Every badge comes with a verified salary slab.",
 };
 
