@@ -19,7 +19,7 @@ export const SEED_CANDIDATES: Candidate[] = [
         { id: "j1", company: "Kapoor & Associates (CA firm)", title: "Senior Accountant", from: "2022-04", to: "", duties: "GST and TDS compliance for 25 clients. Year-end finalisation and audit support for 3 SMEs.", docIds: { joining: "d3", payslip: "d4" } },
         { id: "j2", company: "Arora Trading Co.", title: "Accountant", from: "2019-06", to: "2022-03", duties: "Tally entries, bank reconciliation, monthly GSTR-1/3B.", docIds: { joining: "d5", relieving: "d6", experience: "d7" } },
       ],
-      certifications: ["Tally Prime Certified", "GST Practitioner course"], languages: ["Hindi", "English"],
+      certifications: ["Tally Prime Certified", "GST Practitioner course"], languages: ["Hindi", "English"], noticePeriod: "30 days", showContact: true,
     }, [sd("d1", "certificate"), sd("d2", "certificate"), sd("d3", "joining"), sd("d4", "payslip", false), sd("d5", "joining"), sd("d6", "relieving"), sd("d7", "experience")]),
     evaluation: { date: "2026-11-28", evaluator: "R. Mehta", scores: s(5, 5, 4, 5, 3, 5, 4, 5), tier: "Top", slabId: "s40", notes: "Closed FY25 books for 3 SME clients on her own. Walked through GSTR-2B vs books mismatch and ITC reversal without prompting. Clear communicator, ready to own the finance desk of a ₹20–50 Cr company." }, createdAt: "2026-11-20" },
   { ...base, id: "vm102", role: "Accountant", city: "Delhi", experienceYears: 4, skills: ["Tally", "Busy", "GST", "TDS", "Reconciliation", "Entry Work"], expectedSalary: 42000, status: "Tested",
@@ -28,7 +28,7 @@ export const SEED_CANDIDATES: Candidate[] = [
       summary: "Accountant with 4 years in trading businesses. Strong in Busy, monthly GST and TDS.",
       education: [{ id: "e1", degree: "B.Com", institute: "IGNOU", year: "2020", score: "61%", certDocId: "r1" }],
       jobs: [{ id: "j1", company: "Shree Balaji Traders", title: "Accountant", from: "2021-01", to: "", duties: "Busy billing and inventory, GSTR-1/3B, TDS 26Q, vendor reconciliations.", docIds: { joining: "r2" } }],
-      certifications: ["Busy Accounting Certified"], languages: ["Hindi", "English", "Punjabi"],
+      certifications: ["Busy Accounting Certified"], languages: ["Hindi", "English", "Punjabi"], noticePeriod: "Immediate joiner", showContact: true,
     }, [sd("r1", "certificate"), sd("r2", "joining", false)]),
     evaluation: { date: "2026-11-30", evaluator: "R. Mehta", scores: s(4, 4, 4, 4, 5, 3, 4, 3), tier: "Mid", slabId: "s40", notes: "Strong in Busy and monthly GST/TDS cycle. Has supported year-end closing but not led it. Recommended closing module to move to Top." },
     gaps: [{ courseId: "closing", mode: "enrolled" }], createdAt: "2026-11-22" },
@@ -70,7 +70,7 @@ export const SEED_CANDIDATES: Candidate[] = [
 ];
 
 export const SEED_STATE: DbState = {
-  version: 4,
+  version: 5,
   requirements: [
     { id: "rq1", company: "Sharma & Co. Chartered Accountants", city: "Delhi", role: "Accountant", tier: "Mid", slabId: "s40", skills: ["Tally", "GST", "TDS"], openings: 2, urgency: "Immediate", contactName: "A. Sharma", phone: "+91 98100 00000", createdAt: "2026-12-10" },
     { id: "rq2", company: "Northline Logistics", city: "Gurugram", role: "Senior Accountant", tier: "Top", slabId: "s40", skills: ["Tally", "GST", "TDS", "Book Closing"], openings: 1, urgency: "Within 30 days", contactName: "P. Nair", phone: "+91 98100 00001", createdAt: "2026-12-11" },

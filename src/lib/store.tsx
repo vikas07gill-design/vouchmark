@@ -6,7 +6,7 @@ import { SEED_STATE } from "./seed";
 import { DAILY_INTERVIEW_CAP } from "./config";
 import { todayISO } from "./format";
 
-const KEY = "grammerflow-db-v4";
+const KEY = "grammerflow-db-v5";
 
 type Store = {
   ready: boolean;

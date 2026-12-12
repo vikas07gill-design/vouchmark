@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { Button, Card, Lock } from "@/components/ui";
+import { Card, Lock } from "@/components/ui";
 import { ResumeView } from "@/components/ResumeView";
 
 // Employer view of a resume + document vault. Only available once the employer has unlocked the candidate.
@@ -25,9 +25,8 @@ export default function EmployerResume() {
     <div className="mx-auto max-w-3xl space-y-3">
       <div className="no-print flex items-center justify-between">
         <Link href="/employer/shortlist" className="text-sm text-slate-500">← Shortlist</Link>
-        <Button onClick={() => window.print()}>Download PDF</Button>
       </div>
-      <ResumeView c={c} />
+      <ResumeView c={c} mode="employer" />
     </div>
   );
 }

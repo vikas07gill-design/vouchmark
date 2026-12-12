@@ -1,11 +1,16 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { useStore } from "@/lib/store";
+import { putFile } from "@/lib/files";
+import { todayISO } from "@/lib/format";
 import type { Candidate, DocMeta, Education, Job, Resume } from "@/lib/types";
 import { kb } from "@/lib/files";
 import { Button, Card, PageHeader } from "@/components/ui";
 import { DocChip, DocUpload } from "@/components/Docs";
 import { ResumeView } from "@/components/ResumeView";
+import { PhotoCropper } from "@/components/PhotoCropper";
+import { SharePanel } from "@/components/SharePanel";
 
 const EMPTY: Resume = { summary: "", education: [], jobs: [], certifications: [], languages: [], docs: {} };
 const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -19,6 +24,7 @@ export default function ResumeBuilder() {
 
 function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
   const r = c.resume ?? EMPTY;
+  const [cropFile, setCropFile] = useState<File>();
   const set = (patch: Partial<Resume>) => save({ ...r, ...patch });
   const addDoc = (m: DocMeta, patch: (r: Resume) => Partial<Resume>) => save({ ...r, ...patch(r), docs: { ...r.docs, [m.id]: m } });
   const dropDoc = (id: string, patch: Partial<Resume>) => { const docs = { ...r.docs }; delete docs[id]; save({ ...r, ...patch, docs }); };
@@ -32,7 +38,7 @@ function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
     <div>
       <div className="no-print">
         <PageHeader eyebrow="Resume builder" title="Your resume builds itself"
-          sub="No resume upload needed. Fill in your details once, attach certificates and job letters, and we generate a clean resume. Documents are compressed to save space and kept ready for your next job." />
+          sub="No resume upload needed. Fill in your details once, add an ID photo and your certificates and job letters. You get one professional resume link to share with any company." />
       </div>
       <div className="grid gap-8 xl:grid-cols-[1fr_1fr]">
         <div className="no-print space-y-6">
@@ -43,10 +49,39 @@ function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
               <p className="text-xs text-slate-500">{all.length} files · {kb(stored)} stored{orig > stored && ` (from ${kb(orig)}, ${Math.round((1 - stored / orig) * 100)}% saved)`}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {r.photoDocId && r.docs[r.photoDocId] ? <DocChip m={r.docs[r.photoDocId]} onRemove={() => dropDoc(r.photoDocId!, { photoDocId: undefined })} /> : (
-                <DocUpload kind="photo" label="Add profile photo" accept="image/*" onUploaded={(m) => addDoc(m, () => ({ photoDocId: m.id }))} />
-              )}
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300">
+                📷 {r.photoDocId ? "Change ID photo" : "Add ID photo"}
+                <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setCropFile(f); }} />
+              </label>
+              {r.photoDocId && r.docs[r.photoDocId] && <DocChip m={r.docs[r.photoDocId]} onRemove={() => dropDoc(r.photoDocId!, { photoDocId: undefined })} />}
             </div>
+          </Card>
+
+          {cropFile && (
+            <PhotoCropper file={cropFile} onCancel={() => setCropFile(undefined)} onDone={async (blob) => {
+              const id = `doc_${Date.now()}_photo`;
+              await putFile(id, blob);
+              const old = r.photoDocId;
+              const docs = { ...r.docs };
+              if (old) delete docs[old];
+              docs[id] = { id, kind: "photo", name: cropFile.name, mime: blob.type, originalBytes: cropFile.size, storedBytes: blob.size, uploadedAt: todayISO(), verified: false };
+              save({ ...r, photoDocId: id, docs });
+              setCropFile(undefined);
+            }} />
+          )}
+
+          <Card className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label>Notice period</label>
+              <select className="w-full" value={r.noticePeriod ?? ""} onChange={(e) => set({ noticePeriod: e.target.value })}>
+                <option value="">Select</option>
+                {["Immediate joiner", "15 days", "30 days", "60 days", "90 days"].map((x) => <option key={x}>{x}</option>)}
+              </select>
+            </div>
+            <label className="flex items-center gap-3 self-end rounded-2xl bg-slate-50 p-3 font-normal">
+              <input type="checkbox" checked={r.showContact !== false} onChange={(e) => set({ showContact: e.target.checked })} />
+              <span className="text-sm">Show my phone &amp; email on my shared link</span>
+            </label>
           </Card>
 
           <Card className="space-y-2">
@@ -128,11 +163,9 @@ function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
         </div>
 
         <div className="space-y-3 xl:sticky xl:top-24 xl:self-start">
-          <div className="no-print flex items-center justify-between">
-            <p className="text-sm font-semibold text-slate-500">Live preview</p>
-            <Button onClick={() => window.print()}>Download PDF</Button>
-          </div>
-          <ResumeView c={c} />
+          <SharePanel c={c} />
+          <p className="pt-2 text-sm font-semibold text-slate-500">Live preview of your link</p>
+          <ResumeView c={c} mode="public" />
         </div>
       </div>
     </div>

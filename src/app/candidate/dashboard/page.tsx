@@ -20,6 +20,7 @@ const PREP = [
 function strength(c: Candidate) {
   const checks: [string, boolean][] = [
     ["Basic details", !!(c.contact.fullName && c.contact.phone && c.contact.email)],
+    ["ID photo added", !!c.resume?.photoDocId],
     ["Resume: education added", (c.resume?.education.length ?? 0) > 0],
     ["Resume: work history added", (c.resume?.jobs.length ?? 0) > 0],
     ["Certificates / letters uploaded", Object.keys(c.resume?.docs ?? {}).length > 0],
@@ -256,8 +257,8 @@ export default function Dashboard() {
               <p className="text-xs font-semibold uppercase text-emerald-100">Grammerflow verified</p>
               <p className="mt-2 text-xl font-extrabold">{ev.tier} badge · {me.role}</p>
               <p className="mt-1 text-emerald-50">{slab.label}</p>
-              <p className="mt-4 text-xs text-emerald-100">Share this on LinkedIn or WhatsApp to show employers you&apos;re verified.</p>
-              <button onClick={() => navigator.clipboard?.writeText(`${location.origin}/talent/${me.id}`)} className="mt-3 w-full rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Copy badge link</button>
+              <p className="mt-4 text-xs text-emerald-100">Share your resume link with companies on WhatsApp, LinkedIn or email.</p>
+              <button onClick={() => navigator.clipboard?.writeText(`${location.origin}/r/${me.id}`)} className="mt-3 w-full rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Copy resume link</button>
             </div>
           )}
 
@@ -312,6 +313,7 @@ function ResumeCard({ c }: { c: Candidate }) {
         <div className="rounded-xl bg-emerald-50 p-2"><p className="text-lg font-extrabold text-emerald-700">{verified}</p><p className="text-[11px] text-slate-500">verified</p></div>
       </div>
       <Link href="/candidate/resume" className="mt-4 block rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-slate-700">{c.resume ? "Edit resume & documents" : "Build my resume"}</Link>
+      {c.resume && <Link href={`/r/${c.id}`} className="mt-2 block text-center text-sm font-semibold text-amber-700">View my shareable link →</Link>}
     </Card>
   );
 }

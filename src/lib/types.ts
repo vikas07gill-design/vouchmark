@@ -92,6 +92,8 @@ export type Resume = {
   jobs: Job[];
   certifications: string[];
   languages: string[];
+  noticePeriod?: string;
+  showContact?: boolean; // show phone & email on the public share link
   docs: Record<string, DocMeta>;
 };
 

@@ -113,7 +113,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
         <summary className="cursor-pointer p-5 font-semibold">Resume &amp; document verification ({Object.values(c.resume?.docs ?? {}).filter((d) => d.verified).length}/{Object.keys(c.resume?.docs ?? {}).length} verified)</summary>
         <div className="p-3 pt-0">
           {c.resume ? (
-            <ResumeView c={c} onVerify={(docId, v) => updateCandidate(c.id, { resume: { ...c.resume!, docs: { ...c.resume!.docs, [docId]: { ...c.resume!.docs[docId], verified: v } } } })} />
+            <ResumeView c={c} mode="evaluator" onVerify={(docId, v) => updateCandidate(c.id, { resume: { ...c.resume!, docs: { ...c.resume!.docs, [docId]: { ...c.resume!.docs[docId], verified: v } } } })} />
           ) : <p className="p-4 text-sm text-slate-500">This candidate hasn&apos;t built a resume yet.</p>}
         </div>
       </details>
