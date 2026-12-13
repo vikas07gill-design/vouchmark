@@ -1,0 +1,30 @@
+import { NextResponse } from "next/server";
+import type { DbState } from "@/lib/types";
+import { makeCtx } from "@/lib/engine";
+import { demoAccountsOf, marketOf, scopeFor, type View } from "@/lib/view";
+import { todayISO } from "@/lib/format";
+import { currentSession, type SessionRec } from "./auth";
+import { demoMode, loadState, storageName } from "./storage";
+
+export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<View> {
+  const db = d ?? (await loadState());
+  const demo = await demoMode();
+  return {
+    ...scopeFor(db, s ?? {}, todayISO()),
+    demoMode: demo,
+    demoAccounts: demo ? demoAccountsOf(db) : [],
+    market: marketOf(db),
+    slotsBooked: db.candidates.filter((c) => c.slot && c.status === "Pending Review").map((c) => ({ date: c.slot!.date, time: c.slot!.time })),
+    pendingPhone: s && !s.id ? s.phone : undefined,
+    storage: await storageName(),
+  };
+}
+
+export async function ctxFor(s: SessionRec | undefined, nonce: string) {
+  return makeCtx({ role: s?.id || s?.role === "owner" ? s.role : undefined, id: s?.id, phone: s?.phone, demo: await demoMode() }, nonce);
+}
+
+export const json = (v: unknown, status = 200) => NextResponse.json(v, { status, headers: { "cache-control": "no-store" } });
+export const fail = (msg: string, status = 400) => json({ ok: false, error: msg }, status);
+export { currentSession };
+export const digitsOnly = (s: unknown) => (typeof s === "string" ? s.replace(/\D/g, "").slice(-10) : "");

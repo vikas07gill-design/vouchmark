@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { OWNER_COOKIE } from "@/lib/ownerAuth";
+import { endSession } from "@/server/auth";
 
 export async function POST() {
-  const res = NextResponse.json({ ok: true });
-  res.cookies.set(OWNER_COOKIE, "", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 0 });
-  return res;
+  (await cookies()).set(OWNER_COOKIE, "", { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 0 });
+  await endSession();
+  return NextResponse.json({ ok: true });
 }

@@ -1,27 +1,20 @@
 "use client";
-// Minimal IndexedDB blob store so documents don't fill up localStorage.
-const DB = "grammerflow-files";
-const STORE = "files";
-
-function open(): Promise<IDBDatabase> {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open(DB, 1);
-    r.onupgradeneeded = () => r.result.createObjectStore(STORE);
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
+// Documents are stored on the server. Only the owner of a document, an employer who
+// unlocked that profile, and the owner dashboard can open it (photos are public).
+export async function putFile(id: string, b: Blob) {
+  const r = await fetch(`/api/files/${encodeURIComponent(id)}`, { method: "PUT", headers: { "content-type": b.type || "application/octet-stream" }, body: b });
+  if (!r.ok) {
+    const j = (await r.json().catch(() => ({}))) as { error?: string };
+    throw new Error(j.error ?? "Upload failed");
+  }
 }
-async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const db = await open();
-  return new Promise((res, rej) => {
-    const req = fn(db.transaction(STORE, mode).objectStore(STORE));
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error);
-  });
+export async function getFile(id: string): Promise<Blob | undefined> {
+  const r = await fetch(`/api/files/${encodeURIComponent(id)}`);
+  return r.ok ? r.blob() : undefined;
 }
-export const putFile = (id: string, b: Blob) => tx("readwrite", (s) => s.put(b, id));
-export const getFile = (id: string) => tx<Blob | undefined>("readonly", (s) => s.get(id));
-export const deleteFile = (id: string) => tx("readwrite", (s) => s.delete(id));
+export async function deleteFile(id: string) {
+  await fetch(`/api/files/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
 
 export const MAX_PDF_BYTES = 2 * 1024 * 1024;
 

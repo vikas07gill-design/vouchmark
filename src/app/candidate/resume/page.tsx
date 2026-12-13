@@ -59,8 +59,8 @@ function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
 
           {cropFile && (
             <PhotoCropper file={cropFile} onCancel={() => setCropFile(undefined)} onDone={async (blob) => {
-              const id = `doc_${Date.now()}_photo`;
-              await putFile(id, blob);
+              const id = `doc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_photo`;
+              try { await putFile(id, blob); } catch (x) { window.alert((x as Error).message); return; }
               const old = r.photoDocId;
               const docs = { ...r.docs };
               if (old) delete docs[old];

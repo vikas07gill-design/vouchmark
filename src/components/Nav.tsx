@@ -56,7 +56,7 @@ export function Nav() {
     cx("rounded-full px-3.5 py-2 text-sm font-medium transition", active(href) ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900");
   const out = async () => {
     if (role === "owner") await fetch("/api/owner-logout", { method: "POST" }).catch(() => {});
-    logout();
+    await logout();
     router.push(role === "owner" ? "/owner" : "/login");
   };
 

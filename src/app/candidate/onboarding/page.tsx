@@ -1,5 +1,4 @@
 "use client";
-import { digits10 } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
@@ -19,12 +18,16 @@ export default function Onboarding() {
     role: "Accountant", city: "", experienceYears: 3, expectedSalary: 40000, skills: [] as Skill[],
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF({ ...f, [k]: v });
+  const { ready } = useStore();
+  const verified = db.pendingPhone && db.session?.role !== "company" ? db.pendingPhone : "";
   useEffect(() => {
-    const ph = new URLSearchParams(window.location.search).get("phone");
-    if (ph) setF((x) => ({ ...x, phone: `+91 ${ph}` }));
-  }, []);
-  const taken = digits10(f.phone).length === 10 && db.candidates.some((c) => digits10(c.contact.phone) === digits10(f.phone));
-  const valid = !taken && f.fullName && /^[+\d\s-]{10,}$/.test(f.phone) && /\S+@\S+\.\S+/.test(f.email) && f.city && f.skills.length > 0;
+    if (verified) setF((x) => ({ ...x, phone: `+91 ${verified}` }));
+  }, [verified]);
+  // A profile needs a mobile number verified by a one-time code (sample-data mode excepted).
+  useEffect(() => {
+    if (ready && !me && !verified && !db.demoMode && step === 1) router.replace("/login?next=/candidate/onboarding");
+  }, [ready, me, verified, db.demoMode, step, router]);
+  const valid = f.fullName && /^[+\d\s-]{10,}$/.test(f.phone) && /\S+@\S+\.\S+/.test(f.email) && f.city && f.skills.length > 0;
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -50,7 +53,7 @@ export default function Onboarding() {
             <p className="-mt-1 text-xs text-slate-500">Never shown on your public profile. Shared only after you are tested and an employer unlocks you under agreement.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Full name"><input value={f.fullName} onChange={(e) => set("fullName", e.target.value)} /></Field>
-              <Field label="Mobile"><input placeholder="+91 98xxx xxxxx" value={f.phone} onChange={(e) => set("phone", e.target.value)} />{taken && <span className="text-xs text-rose-600">This number already has a profile. <a href="/login" className="font-semibold underline">Log in instead</a></span>}</Field>
+              <Field label="Mobile"><input placeholder="+91 98xxx xxxxx" value={f.phone} readOnly={!!verified} onChange={(e) => set("phone", e.target.value)} />{verified && <span className="text-xs text-emerald-700">✓ Verified</span>}</Field>
               <Field label="Email"><input type="email" value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
               <Field label="Current employer (optional)"><input value={f.currentEmployer} onChange={(e) => set("currentEmployer", e.target.value)} /></Field>
             </div>
@@ -78,7 +81,9 @@ export default function Onboarding() {
             <p className="text-xs text-slate-500">You&apos;ll be listed as <b>Untested</b> until your interview.</p>
             <Button disabled={!valid} onClick={() => {
               const { fullName, phone, email, currentEmployer, resumeFile, ...pub } = f;
-              setId(createCandidate({ ...pub, contact: { fullName, phone, email, currentEmployer, resumeFile } }));
+              const nid = createCandidate({ ...pub, contact: { fullName, phone, email, currentEmployer, resumeFile } });
+              if (!nid) return;
+              setId(nid);
               setStep(2);
             }}>Create profile &amp; continue</Button>
           </div>

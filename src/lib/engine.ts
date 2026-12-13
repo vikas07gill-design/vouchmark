@@ -1,0 +1,475 @@
+// The platform's rules in one place. Every change to the data goes through applyAction.
+// The server runs it with the logged-in user's identity (the browser also runs it first
+// so the screen updates instantly, but only the server's result is kept).
+import type { Candidate, Company, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Payment, Requirement, Role, Seminar } from "./types";
+import { mailsFor, maskContacts } from "./hiring";
+import { DAILY_INTERVIEW_CAP, PLACEMENT_FEE_PCT, UNLOCK_FEE, BRAND, courseById } from "./config";
+import { digits10 } from "./format";
+
+export type Ctx = {
+  role?: Role;
+  id?: string;
+  /** Mobile number verified by OTP, for someone who is signing up. */
+  phone?: string;
+  demo: boolean;
+  now: string;
+  today: string;
+  uid: (prefix: string) => string;
+};
+
+export class Denied extends Error {}
+const deny = (msg = "You can't do that."): never => { throw new Denied(msg); };
+
+export const makeCtx = (p: Omit<Ctx, "now" | "today" | "uid">, nonce: string, at = new Date()): Ctx => {
+  let n = 0;
+  return { ...p, now: at.toISOString(), today: at.toISOString().slice(0, 10), uid: (prefix) => `${prefix}${nonce}${(n++).toString(36)}` };
+};
+
+type NewCandidate = Omit<Candidate, "id" | "status" | "gaps" | "verificationRequests" | "createdAt" | "chapter">;
+type NewCompany = Pick<Company, "name" | "city" | "address" | "gst" | "contactName" | "phone" | "email">;
+
+export type Actions = {
+  createCandidate: [c: NewCandidate];
+  createCompany: [c: NewCompany];
+  updateCandidate: [id: string, patch: Partial<Candidate>];
+  bookSlot: [id: string, date: string, time: string];
+  requestVerification: [id: string];
+  publishEvaluation: [id: string, ev: Evaluation, gaps: CourseId[]];
+  setGapMode: [id: string, courseId: CourseId, mode: GapItem["mode"]];
+  requestRetest: [id: string];
+  toggleShortlist: [id: string];
+  unlock: [id: string];
+  markHired: [id: string];
+  addRequirement: [r: Omit<Requirement, "id" | "createdAt">];
+  applyToJob: [reqId: string];
+  acceptApplication: [hid: string];
+  declineApplication: [hid: string];
+  markPaid: [pid: string];
+  remind: [pid: string];
+  approveCompany: [cid: string];
+  proposeSlots: [hid: string, slots: Omit<InterviewSlot, "id" | "round" | "status">[]];
+  pickSlot: [hid: string, slotId: string];
+  askOtherTime: [hid: string, note: string];
+  markResult: [hid: string, outcome: NonNullable<Hiring["result"]>["outcome"], note: string];
+  sendOffer: [hid: string, offer: Offer];
+  answerOffer: [hid: string, accept: boolean, note?: string];
+  shareDocs: [hid: string];
+  confirmJoined: [hid: string, ref: string, by?: "company" | "candidate"];
+  sendMessage: [hid: string, from: "company" | "candidate", text: string];
+  enroll: [courseId: CourseId];
+  lessonDone: [courseId: CourseId];
+  toggleSeminar: [seminarId: string];
+  addSeminar: [s: Omit<Seminar, "id" | "registered">];
+};
+export type ActionName = keyof Actions;
+export type Result = { db: DbState; value?: unknown };
+
+// ---------- helpers ----------
+const str = (v: unknown, max = 500) => (typeof v === "string" ? v.slice(0, max) : "");
+const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+
+export function companyAccess(co: Company | undefined, today: string): "active" | "pending" | "expired" | undefined {
+  if (!co) return undefined;
+  if (!co.approved) return "pending";
+  return co.subscription && co.subscription.end < today ? "expired" : "active";
+}
+
+function who(d: DbState, x: Ctx) {
+  const owner = x.role === "owner";
+  const co = x.role === "company" ? d.companies.find((c) => c.id === x.id) : undefined;
+  const me = x.role === "candidate" ? d.candidates.find((c) => c.id === x.id) : undefined;
+  const access = companyAccess(co, x.today);
+  return { owner, co, me, canAct: owner || access === "active" };
+}
+
+const pay = (x: Ctx, companyId: string, kind: Payment["kind"], amount: number, note: string, paid: boolean, dueDays = 0): Payment => ({
+  id: x.uid("p"), companyId, kind, amount, note, raisedAt: x.today,
+  dueDate: new Date(Date.parse(x.today) + dueDays * 86400000).toISOString().slice(0, 10), paidAt: paid ? x.today : undefined, reminders: 0,
+});
+
+const mails = (x: Ctx, kind: string, h: Hiring, c: Candidate | undefined, extra?: Record<string, string>) =>
+  c ? mailsFor(kind, h, c, extra).map((m) => ({ ...m, id: x.uid("m"), at: x.now })) : [];
+
+/** Change one hiring card, log the event and the automatic emails. */
+function onCard(d: DbState, x: Ctx, hid: string, by: "company" | "candidate" | "system", text: string, fn: (h: Hiring) => Hiring, mail?: string, extra?: Record<string, string>): DbState {
+  return {
+    ...d,
+    hirings: d.hirings.map((h) => {
+      if (h.id !== hid) return h;
+      const nh = fn(h);
+      const c = d.candidates.find((y) => y.id === h.candidateId);
+      return { ...nh, updatedAt: x.now, events: text ? [...nh.events, { at: x.now, by, text }] : nh.events, emails: [...nh.emails, ...(mail ? mails(x, mail, nh, c, extra) : [])] };
+    }),
+  };
+}
+
+/** Opens contact access + a hiring card (or upgrades an application). */
+function openCard(d: DbState, x: Ctx, candidateId: string, companyId: string, existing?: Hiring): DbState {
+  const c = d.candidates.find((y) => y.id === candidateId);
+  const company = d.companies.find((y) => y.id === companyId);
+  if (!c || !company) return deny("Not found.");
+  const has = d.shortlist.find((s) => s.candidateId === candidateId && s.companyId === companyId);
+  if (has && has.status !== "Shortlisted") return d; // already paid for
+  const shortlist = has
+    ? d.shortlist.map((s) => (s === has ? { ...s, status: "Unlocked" as const, unlockedAt: x.today } : s))
+    : [...d.shortlist, { companyId, candidateId, status: "Unlocked" as const, addedAt: x.today, unlockedAt: x.today }];
+  const payments = [pay(x, companyId, "Unlock", UNLOCK_FEE, `Unlock: ${c.contact.fullName} (${c.id.toUpperCase()})`, true), ...d.payments];
+  let hirings = d.hirings;
+  const h0 = existing ?? d.hirings.find((h) => h.candidateId === candidateId && h.companyId === companyId);
+  if (h0) {
+    const nh: Hiring = { ...h0, stage: "Unlocked", updatedAt: x.now, events: [...h0.events, { at: x.now, by: "company", text: "Application accepted. Contact unlocked." }] };
+    nh.emails = [...h0.emails, ...mails(x, "unlocked", nh, c)];
+    hirings = d.hirings.map((h) => (h.id === h0.id ? nh : h));
+  } else {
+    const h: Hiring = {
+      id: x.uid("h"), candidateId, companyId, company: company.name, role: c.role, stage: "Unlocked", round: 1, slots: [],
+      events: [{ at: x.now, by: "company", text: "Contact unlocked. Hiring card opened." }], messages: [], emails: [], createdAt: x.now, updatedAt: x.now,
+    };
+    h.emails = mails(x, "unlocked", h, c);
+    hirings = [h, ...d.hirings];
+  }
+  return { ...d, shortlist, payments, hirings };
+}
+
+const patchCandidate = (d: DbState, id: string, fn: (c: Candidate) => Candidate): DbState => ({ ...d, candidates: d.candidates.map((c) => (c.id === id ? fn(c) : c)) });
+
+/** Fields a job seeker may change on their own profile. Badge, status, test result and phone are platform-controlled. */
+function cleanSelfPatch(c: Candidate, p: Partial<Candidate>): Partial<Candidate> {
+  const out: Partial<Candidate> = {};
+  if (p.role !== undefined) out.role = str(p.role, 80);
+  if (p.city !== undefined) out.city = str(p.city, 80);
+  if (p.experienceYears !== undefined) out.experienceYears = Math.max(0, Math.min(60, num(p.experienceYears)));
+  if (p.expectedSalary !== undefined) out.expectedSalary = Math.max(0, num(p.expectedSalary));
+  if (p.skills !== undefined && c.status === "Untested" && Array.isArray(p.skills)) out.skills = p.skills.slice(0, 20);
+  if (p.prepDone !== undefined && Array.isArray(p.prepDone)) out.prepDone = p.prepDone.map((v) => str(v, 120)).slice(0, 50);
+  if (p.contact) out.contact = { ...c.contact, fullName: str(p.contact.fullName, 80) || c.contact.fullName, email: str(p.contact.email, 120), currentEmployer: str(p.contact.currentEmployer, 120), resumeFile: str(p.contact.resumeFile, 200) };
+  if ("slot" in p && p.slot === undefined && c.status === "Pending Review") { out.slot = undefined; out.status = c.evaluation ? "Tested" : "Untested"; }
+  if (p.resume) {
+    // Document "verified" ticks are set only by the evaluator: keep the old value.
+    const old = c.resume?.docs ?? {};
+    const docs = Object.fromEntries(Object.entries(p.resume.docs ?? {}).map(([k, m]) => [k, { ...m, verified: old[k]?.verified ?? false }]));
+    const keepVerified = new Set((c.resume?.jobs ?? []).filter((j) => j.verifiedBy).map((j) => j.id));
+    const jobs = (p.resume.jobs ?? []).map((j) => (keepVerified.has(j.id) ? { ...j, verifiedBy: c.resume!.jobs.find((o) => o.id === j.id)!.verifiedBy } : { ...j, verifiedBy: undefined }));
+    out.resume = { ...p.resume, docs, jobs };
+  }
+  return out;
+}
+
+// ---------- the actions ----------
+export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, args: Actions[N]): Result {
+  const w = who(d, x);
+  const a = args as unknown[];
+  const hiring = (hid: unknown) => d.hirings.find((h) => h.id === hid) ?? deny("Hiring card not found.");
+  const asCompanyOn = (hid: unknown) => { const h = hiring(hid); if (!w.owner && h.companyId !== w.co?.id) deny(); return h; };
+  const asCandidateOn = (hid: unknown) => { const h = hiring(hid); if (h.candidateId !== w.me?.id) deny(); return h; };
+  const selfOrOwner = (id: unknown) => { if (!w.owner && w.me?.id !== id) deny(); return id as string; };
+  const needCompany = () => w.co ?? deny("Log in as an employer.");
+  const needMe = () => w.me ?? deny("Log in as a job seeker.");
+  const needOwner = () => (w.owner ? true : deny());
+
+  switch (name) {
+    case "createCandidate": {
+      const input = a[0] as NewCandidate;
+      if (x.role && x.role !== "candidate") deny("Log out first.");
+      if (w.me) deny("You already have a profile.");
+      const phone = x.phone ?? (x.demo ? str(input.contact?.phone, 20) : deny("Verify your mobile number first."));
+      if (digits10(phone).length !== 10) deny("Enter a valid mobile number.");
+      if (d.candidates.some((c) => digits10(c.contact.phone) === digits10(phone))) deny("This number already has a profile. Log in instead.");
+      const id = x.uid("vm");
+      const c: Candidate = {
+        id, chapter: "finance", status: "Untested", gaps: [], verificationRequests: 0, createdAt: x.today,
+        shareCode: x.uid("").slice(-10).padStart(10, "x"),
+        role: str(input.role, 80), city: str(input.city, 80), experienceYears: Math.max(0, num(input.experienceYears)), skills: Array.isArray(input.skills) ? input.skills.slice(0, 20) : [],
+        expectedSalary: Math.max(0, num(input.expectedSalary)),
+        contact: { fullName: str(input.contact?.fullName, 80), phone, email: str(input.contact?.email, 120), currentEmployer: str(input.contact?.currentEmployer, 120), resumeFile: str(input.contact?.resumeFile, 200) },
+      };
+      if (!c.contact.fullName) deny("Enter your name.");
+      return { db: { ...d, candidates: [c, ...d.candidates] }, value: id };
+    }
+    case "createCompany": {
+      const input = a[0] as NewCompany;
+      if (x.role && x.role !== "company") deny("Log out first.");
+      if (w.co) deny("You already have an employer account.");
+      const phone = x.phone ?? (x.demo ? str(input.phone, 20) : deny("Verify your mobile number first."));
+      if (digits10(phone).length !== 10) deny("Enter a valid mobile number.");
+      if (d.companies.some((c) => digits10(c.phone) === digits10(phone))) deny("This number already has an employer account. Log in instead.");
+      const co: Company = {
+        id: x.uid("co"), name: str(input.name, 120), city: str(input.city, 80), address: str(input.address, 300), gst: str(input.gst, 20).toUpperCase(),
+        contactName: str(input.contactName, 80), phone, email: str(input.email, 120), approved: false, joinedAt: x.today, lastLogin: x.today,
+      };
+      if (!co.name) deny("Enter the company name.");
+      return { db: { ...d, companies: [co, ...d.companies] }, value: co.id };
+    }
+    case "updateCandidate": {
+      const [id, patch] = a as Actions["updateCandidate"];
+      const c = d.candidates.find((y) => y.id === id) ?? deny("Profile not found.");
+      if (w.owner) return { db: patchCandidate(d, id, (y) => ({ ...y, ...patch, id: y.id })) };
+      if (w.me?.id !== id) deny();
+      return { db: patchCandidate(d, id, (y) => ({ ...y, ...cleanSelfPatch(c, patch) })) };
+    }
+    case "bookSlot": {
+      const [id, date, time] = a as Actions["bookSlot"];
+      selfOrOwner(id);
+      const pending = d.candidates.filter((c) => c.slot?.date === date && c.status === "Pending Review" && c.id !== id);
+      if (pending.length >= DAILY_INTERVIEW_CAP) return { db: d, value: { ok: false, reason: "All interview slots for this day are taken." } };
+      if (pending.some((c) => c.slot?.time === time)) return { db: d, value: { ok: false, reason: "That time is already booked." } };
+      if (date < x.today) return { db: d, value: { ok: false, reason: "Pick a future date." } };
+      return { db: patchCandidate(d, id, (c) => ({ ...c, slot: { date: str(date, 10), time: str(time, 5) }, status: "Pending Review", retestRequested: false })), value: { ok: true } };
+    }
+    case "requestVerification": {
+      if (!w.canAct || !w.co) deny("Your employer account isn't active.");
+      return { db: patchCandidate(d, a[0] as string, (c) => ({ ...c, verificationRequests: c.verificationRequests + 1 })) };
+    }
+    case "publishEvaluation": {
+      needOwner();
+      const [id, ev, gaps] = a as Actions["publishEvaluation"];
+      return {
+        db: patchCandidate(d, id, (c) => ({
+          ...c, status: "Tested", evaluation: ev, slot: undefined, retestRequested: false,
+          gaps: gaps.map((g) => c.gaps.find((y) => y.courseId === g && y.mode !== "completed") ?? { courseId: g, mode: "not-started" }),
+        })),
+      };
+    }
+    case "setGapMode": {
+      const [id, courseId, mode] = a as Actions["setGapMode"];
+      selfOrOwner(id);
+      if (!w.owner && mode === "completed") deny("A course is marked complete when you finish its lessons.");
+      return { db: patchCandidate(d, id, (c) => ({ ...c, gaps: c.gaps.map((g) => (g.courseId === courseId && g.mode !== "completed" ? { ...g, mode } : g)) })) };
+    }
+    case "requestRetest":
+      selfOrOwner(a[0]);
+      return { db: patchCandidate(d, a[0] as string, (c) => ({ ...c, retestRequested: true })) };
+    case "toggleShortlist": {
+      const co = needCompany();
+      const id = a[0] as string;
+      if (!d.candidates.some((c) => c.id === id)) deny("Profile not found.");
+      const has = d.shortlist.find((s) => s.candidateId === id && s.companyId === co.id);
+      if (has && has.status !== "Shortlisted") return { db: d };
+      return { db: { ...d, shortlist: has ? d.shortlist.filter((s) => s !== has) : [...d.shortlist, { companyId: co.id, candidateId: id, status: "Shortlisted", addedAt: x.today }] } };
+    }
+    case "unlock": {
+      const co = needCompany();
+      if (!w.canAct) deny("Your employer account isn't active.");
+      const c = d.candidates.find((y) => y.id === a[0]) ?? deny("Profile not found.");
+      if (c.status !== "Tested") deny("Only tested profiles can be unlocked.");
+      return { db: openCard(d, x, c.id, co.id) };
+    }
+    case "markHired": {
+      const co = needCompany();
+      return { db: { ...d, shortlist: d.shortlist.map((s) => (s.candidateId === a[0] && s.companyId === co.id && s.status !== "Shortlisted" ? { ...s, status: "Hired" } : s)) } };
+    }
+    case "addRequirement": {
+      const co = needCompany();
+      if (!w.canAct) deny("Your employer account isn't active.");
+      const r = a[0] as Actions["addRequirement"][0];
+      const req: Requirement = {
+        id: x.uid("rq"), companyId: co.id, company: co.name, city: str(r.city, 80), role: str(r.role, 80), tier: r.tier, slabId: str(r.slabId, 10),
+        skills: Array.isArray(r.skills) ? r.skills.slice(0, 20) : [], openings: Math.max(1, Math.min(500, num(r.openings))), urgency: r.urgency,
+        contactName: str(r.contactName, 80), phone: str(r.phone, 20), createdAt: x.today,
+      };
+      return { db: { ...d, requirements: [req, ...d.requirements] } };
+    }
+    case "applyToJob": {
+      const c = needMe();
+      const req = d.requirements.find((r) => r.id === a[0]) ?? deny("Job not found.");
+      const dup = d.hirings.find((h) => h.candidateId === c.id && h.companyId === req.companyId);
+      if (dup) return { db: d, value: dup.id };
+      const h: Hiring = {
+        id: x.uid("h"), candidateId: c.id, companyId: req.companyId, requirementId: req.id, company: req.company, role: req.role, stage: "Applied", round: 1, slots: [],
+        events: [{ at: x.now, by: "candidate", text: `Applied to the job post: ${req.role}, ${req.city}.` }], messages: [], emails: [], createdAt: x.now, updatedAt: x.now,
+      };
+      h.emails = mails(x, "applied", h, c);
+      return { db: { ...d, hirings: [h, ...d.hirings] }, value: h.id };
+    }
+    case "acceptApplication": {
+      const h = asCompanyOn(a[0]);
+      if (!w.canAct) deny("Your employer account isn't active.");
+      return { db: openCard(d, x, h.candidateId, h.companyId, h) };
+    }
+    case "declineApplication":
+      asCompanyOn(a[0]);
+      return { db: onCard(d, x, a[0] as string, "company", "Application declined.", (h) => ({ ...h, stage: "Not selected", result: { outcome: "Not selected", note: "" } }), "result") };
+    case "markPaid":
+      needOwner();
+      return { db: { ...d, payments: d.payments.map((p) => (p.id === a[0] && !p.paidAt ? { ...p, paidAt: x.today } : p)) } };
+    case "remind":
+      needOwner();
+      return { db: { ...d, payments: d.payments.map((p) => (p.id === a[0] ? { ...p, reminders: p.reminders + 1 } : p)) } };
+    case "approveCompany":
+      needOwner();
+      return {
+        db: {
+          ...d,
+          companies: d.companies.map((c) => (c.id === a[0] ? { ...c, approved: true, subscription: c.subscription ?? { plan: "Free trial", amount: 0, start: x.today, end: new Date(Date.parse(x.today) + 14 * 86400000).toISOString().slice(0, 10), autoRenew: false } } : c)),
+        },
+      };
+    case "proposeSlots": {
+      const [hid, slots] = a as Actions["proposeSlots"];
+      asCompanyOn(hid);
+      const clean = slots.slice(0, 5).map((s) => ({ date: str(s.date, 10), time: str(s.time, 5), mode: s.mode, place: str(s.place, 300) }));
+      return {
+        db: onCard(d, x, hid, "company", `Proposed ${clean.length} interview slot${clean.length > 1 ? "s" : ""}.`, (h) => ({
+          ...h, stage: "Interview proposed",
+          slots: [...h.slots.filter((s) => !(s.round === h.round && s.status === "proposed")), ...clean.map((s) => ({ ...s, id: x.uid("s"), round: h.round, status: "proposed" as const }))],
+        }), "slots"),
+      };
+    }
+    case "pickSlot": {
+      const [hid, slotId] = a as Actions["pickSlot"];
+      const h = asCandidateOn(hid);
+      if (!h.slots.some((s) => s.id === slotId && s.status === "proposed")) deny("That slot is no longer open.");
+      return {
+        db: onCard(d, x, hid, "candidate", "Picked an interview slot. Calendar invites sent to both sides.", (y) => ({
+          ...y, stage: "Interview confirmed", slots: y.slots.map((s) => (s.round !== y.round ? s : { ...s, status: s.id === slotId ? "confirmed" : "skipped" })),
+        }), "confirmed"),
+      };
+    }
+    case "askOtherTime": {
+      const [hid, raw] = a as Actions["askOtherTime"];
+      asCandidateOn(hid);
+      const note = str(raw, 300);
+      return {
+        db: onCard(d, x, hid, "candidate", `Asked for another time: "${note}"`, (h) => ({
+          ...h, stage: "Unlocked", slots: h.slots.map((s) => (s.round === h.round && s.status === "proposed" ? { ...s, status: "skipped" } : s)),
+        }), "reschedule", { note }),
+      };
+    }
+    case "markResult": {
+      const [hid, outcome, raw] = a as Actions["markResult"];
+      asCompanyOn(hid);
+      const note = str(raw, 500);
+      return {
+        db: onCard(d, x, hid, "company", `Interview result: ${outcome}.`, (h) => ({
+          ...h, result: { outcome, note },
+          stage: outcome === "Not selected" ? "Not selected" : outcome === "Next round" ? "Unlocked" : "Interview done",
+          round: outcome === "Next round" ? h.round + 1 : h.round,
+        }), "result"),
+      };
+    }
+    case "sendOffer": {
+      const [hid, o] = a as Actions["sendOffer"];
+      asCompanyOn(hid);
+      const offer: Offer = { monthlySalary: Math.max(0, num(o.monthlySalary)), joiningDate: str(o.joiningDate, 10), designation: str(o.designation, 80), note: str(o.note, 500) };
+      return { db: onCard(d, x, hid, "company", `Offer sent: ${offer.designation}, joining ${offer.joiningDate}.`, (h) => ({ ...h, offer, stage: "Offer sent" }), "offer") };
+    }
+    case "answerOffer": {
+      const [hid, accept, raw] = a as Actions["answerOffer"];
+      const h = asCandidateOn(hid);
+      if (h.stage !== "Offer sent") deny("There's no open offer.");
+      const note = str(raw, 300);
+      return { db: onCard(d, x, hid, "candidate", accept ? "Offer accepted." : `Offer declined${note ? `: "${note}"` : "."}`, (y) => ({ ...y, stage: accept ? "Offer accepted" : "Withdrawn" }), accept ? "offer-accepted" : "offer-declined", { note }) };
+    }
+    case "shareDocs":
+      asCandidateOn(a[0]);
+      return { db: onCard(d, x, a[0] as string, "candidate", "Shared joining documents from the vault.", (h) => ({ ...h, docsShared: true }), "docs") };
+    case "confirmJoined": {
+      const [hid, rawRef] = a as Actions["confirmJoined"];
+      const h = hiring(hid);
+      const by: "company" | "candidate" = w.me && h.candidateId === w.me.id ? "candidate" : "company";
+      if (by === "company") asCompanyOn(hid);
+      if (h.stage === "Joined") return { db: d };
+      if (h.stage !== "Offer accepted") deny("The offer has to be accepted first.");
+      const ref = str(rawRef, 60);
+      let nd = onCard(d, x, hid, by, by === "company" ? `Appointment letter ${ref} issued. Candidate joined. 90-day guarantee started.` : "Candidate confirmed joining. 90-day guarantee started.", (y) => ({ ...y, appointmentRef: ref, stage: "Joined" }), "joined");
+      // the job goes onto the candidate's resume as a platform-verified employment
+      nd = patchCandidate(nd, h.candidateId, (c) => {
+        const r = c.resume ?? { summary: "", education: [], jobs: [], certifications: [], languages: [], docs: {} };
+        const from = (h.offer?.joiningDate ?? x.today).slice(0, 7);
+        const prevEnd = new Date(from + "-01"); prevEnd.setMonth(prevEnd.getMonth() - 1);
+        const jobs = r.jobs.map((j) => (j.to ? j : { ...j, to: prevEnd.toISOString().slice(0, 7) }));
+        return {
+          ...c, contact: { ...c.contact, currentEmployer: h.company },
+          resume: { ...r, jobs: [{ id: x.uid("j"), company: h.company, title: h.offer?.designation ?? h.role, from, duties: "", verifiedBy: `Hired via platform · ref ${ref}`, docIds: {} }, ...jobs] },
+        };
+      });
+      const has = nd.shortlist.some((s) => s.candidateId === h.candidateId && s.companyId === h.companyId);
+      nd = {
+        ...nd,
+        shortlist: has
+          ? nd.shortlist.map((s) => (s.candidateId === h.candidateId && s.companyId === h.companyId ? { ...s, status: "Hired" } : s))
+          : [...nd.shortlist, { companyId: h.companyId, candidateId: h.candidateId, status: "Hired", addedAt: x.today, unlockedAt: x.today }],
+      };
+      const monthly = h.offer?.monthlySalary ?? 0;
+      const fee = Math.max(0, Math.round((monthly * 12 * PLACEMENT_FEE_PCT) / 100) - UNLOCK_FEE);
+      const name = d.candidates.find((c) => c.id === h.candidateId)?.contact.fullName ?? h.candidateId;
+      nd = { ...nd, payments: [pay(x, h.companyId, "Placement fee", fee, `Placement: ${name}, ${h.role} (₹${monthly * 12} CTC × ${PLACEMENT_FEE_PCT}% − unlock fee)`, false, 15), ...nd.payments] };
+      return { db: nd };
+    }
+    case "sendMessage": {
+      const [hid, , raw] = a as Actions["sendMessage"];
+      const h = hiring(hid);
+      const from: "company" | "candidate" = w.me && h.candidateId === w.me.id ? "candidate" : w.co && h.companyId === w.co.id ? "company" : deny();
+      const locked = h.stage === "Applied" || ((h.stage === "Not selected" || h.stage === "Withdrawn") && !h.events.some((e) => e.text.includes("unlocked")));
+      const text = locked ? maskContacts(str(raw, 2000)) : str(raw, 2000);
+      if (!text.trim()) return { db: d };
+      return { db: onCard(d, x, hid, from, "", (y) => ({ ...y, messages: [...y.messages, { id: x.uid("c"), at: x.now, from, text }] }), "message", { text, to: from === "company" ? "candidate" : "company" }) };
+    }
+    case "enroll": {
+      const me = needMe();
+      const courseId = a[0] as CourseId;
+      const course = courseById(courseId);
+      if (!course || d.enrollments.some((e) => e.candidateId === me.id && e.courseId === courseId)) return { db: d };
+      return {
+        db: {
+          ...d,
+          enrollments: [...d.enrollments, { candidateId: me.id, courseId, enrolledAt: x.today, done: 0 }],
+          candidates: d.candidates.map((c) => (c.id === me.id ? { ...c, gaps: c.gaps.map((g) => (g.courseId === courseId && g.mode !== "completed" ? { ...g, mode: "enrolled" } : g)) } : c)),
+          // Online payment is added at launch (Razorpay). Until then the fee is recorded as paid.
+          payments: course.price > 0 ? [{ ...pay(x, "", "Course fee", course.price, `Course: ${course.title} (${me.contact.fullName})`, true), candidateId: me.id }, ...d.payments] : d.payments,
+        },
+      };
+    }
+    case "lessonDone": {
+      const me = needMe();
+      const courseId = a[0] as CourseId;
+      const course = courseById(courseId);
+      if (!course) deny("Course not found.");
+      let finished = false;
+      const enrollments = d.enrollments.map((e) => {
+        if (e.candidateId !== me.id || e.courseId !== courseId || e.completedAt) return e;
+        const done = Math.min(course.lessons.length, e.done + 1);
+        finished = done === course.lessons.length;
+        return { ...e, done, completedAt: finished ? x.today : undefined };
+      });
+      if (!finished) return { db: { ...d, enrollments } };
+      const cert = `${BRAND} certificate: ${course.title}`;
+      return {
+        db: {
+          ...d, enrollments,
+          candidates: d.candidates.map((c) => {
+            if (c.id !== me.id) return c;
+            const r = c.resume;
+            return { ...c, gaps: c.gaps.map((g) => (g.courseId === courseId ? { ...g, mode: "completed" } : g)), resume: r && !r.certifications.includes(cert) ? { ...r, certifications: [...r.certifications, cert] } : r };
+          }),
+        },
+      };
+    }
+    case "toggleSeminar": {
+      const me = needMe();
+      const sm = d.seminars.find((s) => s.id === a[0]) ?? deny("Seminar not found.");
+      const isIn = sm.registered.includes(me.id);
+      if (!isIn && sm.registered.length >= sm.seats) deny("This seminar is full.");
+      return {
+        db: {
+          ...d,
+          seminars: d.seminars.map((s) => (s.id === sm.id ? { ...s, registered: isIn ? s.registered.filter((y) => y !== me.id) : [...s.registered, me.id] } : s)),
+          payments: !isIn && sm.price > 0 ? [{ ...pay(x, "", "Seminar fee", sm.price, `Seminar: ${sm.title} (${me.contact.fullName})`, true), candidateId: me.id }, ...d.payments] : d.payments,
+        },
+      };
+    }
+    case "addSeminar": {
+      needOwner();
+      const s = a[0] as Actions["addSeminar"][0];
+      const sm: Seminar = { ...s, title: str(s.title, 120), about: str(s.about, 1000), id: x.uid("sm"), registered: [] };
+      return { db: { ...d, seminars: [...d.seminars, sm].sort((p, q) => (p.date + p.time).localeCompare(q.date + q.time)) } };
+    }
+  }
+  return deny("Unknown action.");
+}
+
+export const ACTION_NAMES: ActionName[] = [
+  "createCandidate", "createCompany", "updateCandidate", "bookSlot", "requestVerification", "publishEvaluation", "setGapMode", "requestRetest",
+  "toggleShortlist", "unlock", "markHired", "addRequirement", "applyToJob", "acceptApplication", "declineApplication", "markPaid", "remind",
+  "approveCompany", "proposeSlots", "pickSlot", "askOtherTime", "markResult", "sendOffer", "answerOffer", "shareDocs", "confirmJoined",
+  "sendMessage", "enroll", "lessonDone", "toggleSeminar", "addSeminar",
+];

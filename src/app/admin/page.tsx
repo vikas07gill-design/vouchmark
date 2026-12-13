@@ -60,6 +60,8 @@ export default function OwnerDashboard() {
         ))}
       </div>
 
+      <PlatformPanel />
+
       {tab === "Overview" && (
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="space-y-3 lg:col-span-2">
@@ -110,7 +112,6 @@ export default function OwnerDashboard() {
                 );
               })}
             </ul>
-            <button className="mt-4 text-xs text-slate-500 underline" onClick={() => { if (window.confirm("Reset all demo data to the starting sample?")) s.reset(); }}>Reset demo data</button>
             <div className="mt-6 grid grid-cols-2 gap-3 text-center text-sm">
               <Mini n={db.companies.length} l="Companies" />
               <Mini n={db.candidates.length} l="Accountants" />
@@ -302,4 +303,35 @@ function Table({ head, children }: { head: string[]; children: React.ReactNode }
 }
 function Td({ children, b }: { children: React.ReactNode; b?: boolean }) {
   return <td className={cx("px-2 py-2.5 align-middle", b && "font-semibold text-slate-900")}>{children}</td>;
+}
+
+// Platform switches: sample-data (demo) mode and where data is stored.
+function PlatformPanel() {
+  const s = useStore();
+  const { db } = s;
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const toggle = async () => {
+    const on = !db.demoMode;
+    if (!on && !window.confirm("Switch off demo mode? One-tap sample logins stop working and everyone must log in with a one-time code. Turn it off only once SMS is connected.")) return;
+    setBusy(true); setMsg("");
+    const err = await s.setDemoMode(on);
+    setBusy(false);
+    setMsg(err ?? (on ? "Demo mode is on." : "Demo mode is off. Real logins only."));
+  };
+  return (
+    <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+      <span className={cx("rounded-full px-3 py-1 text-xs font-bold", db.storage === "mysql" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800")}>
+        {db.storage === "mysql" ? "Data: MySQL database" : "Data: temporary file (database not connected)"}
+      </span>
+      <span className={cx("rounded-full px-3 py-1 text-xs font-bold", db.demoMode ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800")}>
+        {db.demoMode ? "Demo mode: sample logins on" : "Live mode: real logins only"}
+      </span>
+      <button disabled={busy} onClick={toggle} className="rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-slate-300 hover:bg-slate-50">
+        {db.demoMode ? "Switch to live mode" : "Turn demo mode back on"}
+      </button>
+      {db.demoMode && <button className="text-xs text-slate-500 underline" onClick={() => { if (window.confirm("Reset all data to the starting sample? Everything added since will be lost.")) s.reset(); }}>Reset sample data</button>}
+      {msg && <span className="text-xs text-slate-600">{msg}</span>}
+    </div>
+  );
 }

@@ -1,0 +1,111 @@
+// What each logged-in person is allowed to receive from the server.
+import type { Candidate, Company, DbState, Role } from "./types";
+import { companyAccess } from "./engine";
+
+export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
+export type Market = Pick<Candidate, "role" | "city" | "experienceYears" | "skills" | "status"> & { evaluation?: Pick<NonNullable<Candidate["evaluation"]>, "tier" | "slabId"> };
+
+export type View = DbState & {
+  /** Sample-data mode: one-tap demo logins are on. */
+  demoMode: boolean;
+  demoAccounts: DemoAccount[];
+  /** Anonymous numbers for the public salary page. */
+  market: Market[];
+  /** A verified mobile number that has no account yet (sign-up in progress). */
+  pendingPhone?: string;
+  /** Test interview times already taken (no names), so a job seeker can pick a free one. */
+  slotsBooked: { date: string; time: string }[];
+  storage: "mysql" | "file";
+};
+
+const DEMO_SEEKERS = ["vm101", "vm102", "vm104", "vm111"];
+const blankContact = (name = "") => ({ fullName: name, phone: "", email: "", currentEmployer: "", resumeFile: "" });
+
+export function marketOf(d: DbState): Market[] {
+  return d.candidates
+    .filter((c) => c.status === "Tested")
+    .map((c) => ({ role: c.role, city: c.city, experienceYears: c.experienceYears, skills: c.skills, status: c.status, evaluation: c.evaluation && { tier: c.evaluation.tier, slabId: c.evaluation.slabId } }));
+}
+
+export function demoAccountsOf(d: DbState): DemoAccount[] {
+  return [
+    ...DEMO_SEEKERS.map((id) => d.candidates.find((c) => c.id === id)).filter((c): c is Candidate => !!c)
+      .map((c) => ({ role: "candidate" as const, id: c.id, title: c.contact.fullName, sub: `${c.role} · ${c.city}` })),
+    ...d.companies.filter((c) => ["co1", "co2", "co3", "co4"].includes(c.id))
+      .map((c) => ({ role: "company" as const, id: c.id, title: c.name, sub: `${c.city}${c.approved ? "" : " · awaiting approval"}` })),
+  ];
+}
+
+/** Company as a job seeker may see it: no phone, email, GST or plan. */
+const publicCompany = (c: Company): Company => ({ ...c, phone: "", email: "", gst: "", address: "", subscription: undefined, lastLogin: undefined });
+
+export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: string): DbState {
+  const empty: DbState = { version: d.version, requirements: [], candidates: [], shortlist: [], hirings: [], companies: [], payments: [], seminars: [], enrollments: [] };
+  if (s.role === "owner") return { ...d, session: { role: "owner" } };
+
+  if (s.role === "candidate") {
+    const me = d.candidates.find((c) => c.id === s.id);
+    if (!me) return empty;
+    const hirings = d.hirings.filter((h) => h.candidateId === me.id);
+    const coIds = new Set([...hirings.map((h) => h.companyId), ...d.requirements.map((r) => r.companyId)]);
+    // Jobs only from approved employers with an active plan.
+    const live = new Set(d.companies.filter((c) => companyAccess(c, today) === "active").map((c) => c.id));
+    return {
+      ...empty,
+      session: { role: "candidate", id: me.id },
+      myCandidateId: me.id,
+      candidates: [me],
+      requirements: d.requirements.filter((r) => live.has(r.companyId) || hirings.some((h) => h.requirementId === r.id)).map((r) => ({ ...r, phone: "", contactName: "" })),
+      hirings: hirings.map((h) => ({ ...h, emails: h.emails.filter((m) => m.to === "candidate") })),
+      companies: d.companies.filter((c) => coIds.has(c.id)).map(publicCompany),
+      payments: d.payments.filter((p) => p.candidateId === me.id),
+      seminars: d.seminars.map((sm) => ({ ...sm, registered: sm.registered.map((r) => (r === me.id ? r : "-")) })),
+      enrollments: d.enrollments.filter((e) => e.candidateId === me.id),
+    };
+  }
+
+  if (s.role === "company") {
+    const co = d.companies.find((c) => c.id === s.id);
+    if (!co) return empty;
+    const shortlist = d.shortlist.filter((x) => x.companyId === co.id);
+    const hirings = d.hirings.filter((h) => h.companyId === co.id).map((h) => ({ ...h, emails: h.emails.filter((m) => m.to === "company") }));
+    const unlocked = new Set(shortlist.filter((x) => x.status !== "Shortlisted").map((x) => x.candidateId));
+    const applied = new Set(hirings.map((h) => h.candidateId));
+    const candidates = d.candidates
+      .map((c): Candidate => {
+        if (unlocked.has(c.id)) return { ...c, slot: undefined, gaps: [], prepDone: undefined };
+        const r = c.resume;
+        return {
+          ...c,
+          contact: { ...blankContact(applied.has(c.id) ? c.contact.fullName : ""), currentEmployer: "" },
+          slot: undefined, prepDone: undefined, gaps: [],
+          resume: r && { ...r, showContact: false },
+        };
+      });
+    return {
+      ...empty,
+      session: { role: "company", id: co.id },
+      companies: [co],
+      candidates,
+      shortlist,
+      hirings,
+      requirements: d.requirements.filter((r) => r.companyId === co.id),
+      payments: d.payments.filter((p) => p.companyId === co.id),
+    };
+  }
+  return empty;
+}
+
+/** The public resume behind a share link: no contact details, no documents. */
+export function publicResume(d: DbState, code: string): Candidate | undefined {
+  const c = d.candidates.find((x) => !!x.shareCode && x.shareCode === code);
+  if (!c) return undefined;
+  const r = c.resume;
+  return {
+    ...c,
+    contact: { ...blankContact(c.contact.fullName), currentEmployer: c.contact.currentEmployer },
+    slot: undefined, prepDone: undefined, gaps: [], verificationRequests: 0, retestRequested: false,
+    
+    resume: r && { ...r, showContact: false, docs: Object.fromEntries(Object.entries(r.docs).filter(([k]) => k === r.photoDocId)) },
+  };
+}

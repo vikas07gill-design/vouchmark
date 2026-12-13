@@ -1,0 +1,83 @@
+// Sessions: a random token in an httpOnly cookie; only its hash is stored.
+import { cookies } from "next/headers";
+import { createHash, randomBytes, randomInt } from "crypto";
+import type { Role } from "@/lib/types";
+import { OWNER_COOKIE, ownerToken } from "@/lib/ownerAuth";
+import { delRecord, getRecord, setRecord } from "./storage";
+
+export const SESSION_COOKIE = "gf_session";
+const DAYS = 30;
+
+export type SessionRec = { role?: Role; id?: string; phone?: string; exp: number };
+const hash = (s: string) => createHash("sha256").update(s).digest("hex");
+
+export async function currentSession(): Promise<SessionRec | undefined> {
+  const jar = await cookies();
+  const t = jar.get(SESSION_COOKIE)?.value;
+  if (!t) return undefined;
+  const rec = await getRecord<SessionRec>("session", hash(t));
+  if (!rec || rec.exp < Date.now()) return undefined;
+  // The owner session also needs the owner lock cookie (changes when the passcode changes).
+  if (rec.role === "owner" && jar.get(OWNER_COOKIE)?.value !== (await ownerToken())) return undefined;
+  return rec;
+}
+
+export async function startSession(s: Omit<SessionRec, "exp">) {
+  const jar = await cookies();
+  const old = jar.get(SESSION_COOKIE)?.value;
+  if (old) await delRecord("session", hash(old));
+  const t = randomBytes(32).toString("hex");
+  await setRecord("session", hash(t), { ...s, exp: Date.now() + DAYS * 86400000 });
+  jar.set(SESSION_COOKIE, t, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: DAYS * 86400 });
+}
+
+export async function updateSession(s: Omit<SessionRec, "exp">) {
+  const t = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (t) await setRecord("session", hash(t), { ...s, exp: Date.now() + DAYS * 86400000 });
+  else await startSession(s);
+}
+
+export async function endSession() {
+  const jar = await cookies();
+  const t = jar.get(SESSION_COOKIE)?.value;
+  if (t) await delRecord("session", hash(t));
+  jar.delete(SESSION_COOKIE);
+}
+
+// ---------- one-time codes ----------
+type OtpRec = { hash: string; exp: number; tries: number; sent: number[] };
+
+export async function issueOtp(phone: string): Promise<{ ok: true; code: string } | { ok: false; reason: string }> {
+  const rec = await getRecord<OtpRec>("otp", phone);
+  const recent = (rec?.sent ?? []).filter((t) => t > Date.now() - 3600000);
+  if (recent.length >= 5) return { ok: false, reason: "Too many codes requested. Try again in an hour." };
+  if (recent.some((t) => t > Date.now() - 30000)) return { ok: false, reason: "Wait 30 seconds before asking for a new code." };
+  const code = String(randomInt(100000, 1000000));
+  await setRecord("otp", phone, { hash: hash(`${phone}:${code}`), exp: Date.now() + 10 * 60000, tries: 0, sent: [...recent, Date.now()] });
+  return { ok: true, code };
+}
+
+export async function checkOtp(phone: string, code: string): Promise<boolean> {
+  const rec = await getRecord<OtpRec>("otp", phone);
+  if (!rec || rec.exp < Date.now() || rec.tries >= 5) return false;
+  if (rec.hash !== hash(`${phone}:${code}`)) {
+    await setRecord("otp", phone, { ...rec, tries: rec.tries + 1 });
+    return false;
+  }
+  await setRecord("otp", phone, { ...rec, exp: 0 });
+  return true;
+}
+
+/** Sends the code by SMS through MSG91 once MSG91_AUTHKEY and MSG91_TEMPLATE_ID are set in Hostinger. */
+export async function sendSms(phone: string, code: string): Promise<boolean> {
+  const key = process.env.MSG91_AUTHKEY;
+  const template = process.env.MSG91_TEMPLATE_ID;
+  if (!key || !template) return false;
+  const r = await fetch("https://control.msg91.com/api/v5/flow", {
+    method: "POST",
+    headers: { authkey: key, "content-type": "application/json" },
+    body: JSON.stringify({ template_id: template, short_url: "0", recipients: [{ mobiles: `91${phone}`, otp: code }] }),
+  }).catch(() => undefined);
+  return !!r?.ok;
+}
+export const smsReady = () => !!(process.env.MSG91_AUTHKEY && process.env.MSG91_TEMPLATE_ID);

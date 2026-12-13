@@ -47,15 +47,14 @@ export default function Dashboard() {
           <p className="mt-2 text-slate-300">Track your badge, salary slab, interview and job matches in one place.</p>
           <Link href="/candidate/onboarding" className="mt-6 inline-flex rounded-full bg-amber-400 px-6 py-3 font-semibold text-slate-950">Create my free profile</Link>
         </div>
-        <Card>
+        {db.demoMode && <Card>
           <p className="mb-3 text-sm font-semibold text-slate-700">Demo: view as a sample accountant</p>
           <div className="flex flex-wrap gap-2">
-            {["vm101", "vm102", "vm103", "vm108", "vm111"].map((id) => {
-              const c = db.candidates.find((x) => x.id === id);
-              return c && <Button key={id} variant="secondary" onClick={() => signInAs(id)}>{c.contact.fullName} · {c.status}</Button>;
-            })}
+            {db.demoAccounts.filter((a) => a.role === "candidate").map((a) => (
+              <Button key={a.id} variant="secondary" onClick={() => signInAs(a.id)}>{a.title}</Button>
+            ))}
           </div>
-        </Card>
+        </Card>}
       </div>
     );
   }

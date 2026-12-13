@@ -17,7 +17,7 @@ export default function OwnerLogin() {
     fetch("/api/owner-status", { cache: "no-store" })
       .then((r) => r.json())
       .then((s: { authed: boolean; passcodeSet: boolean }) => {
-        if (s.authed) { login("owner"); router.replace("/admin"); }
+        if (s.authed) login("owner").then(() => router.replace("/admin"));
         else setNeedsCode(s.passcodeSet);
       })
       .catch(() => setNeedsCode(true));
@@ -27,8 +27,12 @@ export default function OwnerLogin() {
     setBusy(true); setErr("");
     const r = await fetch("/api/owner-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passcode: code }) });
     setBusy(false);
-    if (!r.ok) { setErr("Wrong passcode."); return; }
-    login("owner");
+    if (!r.ok) {
+      const j = (await r.json().catch(() => ({}))) as { error?: string };
+      setErr(j.error ?? "Wrong passcode.");
+      return;
+    }
+    await login("owner");
     router.replace("/admin");
   };
 

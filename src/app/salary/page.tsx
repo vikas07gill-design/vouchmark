@@ -30,10 +30,10 @@ export default function SalaryGuide() {
   const slab = SALARY_SLABS[idx];
 
   const peers = useMemo(
-    () => db.candidates.filter((c) => c.status === "Tested" && c.experienceYears >= e.min && c.experienceYears < e.max + (e.id === "7+" ? 1 : 0)),
-    [db.candidates, e],
+    () => db.market.filter((c) => c.status === "Tested" && c.experienceYears >= e.min && c.experienceYears < e.max + (e.id === "7+" ? 1 : 0)),
+    [db.market, e],
   );
-  const tierCounts = (["Starting", "Mid", "Top"] as const).map((t) => [t, db.candidates.filter((c) => c.evaluation?.tier === t)] as const);
+  const tierCounts = (["Starting", "Mid", "Top"] as const).map((t) => [t, db.market.filter((c) => c.evaluation?.tier === t)] as const);
 
   return (
     <div>
@@ -74,9 +74,9 @@ export default function SalaryGuide() {
             </div>
             {peers.length === 0 ? <p className="mt-3 text-sm text-slate-500">None tested in this band yet.</p> : (
               <ul className="mt-3 divide-y divide-slate-100">
-                {peers.map((p) => (
-                  <li key={p.id} className="flex items-center justify-between py-2.5 text-sm">
-                    <Link href={`/talent/${p.id}`} className="hover:underline">{p.role} · {p.experienceYears} yrs · {p.city}</Link>
+                {peers.map((p, i) => (
+                  <li key={i} className="flex items-center justify-between py-2.5 text-sm">
+                    <span>{p.role} · {p.experienceYears} yrs · {p.city}</span>
                     <span className="flex items-center gap-2">{p.evaluation && <TierBadge tier={p.evaluation.tier} />}<b>{SALARY_SLABS.find((s) => s.id === p.evaluation?.slabId)?.label.replace(" / month", "")}</b></span>
                   </li>
                 ))}

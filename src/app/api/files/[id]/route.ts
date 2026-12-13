@@ -1,0 +1,55 @@
+import { NextResponse } from "next/server";
+import { currentSession, fail, json } from "@/server/api";
+import { backend, loadState } from "@/server/storage";
+
+const MAX = 3 * 1024 * 1024;
+const TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+const okId = (id: string) => /^[\w-]{4,64}$/.test(id);
+
+// Who may open a document: the owner, the job seeker it belongs to, an employer who
+// unlocked that job seeker, and anyone for the profile photo on the public resume.
+async function canRead(id: string, candidateId: string): Promise<boolean> {
+  const s = await currentSession();
+  if (s?.role === "owner") return true;
+  if (s?.role === "candidate" && s.id === candidateId) return true;
+  const db = await loadState();
+  const c = db.candidates.find((x) => x.id === candidateId);
+  if (c?.resume?.photoDocId === id) return true;
+  if (s?.role === "company") return db.shortlist.some((x) => x.companyId === s.id && x.candidateId === candidateId && x.status !== "Shortlisted");
+  return false;
+}
+
+export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!okId(id)) return fail("Not found", 404);
+  const f = await (await backend()).getFile(id);
+  if (!f || !(await canRead(id, f.candidateId))) return fail("Not found", 404);
+  return new NextResponse(new Uint8Array(f.data), { headers: { "content-type": f.mime, "cache-control": "private, max-age=3600", "x-content-type-options": "nosniff", "content-disposition": "inline" } });
+}
+
+export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const s = await currentSession();
+  if (s?.role !== "candidate" || !s.id) return fail("Log in as a job seeker.", 403);
+  if (!okId(id)) return fail("Bad id");
+  const mime = (req.headers.get("content-type") ?? "").split(";")[0];
+  if (!TYPES.includes(mime)) return fail("Only PDF, JPG, PNG or WebP files.");
+  const data = Buffer.from(await req.arrayBuffer());
+  if (data.length > MAX) return fail("File is too large.", 413);
+  const b = await backend();
+  const old = await b.getFile(id);
+  if (old && old.candidateId !== s.id) return fail("Not allowed", 403);
+  await b.putFile({ id, candidateId: s.id, mime, size: data.length, data });
+  return json({ ok: true });
+}
+
+export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const s = await currentSession();
+  const b = await backend();
+  const f = okId(id) ? await b.getFile(id) : undefined;
+  if (!f) return json({ ok: true });
+  if (s?.role !== "owner" && !(s?.role === "candidate" && s.id === f.candidateId)) return fail("Not allowed", 403);
+  await b.delFile(id);
+  return json({ ok: true });
+}
