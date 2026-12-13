@@ -15,6 +15,7 @@ const LINKS: Record<Role | "guest", { href: string; label: string }[]> = {
   candidate: [
     { href: "/candidate/dashboard", label: "My Dashboard" },
     { href: "/jobs", label: "Jobs" },
+    { href: "/learn", label: "Learn" },
     { href: "/candidate/resume", label: "Resume & Documents" },
     { href: "/salary", label: "Salary Guide" },
   ],
@@ -28,6 +29,7 @@ const LINKS: Record<Role | "guest", { href: string; label: string }[]> = {
     { href: "/admin", label: "Owner Dashboard" },
     { href: "/employer/hiring", label: "All Hiring" },
     { href: "/admin/evaluate", label: "Evaluations" },
+    { href: "/admin/training", label: "Training" },
     { href: "/talent", label: "All Accountants" },
   ],
 };

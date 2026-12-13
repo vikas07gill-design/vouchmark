@@ -1,4 +1,4 @@
-import type { Candidate, Company, DbState, DocKind, DocMeta, Hiring, Payment, Resume, Scores } from "./types";
+import type { Candidate, Company, DbState, DocKind, DocMeta, Enrollment, Hiring, Payment, Resume, Scores, Seminar } from "./types";
 import { mailsFor } from "./hiring";
 
 const sd = (id: string, kind: DocKind, verified = true): DocMeta => ({ id, kind, name: `${kind}.pdf`, mime: "application/pdf", originalBytes: 1800000, storedBytes: 240000, uploadedAt: "2026-11-20", verified, sample: true });
@@ -86,7 +86,20 @@ export const SEED_PAYMENTS: Payment[] = [
   { id: "p3", companyId: "co1", kind: "Unlock", amount: 5000, note: "Unlock: Rohit Sharma (VM102)", raisedAt: "2026-12-12", dueDate: "2026-12-12", paidAt: "2026-12-12", reminders: 0 },
   { id: "p4", companyId: "co2", kind: "Subscription", amount: 15000, note: "Quarterly plan Sep–Dec", raisedAt: "2026-09-20", dueDate: "2026-09-27", paidAt: "2026-09-21", reminders: 0 },
   { id: "p5", companyId: "co2", kind: "Placement fee", amount: 39980, note: "Placement: Senior Accountant hired 2026-11-10 (₹4.8L CTC × 8.33%)", raisedAt: "2026-11-10", dueDate: "2026-11-25", reminders: 2 },
+  { id: "p7", companyId: "", candidateId: "vm102", kind: "Course fee", amount: 1499, note: "Course: Book Closing & Finalisation (Rohit Sharma)", raisedAt: "2026-12-02", dueDate: "2026-12-02", paidAt: "2026-12-02", reminders: 0 },
+  { id: "p8", companyId: "", candidateId: "vm102", kind: "Seminar fee", amount: 299, note: "Seminar: Year-end closing masterclass (Rohit Sharma)", raisedAt: "2026-12-10", dueDate: "2026-12-10", paidAt: "2026-12-10", reminders: 0 },
   { id: "p6", companyId: "co2", kind: "Subscription", amount: 15000, note: "Renewal: quarterly plan Dec–Mar", raisedAt: "2026-12-12", dueDate: "2026-12-19", reminders: 0 },
+];
+
+export const SEED_SEMINARS: Seminar[] = [
+  { id: "sm1", title: "GST changes this quarter: what accountants must do", about: "New return rules, e-invoicing limits and common notices, with live Q&A.", courseId: "gst", date: "2026-12-16", time: "19:00", mins: 60, trainer: "CA Ritu Mehra", seats: 200, price: 0, registered: ["vm101", "vm103", "vm105", "vm110", "vm112"] },
+  { id: "sm2", title: "Crack the accountant interview", about: "What evaluators look for in the live test: Tally, GST and closing tasks, with a mock round.", date: "2026-12-18", time: "18:30", mins: 90, trainer: "Grammerflow evaluation team", seats: 100, price: 0, registered: ["vm110", "vm111", "vm113", "vm114"] },
+  { id: "sm3", title: "Year-end closing masterclass", about: "Hands-on session: accruals, provisions and TB to final accounts on a sample company.", courseId: "closing", date: "2026-12-21", time: "11:00", mins: 120, trainer: "CA Ritu Mehra", seats: 50, price: 299, registered: ["vm102"] },
+  { id: "sm4", title: "TDS returns live workshop", about: "File a 26Q start to finish, fix a default notice and do a correction return.", courseId: "tds", date: "2026-12-27", time: "11:00", mins: 90, trainer: "CA Sandeep Rao", seats: 50, price: 199, registered: [] },
+];
+
+export const SEED_ENROLLMENTS: Enrollment[] = [
+  { candidateId: "vm102", courseId: "closing", enrolledAt: "2026-12-02", done: 2 },
 ];
 
 function seedHirings(): Hiring[] {
@@ -148,7 +161,7 @@ const CODES = ["k7p2xq9a", "m3v8tr1z", "b9w4ne6h", "q2j7ls5c", "x5d1fk8u", "h8r3
 SEED_CANDIDATES.forEach((c, i) => { c.shareCode = CODES[i % CODES.length]; });
 
 export const SEED_STATE: DbState = {
-  version: 8,
+  version: 9,
   requirements: [
     { id: "rq1", companyId: "co1", company: "Sharma & Co. Chartered Accountants", city: "Delhi", role: "Accountant", tier: "Mid", slabId: "s40", skills: ["Tally", "GST", "TDS"], openings: 2, urgency: "Immediate", contactName: "A. Sharma", phone: "+91 98100 00000", createdAt: "2026-12-10" },
     { id: "rq2", companyId: "co2", company: "Northline Logistics", city: "Gurugram", role: "Senior Accountant", tier: "Top", slabId: "s40", skills: ["Tally", "GST", "TDS", "Book Closing"], openings: 1, urgency: "Within 30 days", contactName: "P. Nair", phone: "+91 98100 00001", createdAt: "2026-12-11" },
@@ -164,4 +177,6 @@ export const SEED_STATE: DbState = {
   hirings: seedHirings(),
   companies: SEED_COMPANIES,
   payments: SEED_PAYMENTS,
+  seminars: SEED_SEMINARS,
+  enrollments: SEED_ENROLLMENTS,
 };

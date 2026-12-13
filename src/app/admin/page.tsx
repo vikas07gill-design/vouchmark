@@ -21,7 +21,7 @@ export default function OwnerDashboard() {
 
   const today = todayISO();
   const month = today.slice(0, 7);
-  const coName = (id: string) => db.companies.find((c) => c.id === id)?.name ?? id;
+  const coName = (id: string, cand?: string) => (cand ? `${db.candidates.find((c) => c.id === cand)?.contact.fullName ?? cand} (job seeker)` : db.companies.find((c) => c.id === id)?.name ?? id);
   const paid = db.payments.filter((p) => p.paidAt);
   const pending = db.payments.filter((p) => !p.paidAt).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   const overdue = pending.filter((p) => p.dueDate < today);
@@ -100,7 +100,7 @@ export default function OwnerDashboard() {
             <h2 className="text-lg font-bold">Income by type</h2>
             <p className="text-sm text-slate-500">All time: <b className="text-slate-900">{inr(allTime)}</b></p>
             <ul className="mt-4 space-y-3 text-sm">
-              {(["Subscription", "Unlock", "Placement fee"] as const).map((k) => {
+              {(["Subscription", "Unlock", "Placement fee", "Course fee", "Seminar fee"] as const).map((k) => {
                 const v = byKind(k);
                 return (
                   <li key={k}>
@@ -134,7 +134,7 @@ export default function OwnerDashboard() {
                 const late = days(p.dueDate, today);
                 return (
                   <tr key={p.id}>
-                    <Td b>{coName(p.companyId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td><Td>{fmtDate(p.dueDate)}</Td>
+                    <Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td><Td>{fmtDate(p.dueDate)}</Td>
                     <Td><span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", late > 0 ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")}>{late > 0 ? `${late} days overdue` : `due in ${-late} days`}</span></Td>
                     <Td>{p.reminders}</Td>
                     <Td><div className="flex gap-2"><Button variant="secondary" onClick={() => s.remind(p.id)}>Remind</Button><Button onClick={() => s.markPaid(p.id)}>Mark paid</Button></div></Td>
@@ -146,9 +146,9 @@ export default function OwnerDashboard() {
           </Card>
           <Card className="overflow-x-auto">
             <h2 className="text-lg font-bold">Received · {inr(allTime)}</h2>
-            <Table head={["Paid on", "Company", "Type", "Details", "Amount"]}>
+            <Table head={["Paid on", "From", "Type", "Details", "Amount"]}>
               {[...paid].sort((a, b) => b.paidAt!.localeCompare(a.paidAt!)).map((p) => (
-                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td></tr>
+                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td></tr>
               ))}
             </Table>
           </Card>

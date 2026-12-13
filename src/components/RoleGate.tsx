@@ -14,6 +14,7 @@ const PUBLIC = ["/login", "/owner", "/about", "/r/", "/candidate/onboarding", "/
 const RULES: { prefix: string; roles: Role[] }[] = [
   { prefix: "/candidate", roles: ["candidate"] },
   { prefix: "/jobs", roles: ["candidate"] },
+  { prefix: "/learn", roles: ["candidate"] },
   { prefix: "/talent", roles: ["company", "owner"] },
   { prefix: "/resume", roles: ["company", "owner"] },
   { prefix: "/employer/hiring", roles: ["company", "owner"] },

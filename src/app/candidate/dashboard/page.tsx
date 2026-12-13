@@ -35,7 +35,7 @@ function strength(c: Candidate) {
 }
 
 export default function Dashboard() {
-  const { ready, me, db, signInAs, setGapMode, requestRetest, updateCandidate } = useStore();
+  const { ready, me, db, signInAs, setGapMode, requestRetest, updateCandidate, enroll } = useStore();
   const [editing, setEditing] = useState(false);
   if (!ready) return null;
 
@@ -236,12 +236,14 @@ export default function Dashboard() {
                       {g.mode === "completed" ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">✓ Completed</span> : g.mode === "not-started" ? (
                         <div className="flex gap-2">
                           <Button variant="secondary" onClick={() => setGapMode(me.id, g.courseId, "self-study")}>Self-study</Button>
-                          <Button variant="gold" onClick={() => setGapMode(me.id, g.courseId, "enrolled")}>Enrol</Button>
+                          <Button variant="gold" onClick={() => enroll(g.courseId)}>Enrol{c.price ? ` · ₹${c.price}` : " · Free"}</Button>
                         </div>
                       ) : (
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-slate-500">{g.mode === "enrolled" ? "Enrolled" : "Self-studying"}</span>
-                          <Button onClick={() => setGapMode(me.id, g.courseId, "completed")}>Mark complete</Button>
+                          {g.mode === "enrolled"
+                            ? <Link href="/learn" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Continue course</Link>
+                            : <Button onClick={() => setGapMode(me.id, g.courseId, "completed")}>Mark complete</Button>}
                         </div>
                       )}
                     </div>

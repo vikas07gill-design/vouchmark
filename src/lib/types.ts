@@ -37,7 +37,13 @@ export const SCORE_LABELS: Record<ScoreKey, string> = {
 export type Scores = Record<ScoreKey, number>; // 1-5
 
 export type CourseId = "gst" | "tds" | "tally" | "busy" | "closing" | "recon";
-export type Course = { id: CourseId; title: string; hours: number; covers: string };
+export type Course = {
+  id: CourseId; title: string; hours: number; covers: string;
+  price: number; // ₹, demo value
+  format: "Live batch" | "Self-paced";
+  trainer: string;
+  lessons: string[];
+};
 
 export type GapItem = { courseId: CourseId; mode: "not-started" | "self-study" | "enrolled" | "completed" };
 
@@ -146,6 +152,8 @@ export type DbState = {
   hirings: Hiring[];
   companies: Company[];
   payments: Payment[];
+  seminars: Seminar[];
+  enrollments: Enrollment[];
   session?: Session;
   myCandidateId?: string; // the candidate "logged in" on this browser (demo)
 };
@@ -234,10 +242,11 @@ export type Company = {
   lastLogin?: string;
   subscription?: Subscription;
 };
-export type PaymentKind = "Subscription" | "Unlock" | "Placement fee";
+export type PaymentKind = "Subscription" | "Unlock" | "Placement fee" | "Course fee" | "Seminar fee";
 export type Payment = {
   id: string;
-  companyId: string;
+  companyId: string; // "" when a job seeker pays
+  candidateId?: string;
   kind: PaymentKind;
   amount: number;
   note: string;
@@ -246,3 +255,19 @@ export type Payment = {
   paidAt?: string;
   reminders: number;
 };
+
+// ---------- Training ----------
+export type Seminar = {
+  id: string;
+  title: string;
+  about: string;
+  courseId?: CourseId;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:MM
+  mins: number;
+  trainer: string;
+  seats: number;
+  price: number; // 0 = free
+  registered: string[]; // candidate ids
+};
+export type Enrollment = { candidateId: string; courseId: CourseId; enrolledAt: string; done: number; completedAt?: string };

@@ -16,13 +16,20 @@ export const SALARY_SLABS: SalarySlab[] = [
 ];
 export const slabById = (id?: string) => SALARY_SLABS.find((s) => s.id === id);
 
+// Prices are demo values until pricing is decided.
 export const COURSES: Course[] = [
-  { id: "gst", title: "GST Filing in Practice", hours: 8, covers: "GSTR-1, GSTR-3B, 2B matching, ITC reversals" },
-  { id: "tds", title: "TDS Returns End to End", hours: 6, covers: "24Q/26Q, challans, TRACES, correction returns" },
-  { id: "tally", title: "Tally Prime Workflows", hours: 6, covers: "Vouchers, GST setup, cost centres, MIS reports" },
-  { id: "busy", title: "Busy Accounting Workflows", hours: 5, covers: "Masters, billing, inventory, GST reports" },
-  { id: "closing", title: "Book Closing & Finalisation", hours: 10, covers: "Accruals, provisions, depreciation, trial balance to P&L" },
-  { id: "recon", title: "Reconciliations Bootcamp", hours: 4, covers: "Bank, vendor, customer and GST reconciliations" },
+  { id: "gst", title: "GST Filing in Practice", hours: 8, covers: "GSTR-1, GSTR-3B, 2B matching, ITC reversals", price: 999, format: "Live batch", trainer: "CA Ritu Mehra",
+    lessons: ["GST basics and registration", "GSTR-1: outward supplies", "GSTR-3B and payment", "GSTR-2B matching and ITC", "ITC reversals and notices", "Practice: one month end to end"] },
+  { id: "tds", title: "TDS Returns End to End", hours: 6, covers: "24Q/26Q, challans, TRACES, correction returns", price: 799, format: "Live batch", trainer: "CA Sandeep Rao",
+    lessons: ["Sections and rates you use daily", "Deduction and challan payment", "24Q and 26Q returns", "TRACES and Form 16/16A", "Correction returns"] },
+  { id: "tally", title: "Tally Prime Workflows", hours: 6, covers: "Vouchers, GST setup, cost centres, MIS reports", price: 0, format: "Self-paced", trainer: "Grammerflow team",
+    lessons: ["Company setup and masters", "Vouchers that matter", "GST in Tally", "Cost centres and MIS", "Year-end in Tally"] },
+  { id: "busy", title: "Busy Accounting Workflows", hours: 5, covers: "Masters, billing, inventory, GST reports", price: 0, format: "Self-paced", trainer: "Grammerflow team",
+    lessons: ["Masters and billing", "Inventory basics", "GST reports in Busy", "Practice set"] },
+  { id: "closing", title: "Book Closing & Finalisation", hours: 10, covers: "Accruals, provisions, depreciation, trial balance to P&L", price: 1499, format: "Live batch", trainer: "CA Ritu Mehra",
+    lessons: ["Month-end checklist", "Accruals and provisions", "Depreciation schedules", "Trial balance review", "From TB to P&L and balance sheet", "Audit-ready file"] },
+  { id: "recon", title: "Reconciliations Bootcamp", hours: 4, covers: "Bank, vendor, customer and GST reconciliations", price: 499, format: "Self-paced", trainer: "CA Sandeep Rao",
+    lessons: ["Bank reconciliation", "Vendor and customer ledgers", "GST reconciliation", "Practice set"] },
 ];
 export const courseById = (id: string) => COURSES.find((c) => c.id === id)!;
 

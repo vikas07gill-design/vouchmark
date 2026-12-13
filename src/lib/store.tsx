@@ -1,13 +1,14 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { Seminar } from "./types";
 import type { Candidate, Company, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Payment, Requirement, Role, ShortlistEntry } from "./types";
 import { mailsFor, maskContacts, nowISO, uid } from "./hiring";
 import { SEED_STATE } from "./seed";
-import { DAILY_INTERVIEW_CAP, PLACEMENT_FEE_PCT, UNLOCK_FEE } from "./config";
+import { DAILY_INTERVIEW_CAP, PLACEMENT_FEE_PCT, UNLOCK_FEE, BRAND, courseById } from "./config";
 import { digits10, newShareCode, todayISO } from "./format";
 
-const KEY = "grammerflow-db-v8";
+const KEY = "grammerflow-db-v9";
 
 type Store = {
   ready: boolean;
@@ -54,6 +55,11 @@ type Store = {
   shareDocs: (hid: string) => void;
   confirmJoined: (hid: string, ref: string, by?: "company" | "candidate") => void;
   sendMessage: (hid: string, from: "company" | "candidate", text: string) => void;
+  // training
+  enroll: (courseId: CourseId) => void;
+  lessonDone: (courseId: CourseId) => void;
+  toggleSeminar: (seminarId: string) => void;
+  addSeminar: (s: Omit<Seminar, "id" | "registered">) => void;
   reset: () => void;
 };
 
@@ -319,6 +325,60 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const text = locked ? maskContacts(raw) : raw;
         act(hid, from, "", (h) => ({ ...h, messages: [...h.messages, { id: uid("c"), at: nowISO(), from, text }] }), "message", { text, to: from === "company" ? "candidate" : "company" });
       },
+      enroll: (courseId) =>
+        setDb((d) => {
+          const me = d.candidates.find((c) => c.id === d.myCandidateId);
+          if (!me || d.enrollments.some((e) => e.candidateId === me.id && e.courseId === courseId)) return d;
+          const course = courseById(courseId);
+          return {
+            ...d,
+            enrollments: [...d.enrollments, { candidateId: me.id, courseId, enrolledAt: todayISO(), done: 0 }],
+            candidates: d.candidates.map((c) => (c.id === me.id ? { ...c, gaps: c.gaps.map((g) => (g.courseId === courseId && g.mode !== "completed" ? { ...g, mode: "enrolled" } : g)) } : c)),
+            payments: course.price > 0 ? [{ ...pay("", "Course fee", course.price, `Course: ${course.title} (${me.contact.fullName})`, true), candidateId: me.id }, ...d.payments] : d.payments,
+          };
+        }),
+      lessonDone: (courseId) =>
+        setDb((d) => {
+          const me = d.candidates.find((c) => c.id === d.myCandidateId);
+          if (!me) return d;
+          const total = courseById(courseId).lessons.length;
+          let finished = false;
+          const enrollments = d.enrollments.map((e) => {
+            if (e.candidateId !== me.id || e.courseId !== courseId || e.completedAt) return e;
+            const done = Math.min(total, e.done + 1);
+            finished = done === total;
+            return { ...e, done, completedAt: finished ? todayISO() : undefined };
+          });
+          if (!finished) return { ...d, enrollments };
+          const cert = `${BRAND} certificate: ${courseById(courseId).title}`;
+          return {
+            ...d,
+            enrollments,
+            candidates: d.candidates.map((c) => {
+              if (c.id !== me.id) return c;
+              const r = c.resume;
+              return {
+                ...c,
+                gaps: c.gaps.map((g) => (g.courseId === courseId ? { ...g, mode: "completed" } : g)),
+                resume: r && !r.certifications.includes(cert) ? { ...r, certifications: [...r.certifications, cert] } : r,
+              };
+            }),
+          };
+        }),
+      toggleSeminar: (sid) =>
+        setDb((d) => {
+          const me = d.candidates.find((c) => c.id === d.myCandidateId);
+          const sm = d.seminars.find((x) => x.id === sid);
+          if (!me || !sm) return d;
+          const isIn = sm.registered.includes(me.id);
+          if (!isIn && sm.registered.length >= sm.seats) return d;
+          return {
+            ...d,
+            seminars: d.seminars.map((x) => (x.id === sid ? { ...x, registered: isIn ? x.registered.filter((y) => y !== me.id) : [...x.registered, me.id] } : x)),
+            payments: !isIn && sm.price > 0 ? [{ ...pay("", "Seminar fee", sm.price, `Seminar: ${sm.title} (${me.contact.fullName})`, true), candidateId: me.id }, ...d.payments] : d.payments,
+          };
+        }),
+      addSeminar: (sm) => setDb((d) => ({ ...d, seminars: [...d.seminars, { ...sm, id: uid("sm"), registered: [] }].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)) })),
       reset: () => setDb(SEED_STATE),
     };
   }, [db, ready, patchCandidate, slotsUsed, slotTaken, act]);
