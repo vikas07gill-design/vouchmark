@@ -8,13 +8,13 @@ import { fmtDate, inr } from "@/lib/format";
 import { Button, Card, Lock, PageHeader, SkillTag, TierBadge } from "@/components/ui";
 
 export default function Shortlist() {
-  const { ready, db, toggleShortlist, unlock, markHired, isUnlocked, hiringFor } = useStore();
+  const { ready, db, toggleShortlist, unlock, markHired, isUnlocked, hiringFor, myShortlist } = useStore();
   const [paying, setPaying] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
   const [ctc, setCtc] = useState<Record<string, number>>({});
   if (!ready) return null;
 
-  const rows = db.shortlist
+  const rows = myShortlist
     .map((s) => ({ s, c: db.candidates.find((c) => c.id === s.candidateId) }))
     .filter((r) => r.c && r.c.status === "Tested")
     .map((r) => ({ s: r.s, p: toPublic(r.c!, isUnlocked(r.c!.id)) }));

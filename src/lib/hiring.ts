@@ -15,6 +15,7 @@ export const to12 = (t: string) => {
 };
 
 export const STAGE_STYLE: Record<HiringStage, string> = {
+  Applied: "bg-teal-100 text-teal-800",
   Unlocked: "bg-slate-100 text-slate-700",
   "Interview proposed": "bg-sky-100 text-sky-800",
   "Interview confirmed": "bg-indigo-100 text-indigo-800",
@@ -29,7 +30,8 @@ export const STAGE_STYLE: Record<HiringStage, string> = {
 /** What each side has to do next, in plain words. */
 export function nextAction(h: Hiring): { company?: string; candidate?: string } {
   switch (h.stage) {
-    case "Unlocked": return { company: "Propose interview slots" };
+    case "Applied": return { company: "Review application: accept or decline", candidate: "Waiting for the company to review" };
+    case "Unlocked": return { company: "Propose interview slots", candidate: "Waiting for interview slots" };
     case "Interview proposed": return { candidate: "Pick an interview slot", company: "Waiting for candidate to pick a slot" };
     case "Interview confirmed": return { company: "Mark the interview result after it happens", candidate: "Attend the interview" };
     case "Interview done": return h.result?.outcome === "Selected" ? { company: "Send the offer" } : { company: "Decide: next round or close" };
@@ -59,6 +61,11 @@ export function mailsFor(kind: string, h: Hiring, c: Candidate, extra: Record<st
         { to: "candidate", subject: `Interview confirmed: ${fmtSlot(conf)}`, body: `Hi ${name},\n\nYour interview with ${h.company} is confirmed.\nWhen: ${fmtSlot(conf)}\nHow: ${conf.mode} · ${conf.place}\n\nA calendar invite is attached. Reminders will be sent 1 day and 2 hours before.${sig}` },
         { to: "company", subject: `${c.contact.fullName} confirmed ${fmtSlot(conf)}`, body: `${c.contact.fullName} accepted the ${conf.mode.toLowerCase()} interview on ${fmtSlot(conf)}. Resume: ${DOMAIN}/resume/${c.id}${sig}` },
       ] : [];
+    case "applied":
+      return [
+        { to: "company", subject: `New application: ${c.role}, ${c.experienceYears} yrs, ${c.city}`, body: `A ${c.status === "Tested" ? "tested" : "new"} accountant applied to your ${h.role} job. Accepting the application opens their contact details and hiring card.${sig}` },
+        { to: "candidate", subject: `Application sent to ${h.company}`, body: `Hi ${name},\n\nYour ${BRAND} resume was sent to ${h.company} for the ${h.role} role. We'll email you as soon as they respond.${sig}` },
+      ];
     case "reschedule":
       return [{ to: "company", subject: `${c.contact.fullName} asked for another time`, body: `Message from the candidate: "${extra.note}". Please propose new slots on the hiring card.${sig}` }];
     case "result":

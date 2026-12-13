@@ -25,5 +25,4 @@ export const COURSES: Course[] = [
 ];
 export const courseById = (id: string) => COURSES.find((c) => c.id === id)!;
 
-// Demo employer account (until real company logins exist)
-export const DEMO_COMPANY = { name: "Sharma & Co. Chartered Accountants", hr: "Anita Sharma (HR)", city: "Delhi", address: "B-14, Connaught Place, New Delhi" };
+export const OWNER = { name: "Owner", title: "Grammerflow admin" };

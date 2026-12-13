@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import type { Hiring, HiringStage } from "@/lib/types";
-import { DEMO_COMPANY } from "@/lib/config";
 import { fmtDateTime, nextAction } from "@/lib/hiring";
 import { StagePill } from "@/components/HiringRoom";
 import { Card, PageHeader } from "@/components/ui";
 
 const COLUMNS: { title: string; stages: HiringStage[] }[] = [
+  { title: "Applications", stages: ["Applied"] },
   { title: "To schedule", stages: ["Unlocked"] },
   { title: "Interviewing", stages: ["Interview proposed", "Interview confirmed"] },
   { title: "Decision", stages: ["Interview done"] },
@@ -18,15 +18,15 @@ const COLUMNS: { title: string; stages: HiringStage[] }[] = [
 ];
 
 export default function HiringBoard() {
-  const { ready, db } = useStore();
+  const { ready, db, role, company } = useStore();
   if (!ready) return null;
-  const hs = [...db.hirings].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const hs = db.hirings.filter((h) => role === "owner" || h.companyId === company?.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const count = (st: HiringStage[]) => hs.filter((h) => st.includes(h.stage)).length;
   const needsMe = hs.filter((h) => nextAction(h).company && !nextAction(h).company!.startsWith("Waiting"));
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={DEMO_COMPANY.name} title="Hiring board" sub="Every unlocked candidate gets a hiring card: interview slots, chat, automatic emails and a dated record up to the appointment letter." />
+      <PageHeader eyebrow={role === "owner" ? "All companies (owner view)" : company?.name} title="Hiring board" sub="Every unlocked candidate gets a hiring card: interview slots, chat, automatic emails and a dated record up to the appointment letter." />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat n={hs.length - count(["Joined", "Not selected", "Withdrawn"])} l="Active candidates" />
@@ -53,17 +53,17 @@ export default function HiringBoard() {
           No hiring cards yet. Unlock a candidate from your <Link href="/employer/shortlist" className="font-semibold underline">shortlist</Link> to start one.
         </Card>
       ) : (
-        <div className="grid gap-4 overflow-x-auto md:grid-cols-3 xl:grid-cols-6">
+        <div className="grid gap-4 overflow-x-auto md:grid-cols-4 xl:grid-cols-7">
           {COLUMNS.map((col) => {
             const items = hs.filter((h) => col.stages.includes(h.stage));
             return (
-              <div key={col.title} className="min-w-52 rounded-3xl bg-slate-100 p-3">
+              <div key={col.title} className="min-w-44 rounded-3xl bg-slate-100 p-3">
                 <p className="mb-3 flex justify-between px-1 text-sm font-bold text-slate-700">{col.title}<span className="text-slate-400">{items.length}</span></p>
                 <div className="space-y-2">
                   {items.map((h) => (
                     <Link key={h.id} href={`/employer/hiring/${h.id}`} className="block rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200 transition hover:ring-slate-400">
                       <p className="font-semibold text-slate-900">{name(db, h)}</p>
-                      <p className="text-xs text-slate-500">{h.role}</p>
+                      <p className="text-xs text-slate-500">{h.role}{role === "owner" ? ` · ${h.company}` : ""}</p>
                       <div className="mt-2"><StagePill stage={h.stage} /></div>
                       {nextAction(h).company && <p className="mt-2 text-xs text-slate-600">→ {nextAction(h).company}</p>}
                       <p className="mt-2 text-[11px] text-slate-400">Updated {fmtDateTime(h.updatedAt)}{h.messages.length ? ` · 💬 ${h.messages.length}` : ""}</p>

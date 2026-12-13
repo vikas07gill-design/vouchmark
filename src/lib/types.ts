@@ -118,10 +118,11 @@ export type Candidate = {
 };
 
 export type ShortlistStatus = "Shortlisted" | "Unlocked" | "Hired";
-export type ShortlistEntry = { candidateId: string; status: ShortlistStatus; addedAt: string; unlockedAt?: string };
+export type ShortlistEntry = { companyId: string; candidateId: string; status: ShortlistStatus; addedAt: string; unlockedAt?: string };
 
 export type Requirement = {
   id: string;
+  companyId: string;
   company: string;
   city: string;
   role: string;
@@ -141,11 +142,15 @@ export type DbState = {
   candidates: Candidate[];
   shortlist: ShortlistEntry[];
   hirings: Hiring[];
+  companies: Company[];
+  payments: Payment[];
+  session?: Session;
   myCandidateId?: string; // the candidate "logged in" on this browser (demo)
 };
 
 // ---------- Hiring tracker ----------
 export type HiringStage =
+  | "Applied"
   | "Unlocked"
   | "Interview proposed"
   | "Interview confirmed"
@@ -184,6 +189,8 @@ export type Offer = { monthlySalary: number; joiningDate: string; designation: s
 export type Hiring = {
   id: string;
   candidateId: string;
+  companyId: string;
+  requirementId?: string;
   company: string;
   role: string;
   stage: HiringStage;
@@ -198,4 +205,42 @@ export type Hiring = {
   emails: EmailLog[];
   createdAt: string;
   updatedAt: string;
+};
+
+// ---------- Portals, companies, money ----------
+export type Role = "candidate" | "company" | "owner";
+export type Session = { role: Role; id?: string };
+
+export type Subscription = {
+  plan: string; // e.g. "Trial", "Quarterly" (prices still to be decided)
+  amount: number; // ₹ per period, demo value
+  start: string;
+  end: string;
+  autoRenew: boolean;
+};
+export type Company = {
+  id: string;
+  name: string;
+  city: string;
+  address: string;
+  gst: string;
+  contactName: string;
+  phone: string;
+  email: string;
+  approved: boolean;
+  joinedAt: string;
+  lastLogin?: string;
+  subscription?: Subscription;
+};
+export type PaymentKind = "Subscription" | "Unlock" | "Placement fee";
+export type Payment = {
+  id: string;
+  companyId: string;
+  kind: PaymentKind;
+  amount: number;
+  note: string;
+  raisedAt: string;
+  dueDate: string;
+  paidAt?: string;
+  reminders: number;
 };

@@ -35,7 +35,7 @@ function strength(c: Candidate) {
 }
 
 export default function Dashboard() {
-  const { ready, me, db, signInAs, signOutCandidate, setGapMode, requestRetest, updateCandidate } = useStore();
+  const { ready, me, db, signInAs, setGapMode, requestRetest, updateCandidate } = useStore();
   const [editing, setEditing] = useState(false);
   if (!ready) return null;
 
@@ -105,7 +105,7 @@ export default function Dashboard() {
             <StatusPill status={me.status} />
             {ev && <TierBadge tier={ev.tier} />}
             <button onClick={() => setEditing(!editing)} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-white/25 hover:bg-white/10">{editing ? "Close editor" : "Edit profile"}</button>
-            <button onClick={signOutCandidate} className="rounded-full px-4 py-2 text-sm text-slate-400 hover:text-white">Switch</button>
+            
           </div>
         </div>
         <div className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -260,10 +260,10 @@ export default function Dashboard() {
           <Card>
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-bold">Jobs matching your profile</h2>
-              <span className="text-xs text-slate-500">from employer requirements</span>
+              <Link href="/jobs" className="text-sm font-semibold text-amber-700">All jobs &amp; apply →</Link>
             </div>
             <ul className="mt-4 space-y-3">
-              {jobs.map(({ r, score }) => (
+              {jobs.slice(0, 3).map(({ r, score }) => (
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4">
                   <div>
                     <p className="font-semibold">{r.role} · {r.company}</p>

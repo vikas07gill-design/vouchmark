@@ -1,5 +1,4 @@
-import type { Candidate, DbState, DocKind, DocMeta, Hiring, Resume, Scores } from "./types";
-import { DEMO_COMPANY } from "./config";
+import type { Candidate, Company, DbState, DocKind, DocMeta, Hiring, Payment, Resume, Scores } from "./types";
 import { mailsFor } from "./hiring";
 
 const sd = (id: string, kind: DocKind, verified = true): DocMeta => ({ id, kind, name: `${kind}.pdf`, mime: "application/pdf", originalBytes: 1800000, storedBytes: 240000, uploadedAt: "2026-11-20", verified, sample: true });
@@ -71,14 +70,33 @@ export const SEED_CANDIDATES: Candidate[] = [
     contact: { fullName: "Simran Kaur", phone: "+91 98100 55432", email: "simran.k@example.in", currentEmployer: "NextGen Retail", resumeFile: "simran-cv.pdf" }, createdAt: "2026-12-11" },
 ];
 
+export const SEED_COMPANIES: Company[] = [
+  { id: "co1", name: "Sharma & Co. Chartered Accountants", city: "Delhi", address: "B-14, Connaught Place, New Delhi", gst: "07AABFS1234K1Z5", contactName: "Anita Sharma (HR)", phone: "+91 98100 00000", email: "hr@sharmaco.example.in", approved: true, joinedAt: "2026-11-02", lastLogin: "2026-12-12",
+    subscription: { plan: "Quarterly (demo)", amount: 15000, start: "2026-11-02", end: "2027-02-01", autoRenew: true } },
+  { id: "co2", name: "Northline Logistics", city: "Gurugram", address: "Plot 44, Sector 18, Gurugram", gst: "06AAGCN5678L1Z2", contactName: "P. Nair (Finance Head)", phone: "+91 98100 00001", email: "finance@northline.example.in", approved: true, joinedAt: "2026-09-20", lastLogin: "2026-12-11",
+    subscription: { plan: "Quarterly (demo)", amount: 15000, start: "2026-09-20", end: "2026-12-19", autoRenew: false } },
+  { id: "co3", name: "Kiran Retail Pvt Ltd", city: "Pune", address: "FC Road, Shivajinagar, Pune", gst: "27AAHCK9012M1Z8", contactName: "K. Joshi (HR)", phone: "+91 98100 00002", email: "hr@kiranretail.example.in", approved: true, joinedAt: "2026-12-05", lastLogin: "2026-12-12",
+    subscription: { plan: "Free trial", amount: 0, start: "2026-12-05", end: "2026-12-19", autoRenew: false } },
+  { id: "co4", name: "Bharat Busy Traders", city: "Jaipur", address: "MI Road, Jaipur", gst: "08AAJFB3456N1Z1", contactName: "M. Agarwal (Owner)", phone: "+91 98100 00003", email: "accounts@bharatbusy.example.in", approved: false, joinedAt: "2026-12-12" },
+];
+
+export const SEED_PAYMENTS: Payment[] = [
+  { id: "p1", companyId: "co1", kind: "Subscription", amount: 15000, note: "Quarterly plan Nov–Jan", raisedAt: "2026-11-02", dueDate: "2026-11-09", paidAt: "2026-11-03", reminders: 0 },
+  { id: "p2", companyId: "co1", kind: "Unlock", amount: 5000, note: "Unlock: Neha Arora (VM101)", raisedAt: "2026-12-11", dueDate: "2026-12-11", paidAt: "2026-12-11", reminders: 0 },
+  { id: "p3", companyId: "co1", kind: "Unlock", amount: 5000, note: "Unlock: Rohit Sharma (VM102)", raisedAt: "2026-12-12", dueDate: "2026-12-12", paidAt: "2026-12-12", reminders: 0 },
+  { id: "p4", companyId: "co2", kind: "Subscription", amount: 15000, note: "Quarterly plan Sep–Dec", raisedAt: "2026-09-20", dueDate: "2026-09-27", paidAt: "2026-09-21", reminders: 0 },
+  { id: "p5", companyId: "co2", kind: "Placement fee", amount: 39980, note: "Placement: Senior Accountant hired 2026-11-10 (₹4.8L CTC × 8.33%)", raisedAt: "2026-11-10", dueDate: "2026-11-25", reminders: 2 },
+  { id: "p6", companyId: "co2", kind: "Subscription", amount: 15000, note: "Renewal: quarterly plan Dec–Mar", raisedAt: "2026-12-12", dueDate: "2026-12-19", reminders: 0 },
+];
+
 function seedHirings(): Hiring[] {
   const neha = SEED_CANDIDATES.find((c) => c.id === "vm101")!;
   const rohit = SEED_CANDIDATES.find((c) => c.id === "vm102")!;
   const h1: Hiring = {
-    id: "h-neha", candidateId: "vm101", company: DEMO_COMPANY.name, role: neha.role, stage: "Interview confirmed", round: 1,
+    id: "h-neha", candidateId: "vm101", companyId: "co1", requirementId: "rq1", company: SEED_COMPANIES[0].name, role: neha.role, stage: "Interview confirmed", round: 1,
     slots: [
-      { id: "s1", round: 1, date: "2026-12-16", time: "11:00", mode: "Office", place: DEMO_COMPANY.address, status: "confirmed" },
-      { id: "s2", round: 1, date: "2026-12-17", time: "15:00", mode: "Office", place: DEMO_COMPANY.address, status: "skipped" },
+      { id: "s1", round: 1, date: "2026-12-16", time: "11:00", mode: "Office", place: SEED_COMPANIES[0].address, status: "confirmed" },
+      { id: "s2", round: 1, date: "2026-12-17", time: "15:00", mode: "Office", place: SEED_COMPANIES[0].address, status: "skipped" },
     ],
     events: [
       { at: "2026-12-11T05:10:00Z", by: "company", text: "Contact unlocked. Hiring card opened." },
@@ -97,11 +115,11 @@ function seedHirings(): Hiring[] {
     ...mailsFor("confirmed", h1, neha).map((m, i) => ({ ...m, id: `e2${i}`, at: "2026-12-11T09:02:00Z" })),
   ];
   const h2: Hiring = {
-    id: "h-rohit", candidateId: "vm102", company: DEMO_COMPANY.name, role: rohit.role, stage: "Interview proposed", round: 1,
+    id: "h-rohit", candidateId: "vm102", companyId: "co1", requirementId: "rq1", company: SEED_COMPANIES[0].name, role: rohit.role, stage: "Interview proposed", round: 1,
     slots: [
       { id: "s3", round: 1, date: "2026-12-18", time: "10:30", mode: "Video", place: "Google Meet link sent after confirmation", status: "proposed" },
       { id: "s4", round: 1, date: "2026-12-18", time: "16:00", mode: "Video", place: "Google Meet link sent after confirmation", status: "proposed" },
-      { id: "s5", round: 1, date: "2026-12-19", time: "12:00", mode: "Office", place: DEMO_COMPANY.address, status: "proposed" },
+      { id: "s5", round: 1, date: "2026-12-19", time: "12:00", mode: "Office", place: SEED_COMPANIES[0].address, status: "proposed" },
     ],
     events: [
       { at: "2026-12-12T06:00:00Z", by: "company", text: "Contact unlocked. Hiring card opened." },
@@ -114,22 +132,32 @@ function seedHirings(): Hiring[] {
     ...mailsFor("unlocked", h2, rohit).map((m, i) => ({ ...m, id: `e3${i}`, at: "2026-12-12T06:00:00Z" })),
     ...mailsFor("slots", h2, rohit).map((m, i) => ({ ...m, id: `e4${i}`, at: "2026-12-12T06:15:00Z" })),
   ];
-  return [h1, h2];
+  const imran = SEED_CANDIDATES.find((c) => c.id === "vm104")!;
+  const h3: Hiring = {
+    id: "h-app1", candidateId: "vm104", companyId: "co2", requirementId: "rq2", company: SEED_COMPANIES[1].name, role: "Senior Accountant", stage: "Applied", round: 1, slots: [],
+    events: [{ at: "2026-12-12T11:40:00Z", by: "candidate", text: "Applied to the job post: Senior Accountant, Gurugram." }],
+    messages: [{ id: "c9", at: "2026-12-12T11:41:00Z", from: "candidate", text: "I close books for 3 group companies every month and can join in 30 days." }],
+    emails: [], createdAt: "2026-12-12T11:40:00Z", updatedAt: "2026-12-12T11:41:00Z",
+  };
+  h3.emails = mailsFor("applied", h3, imran).map((m, i) => ({ ...m, id: `e5${i}`, at: "2026-12-12T11:40:00Z" }));
+  return [h1, h2, h3];
 }
 
 export const SEED_STATE: DbState = {
-  version: 6,
+  version: 7,
   requirements: [
-    { id: "rq1", company: "Sharma & Co. Chartered Accountants", city: "Delhi", role: "Accountant", tier: "Mid", slabId: "s40", skills: ["Tally", "GST", "TDS"], openings: 2, urgency: "Immediate", contactName: "A. Sharma", phone: "+91 98100 00000", createdAt: "2026-12-10" },
-    { id: "rq2", company: "Northline Logistics", city: "Gurugram", role: "Senior Accountant", tier: "Top", slabId: "s40", skills: ["Tally", "GST", "TDS", "Book Closing"], openings: 1, urgency: "Within 30 days", contactName: "P. Nair", phone: "+91 98100 00001", createdAt: "2026-12-11" },
-    { id: "rq3", company: "Kiran Retail Pvt Ltd", city: "Pune", role: "Accounts Executive", tier: "Starting", slabId: "s20", skills: ["Tally", "Entry Work", "GST"], openings: 3, urgency: "Immediate", contactName: "K. Joshi", phone: "+91 98100 00002", createdAt: "2026-12-12" },
-    { id: "rq4", company: "Bharat Busy Traders", city: "Jaipur", role: "Accountant", tier: "Any", slabId: "s30", skills: ["Busy", "GST", "TDS"], openings: 1, urgency: "Exploring", contactName: "M. Agarwal", phone: "+91 98100 00003", createdAt: "2026-12-12" },
+    { id: "rq1", companyId: "co1", company: "Sharma & Co. Chartered Accountants", city: "Delhi", role: "Accountant", tier: "Mid", slabId: "s40", skills: ["Tally", "GST", "TDS"], openings: 2, urgency: "Immediate", contactName: "A. Sharma", phone: "+91 98100 00000", createdAt: "2026-12-10" },
+    { id: "rq2", companyId: "co2", company: "Northline Logistics", city: "Gurugram", role: "Senior Accountant", tier: "Top", slabId: "s40", skills: ["Tally", "GST", "TDS", "Book Closing"], openings: 1, urgency: "Within 30 days", contactName: "P. Nair", phone: "+91 98100 00001", createdAt: "2026-12-11" },
+    { id: "rq3", companyId: "co3", company: "Kiran Retail Pvt Ltd", city: "Pune", role: "Accounts Executive", tier: "Starting", slabId: "s20", skills: ["Tally", "Entry Work", "GST"], openings: 3, urgency: "Immediate", contactName: "K. Joshi", phone: "+91 98100 00002", createdAt: "2026-12-12" },
+    { id: "rq4", companyId: "co4", company: "Bharat Busy Traders", city: "Jaipur", role: "Accountant", tier: "Any", slabId: "s30", skills: ["Busy", "GST", "TDS"], openings: 1, urgency: "Exploring", contactName: "M. Agarwal", phone: "+91 98100 00003", createdAt: "2026-12-12" },
   ],
   candidates: SEED_CANDIDATES,
   shortlist: [
-    { candidateId: "vm101", status: "Unlocked", addedAt: "2026-12-10", unlockedAt: "2026-12-11" },
-    { candidateId: "vm102", status: "Unlocked", addedAt: "2026-12-11", unlockedAt: "2026-12-12" },
-    { candidateId: "vm106", status: "Shortlisted", addedAt: "2026-12-10" },
+    { companyId: "co1", candidateId: "vm101", status: "Unlocked", addedAt: "2026-12-10", unlockedAt: "2026-12-11" },
+    { companyId: "co1", candidateId: "vm102", status: "Unlocked", addedAt: "2026-12-11", unlockedAt: "2026-12-12" },
+    { companyId: "co1", candidateId: "vm106", status: "Shortlisted", addedAt: "2026-12-10" },
   ],
   hirings: seedHirings(),
+  companies: SEED_COMPANIES,
+  payments: SEED_PAYMENTS,
 };

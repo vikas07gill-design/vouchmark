@@ -1,0 +1,292 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { useStore } from "@/lib/store";
+import { HIRING_FLOW, type HiringStage, type Payment } from "@/lib/types";
+import { fmtDate, inr, todayISO } from "@/lib/format";
+import { STAGE_STYLE } from "@/lib/hiring";
+import { Button, Card, TierBadge, StatusPill, cx } from "@/components/ui";
+import { StagePill } from "@/components/HiringRoom";
+
+const TABS = ["Overview", "Payments", "Subscriptions", "Hiring", "Companies", "Accountants"] as const;
+type Tab = (typeof TABS)[number];
+
+const days = (from: string, to: string) => Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86400000);
+
+export default function OwnerDashboard() {
+  const s = useStore();
+  const { ready, db } = s;
+  const [tab, setTab] = useState<Tab>("Overview");
+  if (!ready) return null;
+
+  const today = todayISO();
+  const month = today.slice(0, 7);
+  const coName = (id: string) => db.companies.find((c) => c.id === id)?.name ?? id;
+  const paid = db.payments.filter((p) => p.paidAt);
+  const pending = db.payments.filter((p) => !p.paidAt).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const overdue = pending.filter((p) => p.dueDate < today);
+  const thisMonth = paid.filter((p) => p.paidAt!.startsWith(month)).reduce((a, p) => a + p.amount, 0);
+  const allTime = paid.reduce((a, p) => a + p.amount, 0);
+  const pendingSum = pending.reduce((a, p) => a + p.amount, 0);
+  const subs = db.companies.filter((c) => c.subscription).map((c) => ({ c, sub: c.subscription!, left: days(today, c.subscription!.end) }));
+  const activeSubs = subs.filter((x) => x.left >= 0);
+  const expiring = subs.filter((x) => x.left >= 0 && x.left <= 7);
+  const awaiting = db.companies.filter((c) => !c.approved);
+  const toEvaluate = db.candidates.filter((c) => c.status === "Pending Review");
+  const byKind = (k: Payment["kind"]) => paid.filter((p) => p.kind === k).reduce((a, p) => a + p.amount, 0);
+
+  return (
+    <div className="space-y-6">
+      <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-8 text-white">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-500/25 blur-3xl" />
+        <p className="relative text-xs font-semibold uppercase tracking-wider text-amber-400">Owner dashboard · {fmtDate(today)}</p>
+        <h1 className="relative mt-1 text-3xl font-extrabold">Money, payments and hiring at a glance</h1>
+        <div className="relative mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Big n={inr(thisMonth)} l="Collected this month" />
+          <Big n={inr(pendingSum)} l={`Pending · ${overdue.length} overdue`} warn={overdue.length > 0} />
+          <Big n={`${activeSubs.length}`} l={`Active subscriptions · ${expiring.length} ending in 7 days`} warn={expiring.length > 0} />
+          <Big n={`${db.hirings.filter((h) => h.stage === "Joined").length} / ${db.hirings.length}`} l="Hires completed / hiring cards" />
+        </div>
+      </section>
+
+      <div className="flex flex-wrap gap-1 rounded-full bg-white p-1 ring-1 ring-slate-200">
+        {TABS.map((t) => (
+          <button key={t} onClick={() => setTab(t)} className={cx("rounded-full px-4 py-2 text-sm font-semibold", tab === t ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100")}>
+            {t}
+            {t === "Payments" && overdue.length > 0 && <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 text-xs text-white">{overdue.length}</span>}
+          </button>
+        ))}
+      </div>
+
+      {tab === "Overview" && (
+        <div className="grid gap-6 lg:grid-cols-3">
+          <Card className="space-y-3 lg:col-span-2">
+            <h2 className="text-lg font-bold">Needs your attention</h2>
+            {awaiting.map((c) => (
+              <Todo key={c.id} tone="amber" text={<><b>{c.name}</b> signed up and is waiting for approval (GST {c.gst})</>}>
+                <Button onClick={() => s.approveCompany(c.id)}>Approve</Button>
+              </Todo>
+            ))}
+            {overdue.map((p) => (
+              <Todo key={p.id} tone="rose" text={<><b>{coName(p.companyId)}</b> owes {inr(p.amount)} ({p.kind}), {days(p.dueDate, today)} days overdue</>}>
+                <Button variant="secondary" onClick={() => s.remind(p.id)}>Send reminder</Button>
+              </Todo>
+            ))}
+            {expiring.map(({ c, left }) => (
+              <Todo key={c.id} tone="sky" text={<><b>{c.name}</b>: {c.subscription!.plan} ends in {left} day{left === 1 ? "" : "s"} ({fmtDate(c.subscription!.end)}){c.subscription!.autoRenew ? "" : ", auto-renew off"}</>}>
+                <a href={`tel:${c.phone}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Call</a>
+              </Todo>
+            ))}
+            {toEvaluate.length > 0 && (
+              <Todo tone="violet" text={<>{toEvaluate.length} accountant interview{toEvaluate.length > 1 ? "s" : ""} waiting for evaluation</>}>
+                <Link href="/admin/evaluate" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
+              </Todo>
+            )}
+            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && <p className="text-sm text-slate-500">All clear.</p>}
+          </Card>
+          <Card>
+            <h2 className="text-lg font-bold">Income by type</h2>
+            <p className="text-sm text-slate-500">All time: <b className="text-slate-900">{inr(allTime)}</b></p>
+            <ul className="mt-4 space-y-3 text-sm">
+              {(["Subscription", "Unlock", "Placement fee"] as const).map((k) => {
+                const v = byKind(k);
+                return (
+                  <li key={k}>
+                    <div className="flex justify-between"><span>{k}</span><b>{inr(v)}</b></div>
+                    <div className="mt-1 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-amber-400" style={{ width: `${allTime ? (v / allTime) * 100 : 0}%` }} /></div>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-6 grid grid-cols-2 gap-3 text-center text-sm">
+              <Mini n={db.companies.length} l="Companies" />
+              <Mini n={db.candidates.length} l="Accountants" />
+              <Mini n={db.requirements.length} l="Job posts" />
+              <Mini n={db.candidates.filter((c) => c.status === "Tested").length} l="Tested" />
+            </div>
+          </Card>
+          <Card className="lg:col-span-3">
+            <h2 className="text-lg font-bold">Hiring funnel</h2>
+            <Funnel stages={["Applied", ...HIRING_FLOW]} counts={(st) => db.hirings.filter((h) => reached(h.stage, st)).length} />
+          </Card>
+        </div>
+      )}
+
+      {tab === "Payments" && (
+        <div className="space-y-6">
+          <Card className="overflow-x-auto">
+            <h2 className="text-lg font-bold">Pending payments · {inr(pendingSum)}</h2>
+            <Table head={["Company", "Type", "Details", "Amount", "Due", "Status", "Reminders", ""]}>
+              {pending.map((p) => {
+                const late = days(p.dueDate, today);
+                return (
+                  <tr key={p.id}>
+                    <Td b>{coName(p.companyId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td><Td>{fmtDate(p.dueDate)}</Td>
+                    <Td><span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", late > 0 ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")}>{late > 0 ? `${late} days overdue` : `due in ${-late} days`}</span></Td>
+                    <Td>{p.reminders}</Td>
+                    <Td><div className="flex gap-2"><Button variant="secondary" onClick={() => s.remind(p.id)}>Remind</Button><Button onClick={() => s.markPaid(p.id)}>Mark paid</Button></div></Td>
+                  </tr>
+                );
+              })}
+            </Table>
+            {pending.length === 0 && <p className="py-4 text-sm text-slate-500">Nothing pending.</p>}
+          </Card>
+          <Card className="overflow-x-auto">
+            <h2 className="text-lg font-bold">Received · {inr(allTime)}</h2>
+            <Table head={["Paid on", "Company", "Type", "Details", "Amount"]}>
+              {[...paid].sort((a, b) => b.paidAt!.localeCompare(a.paidAt!)).map((p) => (
+                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td></tr>
+              ))}
+            </Table>
+          </Card>
+        </div>
+      )}
+
+      {tab === "Subscriptions" && (
+        <Card className="overflow-x-auto">
+          <h2 className="text-lg font-bold">Company subscriptions</h2>
+          <p className="text-sm text-slate-500">Plan names and amounts are demo values until pricing is decided.</p>
+          <Table head={["Company", "Plan", "Amount", "Start", "End", "Time left", "Auto-renew", "Contact"]}>
+            {db.companies.map((c) => {
+              const sub = c.subscription;
+              const left = sub ? days(today, sub.end) : null;
+              return (
+                <tr key={c.id}>
+                  <Td b>{c.name}</Td>
+                  <Td>{sub?.plan ?? (c.approved ? "No plan" : "Awaiting approval")}</Td>
+                  <Td>{sub ? inr(sub.amount) : "—"}</Td>
+                  <Td>{sub ? fmtDate(sub.start) : "—"}</Td>
+                  <Td>{sub ? fmtDate(sub.end) : "—"}</Td>
+                  <Td>
+                    {left !== null && (
+                      <span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", left < 0 ? "bg-rose-100 text-rose-700" : left <= 7 ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800")}>
+                        {left < 0 ? `Expired ${-left} days ago` : `${left} days`}
+                      </span>
+                    )}
+                  </Td>
+                  <Td>{sub ? (sub.autoRenew ? "On" : "Off") : "—"}</Td>
+                  <Td><a href={`tel:${c.phone}`} className="underline">{c.phone}</a></Td>
+                </tr>
+              );
+            })}
+          </Table>
+        </Card>
+      )}
+
+      {tab === "Hiring" && (
+        <Card className="overflow-x-auto">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">Hiring completion</h2>
+            <Link href="/employer/hiring" className="text-sm font-semibold text-amber-700">Open board →</Link>
+          </div>
+          <Table head={["Candidate", "Company", "Role", "Stage", "Last update", "Placement fee", ""]}>
+            {[...db.hirings].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((h) => {
+              const c = db.candidates.find((x) => x.id === h.candidateId);
+              const fee = db.payments.find((p) => p.kind === "Placement fee" && p.companyId === h.companyId && c && p.note.includes(c.contact.fullName));
+              return (
+                <tr key={h.id}>
+                  <Td b>{c?.contact.fullName}</Td><Td>{h.company}</Td><Td>{h.role}</Td><Td><StagePill stage={h.stage} /></Td><Td>{fmtDate(h.updatedAt)}</Td>
+                  <Td>{h.stage === "Joined" ? (fee ? (fee.paidAt ? `Paid ${inr(fee.amount)}` : `Pending ${inr(fee.amount)}`) : "Not raised") : "—"}</Td>
+                  <Td><Link href={`/employer/hiring/${h.id}`} className="font-semibold underline">Open</Link></Td>
+                </tr>
+              );
+            })}
+          </Table>
+        </Card>
+      )}
+
+      {tab === "Companies" && (
+        <Card className="overflow-x-auto">
+          <h2 className="text-lg font-bold">Companies · contact details</h2>
+          <Table head={["Company", "Contact person", "Phone", "Email", "GST", "City", "Jobs", "Hires", "Last login", "Status"]}>
+            {db.companies.map((c) => (
+              <tr key={c.id}>
+                <Td b>{c.name}</Td><Td>{c.contactName}</Td>
+                <Td><a href={`tel:${c.phone}`} className="underline">{c.phone}</a></Td>
+                <Td><a href={`mailto:${c.email}`} className="underline">{c.email}</a></Td>
+                <Td>{c.gst}</Td><Td>{c.city}</Td>
+                <Td>{db.requirements.filter((r) => r.companyId === c.id).length}</Td>
+                <Td>{db.hirings.filter((h) => h.companyId === c.id && h.stage === "Joined").length}</Td>
+                <Td>{c.lastLogin ? fmtDate(c.lastLogin) : "—"}</Td>
+                <Td>{c.approved ? <span className="text-emerald-700">Approved</span> : <Button onClick={() => s.approveCompany(c.id)}>Approve</Button>}</Td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
+      )}
+
+      {tab === "Accountants" && (
+        <Card className="overflow-x-auto">
+          <h2 className="text-lg font-bold">Accountants · contact details</h2>
+          <Table head={["Name", "ID", "Phone", "Email", "City", "Exp.", "Status", "Badge", "Applications", "Joined site"]}>
+            {db.candidates.map((c) => (
+              <tr key={c.id}>
+                <Td b>{c.contact.fullName}</Td><Td>{c.id.toUpperCase()}</Td>
+                <Td><a href={`tel:${c.contact.phone}`} className="underline">{c.contact.phone}</a></Td>
+                <Td><a href={`mailto:${c.contact.email}`} className="underline">{c.contact.email}</a></Td>
+                <Td>{c.city}</Td><Td>{c.experienceYears} yrs</Td>
+                <Td><StatusPill status={c.status} /></Td>
+                <Td>{c.evaluation ? <TierBadge tier={c.evaluation.tier} /> : "—"}</Td>
+                <Td>{db.hirings.filter((h) => h.candidateId === c.id).length}</Td>
+                <Td>{fmtDate(c.createdAt)}</Td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+const ORDER: HiringStage[] = ["Applied", ...HIRING_FLOW];
+function reached(stage: HiringStage, target: HiringStage) {
+  if (stage === "Not selected" || stage === "Withdrawn") return target === "Applied" || target === "Unlocked";
+  return ORDER.indexOf(stage) >= ORDER.indexOf(target);
+}
+
+function Funnel({ stages, counts }: { stages: HiringStage[]; counts: (s: HiringStage) => number }) {
+  const max = Math.max(1, ...stages.map(counts));
+  return (
+    <div className="mt-4 grid gap-3 sm:grid-cols-8">
+      {stages.map((st) => {
+        const n = counts(st);
+        return (
+          <div key={st} className="flex flex-col items-center gap-2 text-center">
+            <div className="flex h-28 w-full items-end rounded-2xl bg-slate-50 p-1">
+              <div className={cx("w-full rounded-xl", STAGE_STYLE[st])} style={{ height: `${Math.max(8, (n / max) * 100)}%` }} />
+            </div>
+            <p className="text-xl font-extrabold">{n}</p>
+            <p className="text-xs text-slate-500">{st}</p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Big({ n, l, warn }: { n: string; l: string; warn?: boolean }) {
+  return (
+    <div className={cx("rounded-2xl p-4 ring-1", warn ? "bg-rose-500/15 ring-rose-400/40" : "bg-white/5 ring-white/10")}>
+      <p className="text-2xl font-extrabold">{n}</p>
+      <p className="text-xs text-slate-300">{l}</p>
+    </div>
+  );
+}
+function Mini({ n, l }: { n: number; l: string }) {
+  return <div className="rounded-xl bg-slate-50 p-3"><p className="text-xl font-extrabold">{n}</p><p className="text-xs text-slate-500">{l}</p></div>;
+}
+function Todo({ tone, text, children }: { tone: "amber" | "rose" | "sky" | "violet"; text: React.ReactNode; children: React.ReactNode }) {
+  const bg = { amber: "bg-amber-50 ring-amber-200", rose: "bg-rose-50 ring-rose-200", sky: "bg-sky-50 ring-sky-200", violet: "bg-violet-50 ring-violet-200" }[tone];
+  return <div className={cx("flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-sm ring-1", bg)}><p>{text}</p>{children}</div>;
+}
+function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
+  return (
+    <table className="mt-4 w-full min-w-[720px] text-left text-sm">
+      <thead><tr className="border-b border-slate-200 text-xs uppercase text-slate-500">{head.map((h) => <th key={h} className="px-2 py-2 font-semibold">{h}</th>)}</tr></thead>
+      <tbody className="divide-y divide-slate-100">{children}</tbody>
+    </table>
+  );
+}
+function Td({ children, b }: { children: React.ReactNode; b?: boolean }) {
+  return <td className={cx("px-2 py-2.5 align-middle", b && "font-semibold text-slate-900")}>{children}</td>;
+}

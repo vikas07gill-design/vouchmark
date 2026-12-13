@@ -10,7 +10,7 @@ import { PageHeader, cx } from "@/components/ui";
 const CAPS: Skill[] = ["Tally", "Busy", "GST", "TDS", "Book Closing", "Reconciliation"];
 
 export default function TalentPage() {
-  const { db, toggleShortlist, requestVerification, isUnlocked } = useStore();
+  const { db, toggleShortlist, requestVerification, isUnlocked, myShortlist } = useStore();
   const [view, setView] = useState<"tested" | "all">("tested");
   const [tiers, setTiers] = useState<BadgeTier[]>([]);
   const [slab, setSlab] = useState<string>("");
@@ -74,7 +74,7 @@ export default function TalentPage() {
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {list.map((c) => (
                 <CandidateCard key={c.id} c={c}
-                  shortlisted={db.shortlist.some((s) => s.candidateId === c.id)}
+                  shortlisted={myShortlist.some((s) => s.candidateId === c.id)}
                   onShortlist={() => toggleShortlist(c.id)}
                   requested={requested.includes(c.id)}
                   onRequestVerification={() => { requestVerification(c.id); setRequested([...requested, c.id]); }} />

@@ -13,9 +13,9 @@ export function Footer() {
           <Logo />
           <p className="text-sm text-slate-500">Verified accountants. Transparent salaries. Built for Indian SMEs and CA firms.</p>
         </div>
-        <FooterCol title="Employers" links={[["/talent", "Find Talent"], ["/salary", "Salary Guide"], ["/employer/post", "Post a Requirement"], ["/employer/shortlist", "My Shortlist"]]} />
-        <FooterCol title="Accountants" links={[["/candidate/onboarding", "Get Verified"], ["/candidate/dashboard", "My Dashboard"], ["/candidate/resume", "Resume & Documents"], ["/salary", "Check your market salary"]]} />
-        <FooterCol title="Team" links={[["/admin/evaluate", "Evaluator console"]]} />
+        <FooterCol title="Companies" links={[["/login", "Company login"], ["/about", "How it works"], ["/salary", "Salary Guide"]]} />
+        <FooterCol title="Accountants" links={[["/login", "Accountant login"], ["/candidate/onboarding", "Create free profile"], ["/salary", "Check your market salary"]]} />
+        <FooterCol title="Demo" links={[["/login", "Switch login"]]} />
       </div>
       <div className="border-t border-slate-100">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500">

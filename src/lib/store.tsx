@@ -1,18 +1,29 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { Candidate, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Requirement, ShortlistEntry } from "./types";
+import type { Candidate, Company, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Payment, Requirement, Role, ShortlistEntry } from "./types";
 import { mailsFor, nowISO, uid } from "./hiring";
 import { SEED_STATE } from "./seed";
-import { DAILY_INTERVIEW_CAP, DEMO_COMPANY } from "./config";
+import { DAILY_INTERVIEW_CAP, PLACEMENT_FEE_PCT, UNLOCK_FEE } from "./config";
 import { todayISO } from "./format";
 
-const KEY = "grammerflow-db-v6";
+const KEY = "grammerflow-db-v7";
 
 type Store = {
   ready: boolean;
   db: DbState;
+  role?: Role;
   me?: Candidate;
+  company?: Company;
+  myShortlist: ShortlistEntry[];
+  login: (role: Role, id?: string) => void;
+  logout: () => void;
+  applyToJob: (reqId: string) => string | undefined;
+  acceptApplication: (hid: string) => void;
+  declineApplication: (hid: string) => void;
+  markPaid: (pid: string) => void;
+  remind: (pid: string) => void;
+  approveCompany: (cid: string) => void;
   slotsUsed: (date: string) => number;
   slotTaken: (date: string, time: string) => boolean;
   createCandidate: (c: Omit<Candidate, "id" | "status" | "gaps" | "verificationRequests" | "createdAt" | "chapter">) => string;
@@ -98,19 +109,65 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const store = useMemo<Store>(() => {
-    const entry = (id: string) => db.shortlist.find((s) => s.candidateId === id);
-    const setEntry = (id: string, fn: (e: ShortlistEntry) => ShortlistEntry) =>
-      setDb((d) => ({ ...d, shortlist: d.shortlist.map((s) => (s.candidateId === id ? fn(s) : s)) }));
+    const role = db.session?.role;
+    const co = role === "company" ? db.companies.find((c) => c.id === db.session?.id) : undefined;
+    const coId = co?.id ?? "";
+    const mine = role === "owner" ? db.shortlist : db.shortlist.filter((s) => s.companyId === coId);
+    const entry = (id: string) => mine.find((s) => s.candidateId === id);
+    const setEntry = (id: string, fn: (e: ShortlistEntry) => ShortlistEntry, companyId = coId) =>
+      setDb((d) => ({ ...d, shortlist: d.shortlist.map((s) => (s.candidateId === id && s.companyId === companyId ? fn(s) : s)) }));
+    const pay = (companyId: string, kind: Payment["kind"], amount: number, note: string, paid: boolean, dueDays = 0): Payment => {
+      const t = todayISO();
+      return { id: uid("p"), companyId, kind, amount, note, raisedAt: t, dueDate: new Date(Date.now() + dueDays * 86400000).toISOString().slice(0, 10), paidAt: paid ? t : undefined, reminders: 0 };
+    };
+    /** Opens contact access + a hiring card (or upgrades an application). */
+    const openCard = (d: DbState, candidateId: string, companyId: string, existing?: Hiring): DbState => {
+      const c = d.candidates.find((x) => x.id === candidateId);
+      const company = d.companies.find((x) => x.id === companyId);
+      if (!c || !company) return d;
+      const at = nowISO();
+      const has = d.shortlist.find((s) => s.candidateId === candidateId && s.companyId === companyId);
+      const shortlist = has
+        ? d.shortlist.map((s) => (s === has ? { ...s, status: "Unlocked" as const, unlockedAt: todayISO() } : s))
+        : [...d.shortlist, { companyId, candidateId, status: "Unlocked" as const, addedAt: todayISO(), unlockedAt: todayISO() }];
+      const payments = [pay(companyId, "Unlock", UNLOCK_FEE, `Unlock: ${c.contact.fullName} (${c.id.toUpperCase()})`, true), ...d.payments];
+      let hirings = d.hirings;
+      const h0 = existing ?? d.hirings.find((h) => h.candidateId === candidateId && h.companyId === companyId);
+      if (h0) {
+        const nh: Hiring = { ...h0, stage: "Unlocked", updatedAt: at, events: [...h0.events, { at, by: "company", text: "Application accepted. Contact unlocked." }] };
+        nh.emails = [...h0.emails, ...mailsFor("unlocked", nh, c).map((m) => ({ ...m, id: uid("m"), at }))];
+        hirings = d.hirings.map((h) => (h.id === h0.id ? nh : h));
+      } else {
+        const h: Hiring = {
+          id: uid("h"), candidateId, companyId, company: company.name, role: c.role, stage: "Unlocked", round: 1, slots: [],
+          events: [{ at, by: "company", text: "Contact unlocked. Hiring card opened." }], messages: [], emails: [], createdAt: at, updatedAt: at,
+        };
+        h.emails = mailsFor("unlocked", h, c).map((m) => ({ ...m, id: uid("m"), at }));
+        hirings = [h, ...d.hirings];
+      }
+      return { ...d, shortlist, payments, hirings };
+    };
     return {
       ready,
       db,
-      me: db.candidates.find((c) => c.id === db.myCandidateId),
+      role: db.session?.role,
+      me: db.session?.role === "candidate" ? db.candidates.find((c) => c.id === db.myCandidateId) : undefined,
+      company: co,
+      myShortlist: mine,
+      login: (role, id) =>
+        setDb((d) => ({
+          ...d,
+          session: { role, id },
+          myCandidateId: role === "candidate" ? id : d.myCandidateId,
+          companies: role === "company" ? d.companies.map((c) => (c.id === id ? { ...c, lastLogin: todayISO() } : c)) : d.companies,
+        })),
+      logout: () => setDb((d) => ({ ...d, session: undefined })),
       slotsUsed,
       slotTaken,
       createCandidate: (input) => {
         const id = `vm${Math.floor(200 + Math.random() * 800)}`;
         const c: Candidate = { ...input, id, chapter: "finance", status: "Untested", gaps: [], verificationRequests: 0, createdAt: todayISO() };
-        setDb((d) => ({ ...d, candidates: [c, ...d.candidates], myCandidateId: id }));
+        setDb((d) => ({ ...d, candidates: [c, ...d.candidates], myCandidateId: id, session: { role: "candidate", id } }));
         return id;
       },
       updateCandidate: (id, patch) => patchCandidate(id, (c) => ({ ...c, ...patch })),
@@ -135,37 +192,55 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       requestRetest: (id) => patchCandidate(id, (c) => ({ ...c, retestRequested: true })),
       toggleShortlist: (id) =>
         setDb((d) => {
-          const has = d.shortlist.find((s) => s.candidateId === id);
+          if (!coId) return d;
+          const has = d.shortlist.find((s) => s.candidateId === id && s.companyId === coId);
           if (has && has.status !== "Shortlisted") return d; // keep paid/hired entries
           return {
             ...d,
-            shortlist: has ? d.shortlist.filter((s) => s.candidateId !== id) : [...d.shortlist, { candidateId: id, status: "Shortlisted", addedAt: todayISO() }],
+            shortlist: has ? d.shortlist.filter((s) => s !== has) : [...d.shortlist, { companyId: coId, candidateId: id, status: "Shortlisted", addedAt: todayISO() }],
           };
         }),
-      unlock: (id) =>
-        setDb((d) => {
-          const c = d.candidates.find((x) => x.id === id);
-          const shortlist = d.shortlist.map((s) => (s.candidateId === id ? { ...s, status: "Unlocked" as const, unlockedAt: todayISO() } : s));
-          if (!c || d.hirings.some((h) => h.candidateId === id)) return { ...d, shortlist };
-          const at = nowISO();
-          const h: Hiring = {
-            id: uid("h"), candidateId: id, company: DEMO_COMPANY.name, role: c.role, stage: "Unlocked", round: 1, slots: [],
-            events: [{ at, by: "company", text: "Contact unlocked. Hiring card opened." }], messages: [], emails: [], createdAt: at, updatedAt: at,
-          };
-          h.emails = mailsFor("unlocked", h, c).map((m) => ({ ...m, id: uid("m"), at }));
-          return { ...d, shortlist, hirings: [h, ...d.hirings] };
-        }),
+      unlock: (id) => setDb((d) => (coId ? openCard(d, id, coId) : d)),
       markHired: (id) => setEntry(id, (e) => ({ ...e, status: "Hired" })),
       isUnlocked: (id) => {
+        if (role === "owner") return true;
         const e = entry(id);
         return !!e && e.status !== "Shortlisted";
       },
       shortlistEntry: entry,
-      signOutCandidate: () => setDb((d) => ({ ...d, myCandidateId: undefined })),
-      signInAs: (id) => setDb((d) => ({ ...d, myCandidateId: id })),
+      signOutCandidate: () => setDb((d) => ({ ...d, session: undefined })),
+      signInAs: (id) => setDb((d) => ({ ...d, myCandidateId: id, session: { role: "candidate", id } })),
       addRequirement: (r) =>
-        setDb((d) => ({ ...d, requirements: [{ ...r, id: `rq${Date.now()}`, createdAt: todayISO() }, ...(d.requirements ?? [])] })),
-      hiringFor: (cid) => db.hirings.find((h) => h.candidateId === cid),
+        setDb((d) => ({ ...d, requirements: [{ ...r, companyId: coId || r.companyId, company: co?.name ?? r.company, id: `rq${Date.now()}`, createdAt: todayISO() }, ...(d.requirements ?? [])] })),
+      applyToJob: (reqId) => {
+        const req = db.requirements.find((r) => r.id === reqId);
+        const c = db.candidates.find((x) => x.id === db.myCandidateId);
+        if (!req || !c) return;
+        const dup = db.hirings.find((h) => h.candidateId === c.id && h.companyId === req.companyId);
+        if (dup) return dup.id;
+        const at = nowISO();
+        const h: Hiring = {
+          id: uid("h"), candidateId: c.id, companyId: req.companyId, requirementId: req.id, company: req.company, role: req.role, stage: "Applied", round: 1, slots: [],
+          events: [{ at, by: "candidate", text: `Applied to the job post: ${req.role}, ${req.city}.` }], messages: [], emails: [], createdAt: at, updatedAt: at,
+        };
+        h.emails = mailsFor("applied", h, c).map((m) => ({ ...m, id: uid("m"), at }));
+        setDb((d) => ({ ...d, hirings: [h, ...d.hirings] }));
+        return h.id;
+      },
+      acceptApplication: (hid) =>
+        setDb((d) => {
+          const h = d.hirings.find((x) => x.id === hid);
+          return h ? openCard(d, h.candidateId, h.companyId, h) : d;
+        }),
+      declineApplication: (hid) => act(hid, "company", "Application declined.", (h) => ({ ...h, stage: "Not selected", result: { outcome: "Not selected", note: "" } }), "result"),
+      markPaid: (pid) => setDb((d) => ({ ...d, payments: d.payments.map((p) => (p.id === pid ? { ...p, paidAt: todayISO() } : p)) })),
+      remind: (pid) => setDb((d) => ({ ...d, payments: d.payments.map((p) => (p.id === pid ? { ...p, reminders: p.reminders + 1 } : p)) })),
+      approveCompany: (cid) =>
+        setDb((d) => ({
+          ...d,
+          companies: d.companies.map((c) => (c.id === cid ? { ...c, approved: true, subscription: c.subscription ?? { plan: "Free trial", amount: 0, start: todayISO(), end: new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10), autoRenew: false } } : c)),
+        })),
+      hiringFor: (cid) => db.hirings.find((h) => h.candidateId === cid && (role === "owner" || h.companyId === coId)),
       proposeSlots: (hid, slots) =>
         act(hid, "company", `Proposed ${slots.length} interview slot${slots.length > 1 ? "s" : ""}.`, (h) => ({
           ...h,
@@ -198,7 +273,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       confirmJoined: (hid, ref) => {
         const h = db.hirings.find((x) => x.id === hid);
         act(hid, "company", `Appointment letter ${ref} issued. Candidate joined. 90-day guarantee started.`, (x) => ({ ...x, appointmentRef: ref, stage: "Joined" }), "joined");
-        if (h) setEntry(h.candidateId, (e) => ({ ...e, status: "Hired" }));
+        if (h) {
+          setEntry(h.candidateId, (e) => ({ ...e, status: "Hired" }), h.companyId);
+          const monthly = h.offer?.monthlySalary ?? 0;
+          const fee = Math.max(0, Math.round((monthly * 12 * PLACEMENT_FEE_PCT) / 100) - UNLOCK_FEE);
+          const name = db.candidates.find((c) => c.id === h.candidateId)?.contact.fullName ?? h.candidateId;
+          setDb((d) => ({ ...d, payments: [pay(h.companyId, "Placement fee", fee, `Placement: ${name}, ${h.role} (₹${monthly * 12} CTC × ${PLACEMENT_FEE_PCT}% − unlock fee)`, false, 15), ...d.payments] }));
+        }
       },
       sendMessage: (hid, from, text) =>
         act(hid, from, "", (h) => ({ ...h, messages: [...h.messages, { id: uid("c"), at: nowISO(), from, text }] }), "message", { text, to: from === "company" ? "candidate" : "company" }),

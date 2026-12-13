@@ -12,12 +12,13 @@ import { CandidateCard } from "@/components/CandidateCard";
 const SKILLS: Skill[] = ["Tally", "Busy", "GST", "TDS", "Book Closing", "Reconciliation", "Excel"];
 
 export default function PostRequirement() {
-  const { db, addRequirement, toggleShortlist, isUnlocked } = useStore();
+  const { db, addRequirement, toggleShortlist, isUnlocked, company, myShortlist } = useStore();
   const [f, setF] = useState({
-    company: "", city: "", role: "Accountant", tier: "Any" as BadgeTier | "Any", slabId: "s40",
-    skills: ["Tally", "GST", "TDS"] as Skill[], openings: 1, urgency: "Immediate" as Requirement["urgency"], contactName: "", phone: "",
+    company: company?.name ?? "", city: company?.city ?? "", role: "Accountant", tier: "Any" as BadgeTier | "Any", slabId: "s40",
+    skills: ["Tally", "GST", "TDS"] as Skill[], openings: 1, urgency: "Immediate" as Requirement["urgency"], contactName: company?.contactName ?? "", phone: company?.phone ?? "",
   });
   const [posted, setPosted] = useState(false);
+  const mine = (db.requirements ?? []).filter((r) => r.companyId === company?.id);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF({ ...f, [k]: v });
   const valid = f.company && f.city && f.contactName && /^[+\d\s-]{10,}$/.test(f.phone);
 
@@ -32,21 +33,21 @@ export default function PostRequirement() {
 
   return (
     <div>
-      <PageHeader eyebrow="For employers" title="Post a requirement"
-        sub="Tell us what you need. We'll show matching tested accountants right away and prioritise testing more profiles that fit." />
+      <PageHeader eyebrow="For employers" title="Post a job"
+        sub="Your job goes live for accountants to apply, and we show matching tested accountants right away." />
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
         <Card className="space-y-4 self-start">
           {posted ? (
             <div className="space-y-3 py-6 text-center">
               <p className="text-4xl">✓</p>
-              <h2 className="text-xl font-bold">Requirement received</h2>
-              <p className="text-sm text-slate-600">Our team will call {f.contactName} within one working day. Meanwhile, shortlist the matches on the right.</p>
+              <h2 className="text-xl font-bold">Your job is live</h2>
+              <p className="text-sm text-slate-600">Accountants can now see it on their Jobs page and apply. Applications arrive on your hiring board. Meanwhile, shortlist the matches on the right.</p>
               <Button variant="secondary" onClick={() => setPosted(false)}>Post another</Button>
             </div>
           ) : (
             <>
               <div className="grid gap-3 sm:grid-cols-2">
-                <F label="Company / CA firm"><input value={f.company} onChange={(e) => set("company", e.target.value)} /></F>
+                <F label="Company / CA firm"><input value={f.company} readOnly className="bg-slate-50" /></F>
                 <F label="City"><input value={f.city} onChange={(e) => set("city", e.target.value)} /></F>
                 <F label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}>{["Accounts Executive", "Accountant", "Senior Accountant", "Accounts Manager"].map((r) => <option key={r}>{r}</option>)}</select></F>
                 <F label="Openings"><input type="number" min={1} max={20} value={f.openings} onChange={(e) => set("openings", Number(e.target.value))} /></F>
@@ -72,14 +73,22 @@ export default function PostRequirement() {
                 <F label="Your name"><input value={f.contactName} onChange={(e) => set("contactName", e.target.value)} /></F>
                 <F label="Mobile"><input placeholder="+91 98xxx xxxxx" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></F>
               </div>
-              <Button className="w-full" disabled={!valid} onClick={() => { addRequirement(f); setPosted(true); }}>Submit requirement</Button>
+              <Button className="w-full" disabled={!valid} onClick={() => { addRequirement({ ...f, companyId: company?.id ?? "" }); setPosted(true); }}>Publish job</Button>
             </>
           )}
-          {(db.requirements ?? []).length > 0 && (
+          {mine.length > 0 && (
             <div className="border-t border-slate-100 pt-4">
-              <p className="mb-2 text-xs font-semibold uppercase text-slate-500">Your requirements</p>
-              <ul className="space-y-1 text-sm text-slate-600">
-                {db.requirements.map((r) => <li key={r.id}>{r.openings}× {r.role} · {r.city} · {SALARY_SLABS.find((s) => s.id === r.slabId)?.label} · {fmtDate(r.createdAt)}</li>)}
+              <p className="mb-2 text-xs font-semibold uppercase text-slate-500">Your job posts</p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                {mine.map((r) => {
+                  const apps = db.hirings.filter((h) => h.requirementId === r.id).length;
+                  return (
+                    <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2">
+                      <span>{r.openings}× {r.role} · {r.city} · {SALARY_SLABS.find((s) => s.id === r.slabId)?.label} · {fmtDate(r.createdAt)}</span>
+                      <Link href="/employer/hiring" className="shrink-0 font-semibold text-slate-900 underline">{apps} applicant{apps === 1 ? "" : "s"}</Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
@@ -94,7 +103,7 @@ export default function PostRequirement() {
             <Card className="border-dashed text-center text-sm text-slate-500">No exact matches yet. Submit the requirement and we&apos;ll prioritise testing candidates that fit.</Card>
           ) : (
             <div className="grid gap-5 md:grid-cols-2">
-              {matches.map((c) => <CandidateCard key={c.id} c={c} shortlisted={db.shortlist.some((s) => s.candidateId === c.id)} onShortlist={() => toggleShortlist(c.id)} />)}
+              {matches.map((c) => <CandidateCard key={c.id} c={c} shortlisted={myShortlist.some((s) => s.candidateId === c.id)} onShortlist={() => toggleShortlist(c.id)} />)}
             </div>
           )}
         </section>

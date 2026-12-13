@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { HIRING_FLOW, type Hiring, type InterviewMode } from "@/lib/types";
-import { DEMO_COMPANY, REPLACEMENT_DAYS } from "@/lib/config";
+import { REPLACEMENT_DAYS } from "@/lib/config";
 import { fmtDateTime, fmtSlot, nextAction, STAGE_STYLE } from "@/lib/hiring";
 import { inr, todayISO } from "@/lib/format";
 import { Button, Card, cx } from "./ui";
@@ -18,6 +18,7 @@ export function StagePill({ stage }: { stage: Hiring["stage"] }) {
 export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
   const { db } = useStore();
   const c = db.candidates.find((x) => x.id === h.candidateId)!;
+  const co = db.companies.find((x) => x.id === h.companyId);
   const next = nextAction(h)[as];
   const closed = h.stage === "Not selected" || h.stage === "Withdrawn";
   const stepIdx = HIRING_FLOW.indexOf(h.stage);
@@ -32,13 +33,13 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
             <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">Hiring card · {as === "company" ? "Company view" : "Your application"}</p>
             <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{as === "company" ? c.contact.fullName : h.company}</h1>
             <p className="text-sm text-slate-400">
-              {h.role} · {as === "company" ? `${c.experienceYears} yrs · ${c.city} · ${c.id.toUpperCase()}` : DEMO_COMPANY.city}
+              {h.role} · {as === "company" ? `${c.experienceYears} yrs · ${c.city} · ${c.id.toUpperCase()}` : co?.city ?? ""}
               {h.round > 1 && ` · Round ${h.round}`}
             </p>
           </div>
           <div className="flex flex-col items-end gap-2">
             <StagePill stage={h.stage} />
-            {as === "company" && <Link href={`/resume/${c.id}`} className="text-sm font-semibold text-amber-300 underline">View resume</Link>}
+            {as === "company" && <Link href={h.stage === "Applied" ? `/talent/${c.id}` : `/resume/${c.id}`} className="text-sm font-semibold text-amber-300 underline">{h.stage === "Applied" ? "View profile" : "View resume"}</Link>}
           </div>
         </div>
         {next && !closed && (
@@ -117,6 +118,19 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
   const [asking, setAsking] = useState(false);
 
   if (as === "company") {
+    if (h.stage === "Applied")
+      return (
+        <Card className="space-y-3 ring-2 ring-amber-300">
+          <h2 className="text-lg font-bold">New application</h2>
+          <p className="text-sm text-slate-600">
+            {me.contact.fullName} applied to your job. Accepting opens their phone, email and verified documents, and moves them to interview scheduling. This counts as one unlock.
+          </p>
+          <div className="flex gap-2">
+            <Button variant="gold" onClick={() => s.acceptApplication(h.id)}>Accept &amp; unlock</Button>
+            <Button variant="ghost" className="text-rose-700" onClick={() => s.declineApplication(h.id)}>Decline</Button>
+          </div>
+        </Card>
+      );
     if (h.stage === "Unlocked") return <SlotForm h={h} />;
     if (h.stage === "Interview confirmed" || (h.stage === "Interview done" && h.result?.outcome === "On hold"))
       return (
@@ -212,9 +226,10 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
 }
 
 function SlotForm({ h }: { h: Hiring }) {
-  const { proposeSlots } = useStore();
+  const { proposeSlots, db } = useStore();
+  const addr = db.companies.find((x) => x.id === h.companyId)?.address ?? "Office address";
   const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-  const blank = { date: tomorrow, time: "11:00", mode: "Office" as InterviewMode, place: DEMO_COMPANY.address };
+  const blank = { date: tomorrow, time: "11:00", mode: "Office" as InterviewMode, place: addr };
   const [rows, setRows] = useState([blank, { ...blank, time: "15:00" }]);
   const set = (i: number, p: Partial<typeof blank>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
   return (
@@ -229,7 +244,7 @@ function SlotForm({ h }: { h: Hiring }) {
           <input type="time" value={r.time} onChange={(e) => set(i, { time: e.target.value })} />
           <select value={r.mode} onChange={(e) => {
             const mode = e.target.value as InterviewMode;
-            set(i, { mode, place: mode === "Office" ? DEMO_COMPANY.address : mode === "Video" ? "Google Meet link sent after confirmation" : "We will call your registered number" });
+            set(i, { mode, place: mode === "Office" ? addr : mode === "Video" ? "Google Meet link sent after confirmation" : "We will call your registered number" });
           }}>
             <option>Office</option><option>Video</option><option>Phone</option>
           </select>

@@ -10,7 +10,7 @@ import { Button, Card, Lock, ScoreBar, SkillTag, StatusPill, TierBadge } from "@
 
 export default function Profile() {
   const { id } = useParams<{ id: string }>();
-  const { ready, db, isUnlocked, toggleShortlist, requestVerification } = useStore();
+  const { ready, db, isUnlocked, toggleShortlist, requestVerification, myShortlist } = useStore();
   if (!ready) return null;
   const raw = db.candidates.find((c) => c.id === id);
   if (!raw) return <Card className="text-center text-slate-500">Profile not found. <Link href="/talent" className="underline">Back to talent</Link></Card>;
@@ -18,7 +18,7 @@ export default function Profile() {
   const ev = c.evaluation;
   const slab = slabById(ev?.slabId);
   const tested = c.status === "Tested";
-  const shortlisted = db.shortlist.some((s) => s.candidateId === c.id);
+  const shortlisted = myShortlist.some((s) => s.candidateId === c.id);
 
   return (
     <div className="space-y-6">
