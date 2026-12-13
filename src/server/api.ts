@@ -16,12 +16,13 @@ export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<V
     market: marketOf(db),
     slotsBooked: db.candidates.filter((c) => c.slot && c.status === "Pending Review").map((c) => ({ date: c.slot!.date, time: c.slot!.time })),
     pendingPhone: s && !s.id ? s.phone : undefined,
+    pendingEmail: s && !s.id ? s.email : undefined,
     storage: await storageName(),
   };
 }
 
 export async function ctxFor(s: SessionRec | undefined, nonce: string) {
-  return makeCtx({ role: s?.id || s?.role === "owner" ? s.role : undefined, id: s?.id, phone: s?.phone, demo: await demoMode() }, nonce);
+  return makeCtx({ role: s?.id || s?.role === "owner" ? s.role : undefined, id: s?.id, phone: s?.phone, email: s?.email, demo: await demoMode() }, nonce);
 }
 
 export const json = (v: unknown, status = 200) => NextResponse.json(v, { status, headers: { "cache-control": "no-store" } });

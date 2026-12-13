@@ -13,6 +13,7 @@ export type View = DbState & {
   market: Market[];
   /** A verified mobile number that has no account yet (sign-up in progress). */
   pendingPhone?: string;
+  pendingEmail?: string;
   /** Test interview times already taken (no names), so a job seeker can pick a free one. */
   slotsBooked: { date: string; time: string }[];
   storage: "mysql" | "file";

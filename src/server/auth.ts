@@ -8,7 +8,7 @@ import { delRecord, getRecord, setRecord } from "./storage";
 export const SESSION_COOKIE = "gf_session";
 const DAYS = 30;
 
-export type SessionRec = { role?: Role; id?: string; phone?: string; exp: number };
+export type SessionRec = { role?: Role; id?: string; phone?: string; email?: string; exp: number };
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
 export async function currentSession(): Promise<SessionRec | undefined> {
@@ -80,4 +80,27 @@ export async function sendSms(phone: string, code: string): Promise<boolean> {
   }).catch(() => undefined);
   return !!r?.ok;
 }
+/** Sends the code by email from your own mailbox (Hostinger email) once SMTP_USER and SMTP_PASS are set. */
+export async function sendEmail(to: string, code: string, brand: string): Promise<boolean> {
+  const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
+  if (!user || !pass) return false;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const nodemailer = require("nodemailer") as typeof import("nodemailer");
+  const port = Number(process.env.SMTP_PORT || 465);
+  const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtp.hostinger.com", port, secure: port === 465, auth: { user, pass } });
+  try {
+    await t.sendMail({
+      from: `${brand} <${process.env.SMTP_FROM || user}>`,
+      to,
+      subject: `${code} is your ${brand} login code`,
+      text: `Your ${brand} login code is ${code}.\n\nIt works for 10 minutes. If you didn't ask for it, ignore this email.`,
+      html: `<p>Your ${brand} login code is</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>It works for 10 minutes. If you didn't ask for it, ignore this email.</p>`,
+    });
+    return true;
+  } catch (e) {
+    console.error("email send failed", (e as Error).message);
+    return false;
+  }
+}
+export const emailReady = () => !!(process.env.SMTP_USER && process.env.SMTP_PASS);
 export const smsReady = () => !!(process.env.MSG91_AUTHKEY && process.env.MSG91_TEMPLATE_ID);

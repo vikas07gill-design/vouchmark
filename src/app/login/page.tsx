@@ -15,7 +15,9 @@ export default function Login() {
   const { ready, db, login, requestOtp, verifyOtp } = useStore();
   const router = useRouter();
   const [side, setSide] = useState<Side>("job");
+  const [method, setMethod] = useState<"email" | "phone">("email");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [code, setCode] = useState("");
   const [demoCode, setDemoCode] = useState("");
@@ -40,7 +42,7 @@ export default function Login() {
 
   const sendCode = async () => {
     setMsg(""); setBusy(true);
-    const r = await requestOtp(digits(phone));
+    const r = await requestOtp(target);
     setBusy(false);
     if (!r.ok) return setMsg(r.error ?? "Couldn't send the code.");
     setDemoCode(r.demoCode ?? "");
@@ -50,7 +52,7 @@ export default function Login() {
 
   const checkCode = async () => {
     setMsg(""); setBusy(true);
-    const r = await verifyOtp(digits(phone), code, side);
+    const r = await verifyOtp(target, code, side);
     setBusy(false);
     if (!r.ok) return setMsg(r.error ?? "That code didn't work.");
     if (r.isNew) return router.push(side === "job" ? "/candidate/onboarding" : "/employer/signup");
@@ -58,7 +60,8 @@ export default function Login() {
     router.push(next() ?? homeFor(role));
   };
 
-  const valid = digits(phone).length === 10;
+  const target = method === "email" ? email.trim().toLowerCase() : digits(phone);
+  const valid = method === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(target) : target.length === 10;
 
   return (
     <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-xl ring-1 ring-slate-200 lg:grid-cols-[1fr_1.1fr]">
@@ -101,28 +104,38 @@ export default function Login() {
 
         {step === "phone" ? (
           <>
-            <label className="mt-6 block text-sm font-semibold text-slate-700">{side === "job" ? "Mobile number" : "Work mobile number"}</label>
+            <div className="mt-6 flex items-center justify-between">
+              <label className="text-sm font-semibold text-slate-700">{method === "email" ? (side === "job" ? "Email ID" : "Work email ID") : side === "job" ? "Mobile number" : "Work mobile number"}</label>
+              <button className="text-xs font-semibold text-slate-500 underline" onClick={() => { setMethod(method === "email" ? "phone" : "email"); setMsg(""); }}>
+                {method === "email" ? "Use mobile number instead" : "Use email ID instead"}
+              </button>
+            </div>
+            {method === "email" ? (
+              <input type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && valid && !busy && sendCode()} className="mt-1.5 w-full px-3 py-3 text-base" />
+            ) : (
             <div className="mt-1.5 flex overflow-hidden rounded-xl ring-1 ring-slate-300 focus-within:ring-2 focus-within:ring-slate-900">
               <span className="grid place-items-center bg-slate-50 px-3 text-sm font-semibold text-slate-600">+91</span>
               <input inputMode="numeric" autoComplete="tel-national" placeholder="98xxx xxxxx" value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={(e) => e.key === "Enter" && valid && !busy && sendCode()}
                 className="min-w-0 flex-1 !rounded-none !border-0 px-3 py-3 text-base !ring-0 focus:outline-none" />
             </div>
+            )}
             <button disabled={!valid || busy} onClick={sendCode} className="mt-4 w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:bg-slate-300">
               {busy ? "Sending…" : "Send one-time code"}
             </button>
-            <p className="mt-2 text-center text-xs text-slate-400">We&apos;ll send a 6-digit code to this number. New here? The same step creates your account.</p>
+            <p className="mt-2 text-center text-xs text-slate-400">We&apos;ll send a 6-digit code to this {method === "email" ? "email" : "number"}. New here? The same step creates your account.</p>
           </>
         ) : (
           <>
-            <label className="mt-6 block text-sm font-semibold text-slate-700">Enter the 6-digit code sent to +91 {digits(phone)}</label>
+            <label className="mt-6 block text-sm font-semibold text-slate-700">Enter the 6-digit code sent to {method === "email" ? target : `+91 ${target}`}</label>
             <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
               onKeyDown={(e) => e.key === "Enter" && code.length === 6 && !busy && checkCode()} className="mt-1.5 w-full text-center text-2xl tracking-[0.5em]" autoFocus />
-            {demoCode && <p className="mt-2 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">Test mode (SMS not connected yet): your code is <b className="tracking-widest">{demoCode}</b></p>}
+            {demoCode && <p className="mt-2 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">Test mode ({method === "email" ? "email" : "SMS"} not connected yet): your code is <b className="tracking-widest">{demoCode}</b></p>}
             <button disabled={code.length !== 6 || busy} onClick={checkCode} className="mt-4 w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:bg-slate-300">
               {busy ? "Checking…" : "Verify and continue"}
             </button>
             <div className="mt-2 flex justify-between text-xs text-slate-500">
-              <button className="underline" onClick={() => { setStep("phone"); setMsg(""); }}>Change number</button>
+              <button className="underline" onClick={() => { setStep("phone"); setMsg(""); }}>Change {method === "email" ? "email" : "number"}</button>
               <button className="underline" disabled={busy} onClick={sendCode}>Send a new code</button>
             </div>
           </>
@@ -143,9 +156,9 @@ export default function Login() {
 
         <p className="mt-6 text-center text-sm text-slate-500">
           {side === "job" ? (
-            <>New here? Verify your number above and we&apos;ll create your free profile. <Link href="/about" className="font-semibold text-slate-900 underline">How it works</Link></>
+            <>New here? Verify your email above and we&apos;ll create your free profile. <Link href="/about" className="font-semibold text-slate-900 underline">How it works</Link></>
           ) : (
-            <>New employer? Verify your number above to register, or <Link href="/about" className="font-semibold text-slate-900 underline">see how {BRAND} works</Link></>
+            <>New employer? Verify your email above to register, or <Link href="/about" className="font-semibold text-slate-900 underline">see how {BRAND} works</Link></>
           )}
         </p>
       </div>

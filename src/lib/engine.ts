@@ -11,6 +11,8 @@ export type Ctx = {
   id?: string;
   /** Mobile number verified by OTP, for someone who is signing up. */
   phone?: string;
+  /** Email verified by a one-time code, for someone who is signing up. */
+  email?: string;
   demo: boolean;
   now: string;
   today: string;
@@ -142,7 +144,7 @@ function cleanSelfPatch(c: Candidate, p: Partial<Candidate>): Partial<Candidate>
   if (p.expectedSalary !== undefined) out.expectedSalary = Math.max(0, num(p.expectedSalary));
   if (p.skills !== undefined && c.status === "Untested" && Array.isArray(p.skills)) out.skills = p.skills.slice(0, 20);
   if (p.prepDone !== undefined && Array.isArray(p.prepDone)) out.prepDone = p.prepDone.map((v) => str(v, 120)).slice(0, 50);
-  if (p.contact) out.contact = { ...c.contact, fullName: str(p.contact.fullName, 80) || c.contact.fullName, email: str(p.contact.email, 120), currentEmployer: str(p.contact.currentEmployer, 120), resumeFile: str(p.contact.resumeFile, 200) };
+  if (p.contact) out.contact = { ...c.contact, fullName: str(p.contact.fullName, 80) || c.contact.fullName, email: c.contact.email || str(p.contact.email, 120), currentEmployer: str(p.contact.currentEmployer, 120), resumeFile: str(p.contact.resumeFile, 200) };
   if ("slot" in p && p.slot === undefined && c.status === "Pending Review") { out.slot = undefined; out.status = c.evaluation ? "Tested" : "Untested"; }
   if (p.resume) {
     // Document "verified" ticks are set only by the evaluator: keep the old value.
@@ -172,16 +174,19 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const input = a[0] as NewCandidate;
       if (x.role && x.role !== "candidate") deny("Log out first.");
       if (w.me) deny("You already have a profile.");
-      const phone = x.phone ?? (x.demo ? str(input.contact?.phone, 20) : deny("Verify your mobile number first."));
+      if (!x.phone && !x.email && !x.demo) deny("Verify your email or mobile number first.");
+      const phone = x.phone ?? str(input.contact?.phone, 20);
+      const email = x.email ?? str(input.contact?.email, 120);
       if (digits10(phone).length !== 10) deny("Enter a valid mobile number.");
       if (d.candidates.some((c) => digits10(c.contact.phone) === digits10(phone))) deny("This number already has a profile. Log in instead.");
+      if (email && d.candidates.some((c) => c.contact.email.trim().toLowerCase() === email.trim().toLowerCase())) deny("This email already has a profile. Log in instead.");
       const id = x.uid("vm");
       const c: Candidate = {
         id, chapter: "finance", status: "Untested", gaps: [], verificationRequests: 0, createdAt: x.today,
         shareCode: x.uid("").slice(-10).padStart(10, "x"),
         role: str(input.role, 80), city: str(input.city, 80), experienceYears: Math.max(0, num(input.experienceYears)), skills: Array.isArray(input.skills) ? input.skills.slice(0, 20) : [],
         expectedSalary: Math.max(0, num(input.expectedSalary)),
-        contact: { fullName: str(input.contact?.fullName, 80), phone, email: str(input.contact?.email, 120), currentEmployer: str(input.contact?.currentEmployer, 120), resumeFile: str(input.contact?.resumeFile, 200) },
+        contact: { fullName: str(input.contact?.fullName, 80), phone, email, currentEmployer: str(input.contact?.currentEmployer, 120), resumeFile: str(input.contact?.resumeFile, 200) },
       };
       if (!c.contact.fullName) deny("Enter your name.");
       return { db: { ...d, candidates: [c, ...d.candidates] }, value: id };
@@ -190,12 +195,15 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const input = a[0] as NewCompany;
       if (x.role && x.role !== "company") deny("Log out first.");
       if (w.co) deny("You already have an employer account.");
-      const phone = x.phone ?? (x.demo ? str(input.phone, 20) : deny("Verify your mobile number first."));
+      if (!x.phone && !x.email && !x.demo) deny("Verify your email or mobile number first.");
+      const phone = x.phone ?? str(input.phone, 20);
+      const email = x.email ?? str(input.email, 120);
       if (digits10(phone).length !== 10) deny("Enter a valid mobile number.");
       if (d.companies.some((c) => digits10(c.phone) === digits10(phone))) deny("This number already has an employer account. Log in instead.");
+      if (email && d.companies.some((c) => c.email.trim().toLowerCase() === email.trim().toLowerCase())) deny("This email already has an employer account. Log in instead.");
       const co: Company = {
         id: x.uid("co"), name: str(input.name, 120), city: str(input.city, 80), address: str(input.address, 300), gst: str(input.gst, 20).toUpperCase(),
-        contactName: str(input.contactName, 80), phone, email: str(input.email, 120), approved: false, joinedAt: x.today, lastLogin: x.today,
+        contactName: str(input.contactName, 80), phone, email, approved: false, joinedAt: x.today, lastLogin: x.today,
       };
       if (!co.name) deny("Enter the company name.");
       return { db: { ...d, companies: [co, ...d.companies] }, value: co.id };

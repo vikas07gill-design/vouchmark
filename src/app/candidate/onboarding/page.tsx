@@ -19,14 +19,17 @@ export default function Onboarding() {
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF({ ...f, [k]: v });
   const { ready } = useStore();
-  const verified = db.pendingPhone && db.session?.role !== "company" ? db.pendingPhone : "";
+  const forMe = db.session?.role !== "company";
+  const verified = db.pendingPhone && forMe ? db.pendingPhone : "";
+  const vEmail = db.pendingEmail && forMe ? db.pendingEmail : "";
   useEffect(() => {
     if (verified) setF((x) => ({ ...x, phone: `+91 ${verified}` }));
-  }, [verified]);
+    if (vEmail) setF((x) => ({ ...x, email: vEmail }));
+  }, [verified, vEmail]);
   // A profile needs a mobile number verified by a one-time code (sample-data mode excepted).
   useEffect(() => {
-    if (ready && !me && !verified && !db.demoMode && step === 1) router.replace("/login?next=/candidate/onboarding");
-  }, [ready, me, verified, db.demoMode, step, router]);
+    if (ready && !me && !verified && !vEmail && !db.demoMode && step === 1) router.replace("/login?next=/candidate/onboarding");
+  }, [ready, me, verified, vEmail, db.demoMode, step, router]);
   const valid = f.fullName && /^[+\d\s-]{10,}$/.test(f.phone) && /\S+@\S+\.\S+/.test(f.email) && f.city && f.skills.length > 0;
 
   return (
@@ -54,7 +57,7 @@ export default function Onboarding() {
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Full name"><input value={f.fullName} onChange={(e) => set("fullName", e.target.value)} /></Field>
               <Field label="Mobile"><input placeholder="+91 98xxx xxxxx" value={f.phone} readOnly={!!verified} onChange={(e) => set("phone", e.target.value)} />{verified && <span className="text-xs text-emerald-700">✓ Verified</span>}</Field>
-              <Field label="Email"><input type="email" value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
+              <Field label="Email"><input type="email" value={f.email} readOnly={!!vEmail} onChange={(e) => set("email", e.target.value)} />{vEmail && <span className="text-xs text-emerald-700">✓ Verified</span>}</Field>
               <Field label="Current employer (optional)"><input value={f.currentEmployer} onChange={(e) => set("currentEmployer", e.target.value)} /></Field>
             </div>
           </fieldset>

@@ -23,8 +23,9 @@ type Store = {
   /** Demo one-tap login (sample accounts) or, for the owner, reload after the passcode page. */
   login: (role: Role, id?: string) => Promise<boolean>;
   logout: () => Promise<void>;
-  requestOtp: (phone: string) => Promise<{ ok: boolean; error?: string; demoCode?: string; sent?: boolean }>;
-  verifyOtp: (phone: string, code: string, side: "job" | "hire") => Promise<{ ok: boolean; error?: string; isNew?: boolean }>;
+  /** target is a 10-digit mobile number or an email address */
+  requestOtp: (target: string) => Promise<{ ok: boolean; error?: string; demoCode?: string; sent?: boolean }>;
+  verifyOtp: (target: string, code: string, side: "job" | "hire") => Promise<{ ok: boolean; error?: string; isNew?: boolean }>;
   createCompany: (c: Actions["createCompany"][0]) => string | undefined;
   setDemoMode: (on: boolean) => Promise<string | undefined>;
   refresh: () => Promise<void>;
@@ -106,7 +107,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const n = nonce();
     let value: unknown;
     try {
-      const ctx = makeCtx({ role: v.session?.role, id: v.session?.id, phone: v.pendingPhone, demo: v.demoMode }, n);
+      const ctx = makeCtx({ role: v.session?.role, id: v.session?.id, phone: v.pendingPhone, email: v.pendingEmail, demo: v.demoMode }, n);
       const r = applyAction(v, ctx, name, args);
       value = r.value;
       const next = { ...v, ...r.db };
@@ -156,8 +157,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       myShortlist: mine,
       login: demoLogin,
       logout: async () => { await withView(post("/api/auth/logout")); },
-      requestOtp: async (phone) => (await post("/api/auth/otp/request", { phone })) as Awaited<ReturnType<Store["requestOtp"]>>,
-      verifyOtp: async (phone, code, side) => (await withView(post("/api/auth/otp/verify", { phone, code, side }))) as Awaited<ReturnType<Store["verifyOtp"]>>,
+      requestOtp: async (t) => (await post("/api/auth/otp/request", t.includes("@") ? { email: t } : { phone: t })) as Awaited<ReturnType<Store["requestOtp"]>>,
+      verifyOtp: async (t, code, side) => (await withView(post("/api/auth/otp/verify", { ...(t.includes("@") ? { email: t } : { phone: t }), code, side }))) as Awaited<ReturnType<Store["verifyOtp"]>>,
       setDemoMode: async (on) => { const r = await withView(post("/api/admin/settings", { demoMode: on })); return r.ok ? undefined : r.error; },
       slotsUsed,
       slotTaken,
