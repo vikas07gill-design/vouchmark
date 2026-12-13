@@ -78,10 +78,7 @@ function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
                 {["Immediate joiner", "15 days", "30 days", "60 days", "90 days"].map((x) => <option key={x}>{x}</option>)}
               </select>
             </div>
-            <label className="flex items-center gap-3 self-end rounded-2xl bg-slate-50 p-3 font-normal">
-              <input type="checkbox" checked={r.showContact !== false} onChange={(e) => set({ showContact: e.target.checked })} />
-              <span className="text-sm">Show my phone &amp; email on my shared link</span>
-            </label>
+            <p className="self-end rounded-2xl bg-slate-50 p-3 text-sm text-slate-600">🔒 Your phone and email are never shown on your shared link. Companies reach you through the platform.</p>
           </Card>
 
           <Card className="space-y-2">

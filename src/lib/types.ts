@@ -83,6 +83,7 @@ export type Job = {
   from: string; // YYYY-MM
   to?: string; // empty = current
   duties: string;
+  verifiedBy?: string; // set when the hire was confirmed on the platform
   docIds: Partial<Record<"joining" | "relieving" | "experience" | "payslip", string>>;
 };
 export type Resume = {
@@ -112,6 +113,7 @@ export type Candidate = {
   gaps: GapItem[];
   retestRequested?: boolean;
   prepDone?: string[];
+  shareCode?: string; // random code for the public resume link
   resume?: Resume;
   verificationRequests: number; // employers asking us to test this profile
   createdAt: string;

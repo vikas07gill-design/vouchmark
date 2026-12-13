@@ -76,7 +76,7 @@ export const SEED_COMPANIES: Company[] = [
   { id: "co2", name: "Northline Logistics", city: "Gurugram", address: "Plot 44, Sector 18, Gurugram", gst: "06AAGCN5678L1Z2", contactName: "P. Nair (Finance Head)", phone: "+91 98100 00001", email: "finance@northline.example.in", approved: true, joinedAt: "2026-09-20", lastLogin: "2026-12-11",
     subscription: { plan: "Quarterly (demo)", amount: 15000, start: "2026-09-20", end: "2026-12-19", autoRenew: false } },
   { id: "co3", name: "Kiran Retail Pvt Ltd", city: "Pune", address: "FC Road, Shivajinagar, Pune", gst: "27AAHCK9012M1Z8", contactName: "K. Joshi (HR)", phone: "+91 98100 00002", email: "hr@kiranretail.example.in", approved: true, joinedAt: "2026-12-05", lastLogin: "2026-12-12",
-    subscription: { plan: "Free trial", amount: 0, start: "2026-12-05", end: "2026-12-19", autoRenew: false } },
+    subscription: { plan: "Free trial", amount: 0, start: "2026-11-26", end: "2026-12-10", autoRenew: false } },
   { id: "co4", name: "Bharat Busy Traders", city: "Jaipur", address: "MI Road, Jaipur", gst: "08AAJFB3456N1Z1", contactName: "M. Agarwal (Owner)", phone: "+91 98100 00003", email: "accounts@bharatbusy.example.in", approved: false, joinedAt: "2026-12-12" },
 ];
 
@@ -143,8 +143,12 @@ function seedHirings(): Hiring[] {
   return [h1, h2, h3];
 }
 
+// Fixed random-looking link codes for sample profiles
+const CODES = ["k7p2xq9a", "m3v8tr1z", "b9w4ne6h", "q2j7ls5c", "x5d1fk8u", "h8r3yv2m", "t6c9gp4w", "n1z5qa7e", "f4k8bx3s", "w7m2hd9r", "p3y6uc1k", "e9g4tn5v", "r2b7jw8f", "u5h1mz6q"];
+SEED_CANDIDATES.forEach((c, i) => { c.shareCode = CODES[i % CODES.length]; });
+
 export const SEED_STATE: DbState = {
-  version: 7,
+  version: 8,
   requirements: [
     { id: "rq1", companyId: "co1", company: "Sharma & Co. Chartered Accountants", city: "Delhi", role: "Accountant", tier: "Mid", slabId: "s40", skills: ["Tally", "GST", "TDS"], openings: 2, urgency: "Immediate", contactName: "A. Sharma", phone: "+91 98100 00000", createdAt: "2026-12-10" },
     { id: "rq2", companyId: "co2", company: "Northline Logistics", city: "Gurugram", role: "Senior Accountant", tier: "Top", slabId: "s40", skills: ["Tally", "GST", "TDS", "Book Closing"], openings: 1, urgency: "Within 30 days", contactName: "P. Nair", phone: "+91 98100 00001", createdAt: "2026-12-11" },

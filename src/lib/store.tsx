@@ -2,12 +2,12 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Candidate, Company, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Payment, Requirement, Role, ShortlistEntry } from "./types";
-import { mailsFor, nowISO, uid } from "./hiring";
+import { mailsFor, maskContacts, nowISO, uid } from "./hiring";
 import { SEED_STATE } from "./seed";
 import { DAILY_INTERVIEW_CAP, PLACEMENT_FEE_PCT, UNLOCK_FEE } from "./config";
-import { todayISO } from "./format";
+import { digits10, newShareCode, todayISO } from "./format";
 
-const KEY = "grammerflow-db-v7";
+const KEY = "grammerflow-db-v8";
 
 type Store = {
   ready: boolean;
@@ -15,6 +15,8 @@ type Store = {
   role?: Role;
   me?: Candidate;
   company?: Company;
+  /** active = can unlock and post; pending = awaiting owner approval; expired = plan ended */
+  companyAccess?: "active" | "pending" | "expired";
   myShortlist: ShortlistEntry[];
   login: (role: Role, id?: string) => void;
   logout: () => void;
@@ -50,7 +52,7 @@ type Store = {
   sendOffer: (hid: string, offer: Offer) => void;
   answerOffer: (hid: string, accept: boolean, note?: string) => void;
   shareDocs: (hid: string) => void;
-  confirmJoined: (hid: string, ref: string) => void;
+  confirmJoined: (hid: string, ref: string, by?: "company" | "candidate") => void;
   sendMessage: (hid: string, from: "company" | "candidate", text: string) => void;
   reset: () => void;
 };
@@ -122,6 +124,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const role = db.session?.role;
     const co = role === "company" ? db.companies.find((c) => c.id === db.session?.id) : undefined;
     const coId = co?.id ?? "";
+    const access: "active" | "pending" | "expired" | undefined = !co ? undefined : !co.approved ? "pending" : co.subscription && co.subscription.end < todayISO() ? "expired" : "active";
+    const canAct = role === "owner" || access === "active";
     const mine = role === "owner" ? db.shortlist : db.shortlist.filter((s) => s.companyId === coId);
     const entry = (id: string) => mine.find((s) => s.candidateId === id);
     const setEntry = (id: string, fn: (e: ShortlistEntry) => ShortlistEntry, companyId = coId) =>
@@ -163,6 +167,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       role: db.session?.role,
       me: db.session?.role === "candidate" ? db.candidates.find((c) => c.id === db.myCandidateId) : undefined,
       company: co,
+      companyAccess: access,
       myShortlist: mine,
       login: (role, id) =>
         setDb((d) => ({
@@ -176,7 +181,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       slotTaken,
       createCandidate: (input) => {
         const id = `vm${Math.floor(200 + Math.random() * 800)}`;
-        const c: Candidate = { ...input, id, chapter: "finance", status: "Untested", gaps: [], verificationRequests: 0, createdAt: todayISO() };
+        const c: Candidate = { ...input, id, shareCode: newShareCode(), chapter: "finance", status: "Untested", gaps: [], verificationRequests: 0, createdAt: todayISO() };
         setDb((d) => ({ ...d, candidates: [c, ...d.candidates], myCandidateId: id, session: { role: "candidate", id } }));
         return id;
       },
@@ -210,7 +215,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             shortlist: has ? d.shortlist.filter((s) => s !== has) : [...d.shortlist, { companyId: coId, candidateId: id, status: "Shortlisted", addedAt: todayISO() }],
           };
         }),
-      unlock: (id) => setDb((d) => (coId ? openCard(d, id, coId) : d)),
+      unlock: (id) => setDb((d) => (coId && canAct ? openCard(d, id, coId) : d)),
       markHired: (id) => setEntry(id, (e) => ({ ...e, status: "Hired" })),
       isUnlocked: (id) => {
         if (role === "owner") return true;
@@ -221,7 +226,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       signOutCandidate: () => setDb((d) => ({ ...d, session: undefined })),
       signInAs: (id) => setDb((d) => ({ ...d, myCandidateId: id, session: { role: "candidate", id } })),
       addRequirement: (r) =>
-        setDb((d) => ({ ...d, requirements: [{ ...r, companyId: coId || r.companyId, company: co?.name ?? r.company, id: `rq${Date.now()}`, createdAt: todayISO() }, ...(d.requirements ?? [])] })),
+        canAct && setDb((d) => ({ ...d, requirements: [{ ...r, companyId: coId || r.companyId, company: co?.name ?? r.company, id: `rq${Date.now()}`, createdAt: todayISO() }, ...(d.requirements ?? [])] })),
       applyToJob: (reqId) => {
         const req = db.requirements.find((r) => r.id === reqId);
         const c = db.candidates.find((x) => x.id === db.myCandidateId);
@@ -240,7 +245,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       acceptApplication: (hid) =>
         setDb((d) => {
           const h = d.hirings.find((x) => x.id === hid);
-          return h ? openCard(d, h.candidateId, h.companyId, h) : d;
+          return h && canAct ? openCard(d, h.candidateId, h.companyId, h) : d;
         }),
       declineApplication: (hid) => act(hid, "company", "Application declined.", (h) => ({ ...h, stage: "Not selected", result: { outcome: "Not selected", note: "" } }), "result"),
       markPaid: (pid) => setDb((d) => ({ ...d, payments: d.payments.map((p) => (p.id === pid ? { ...p, paidAt: todayISO() } : p)) })),
@@ -280,10 +285,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       answerOffer: (hid, accept, note) =>
         act(hid, "candidate", accept ? "Offer accepted." : `Offer declined${note ? `: "${note}"` : "."}`, (h) => ({ ...h, stage: accept ? "Offer accepted" : "Withdrawn" }), accept ? "offer-accepted" : "offer-declined", { note: note ?? "" }),
       shareDocs: (hid) => act(hid, "candidate", "Shared joining documents from the vault.", (h) => ({ ...h, docsShared: true }), "docs"),
-      confirmJoined: (hid, ref) => {
+      confirmJoined: (hid, ref, by = "company") => {
         const h = db.hirings.find((x) => x.id === hid);
-        act(hid, "company", `Appointment letter ${ref} issued. Candidate joined. 90-day guarantee started.`, (x) => ({ ...x, appointmentRef: ref, stage: "Joined" }), "joined");
-        if (h) {
+        if (!h || h.stage === "Joined") return;
+        act(hid, by, by === "company" ? `Appointment letter ${ref} issued. Candidate joined. 90-day guarantee started.` : "Candidate confirmed joining. 90-day guarantee started.", (x) => ({ ...x, appointmentRef: ref, stage: "Joined" }), "joined");
+        // the job goes onto the candidate's resume as a platform-verified employment
+        setDb((d) => ({
+          ...d,
+          candidates: d.candidates.map((c) => {
+            if (c.id !== h.candidateId) return c;
+            const r = c.resume ?? { summary: "", education: [], jobs: [], certifications: [], languages: [], docs: {} };
+            const from = (h.offer?.joiningDate ?? todayISO()).slice(0, 7);
+            const prevEnd = new Date(from + "-01"); prevEnd.setMonth(prevEnd.getMonth() - 1);
+            const jobs = r.jobs.map((j) => (j.to ? j : { ...j, to: prevEnd.toISOString().slice(0, 7) }));
+            return {
+              ...c,
+              contact: { ...c.contact, currentEmployer: h.company },
+              resume: { ...r, jobs: [{ id: uid("j"), company: h.company, title: h.offer?.designation ?? h.role, from, duties: "", verifiedBy: `Hired via platform · ref ${ref}`, docIds: {} }, ...jobs] },
+            };
+          }),
+        }));
+        {
           setEntry(h.candidateId, (e) => ({ ...e, status: "Hired" }), h.companyId);
           const monthly = h.offer?.monthlySalary ?? 0;
           const fee = Math.max(0, Math.round((monthly * 12 * PLACEMENT_FEE_PCT) / 100) - UNLOCK_FEE);
@@ -291,8 +313,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setDb((d) => ({ ...d, payments: [pay(h.companyId, "Placement fee", fee, `Placement: ${name}, ${h.role} (₹${monthly * 12} CTC × ${PLACEMENT_FEE_PCT}% − unlock fee)`, false, 15), ...d.payments] }));
         }
       },
-      sendMessage: (hid, from, text) =>
-        act(hid, from, "", (h) => ({ ...h, messages: [...h.messages, { id: uid("c"), at: nowISO(), from, text }] }), "message", { text, to: from === "company" ? "candidate" : "company" }),
+      sendMessage: (hid, from, raw) => {
+        const h0 = db.hirings.find((x) => x.id === hid);
+        const locked = !h0 || h0.stage === "Applied" || ((h0.stage === "Not selected" || h0.stage === "Withdrawn") && !h0.events.some((e) => e.text.includes("unlocked")));
+        const text = locked ? maskContacts(raw) : raw;
+        act(hid, from, "", (h) => ({ ...h, messages: [...h.messages, { id: uid("c"), at: nowISO(), from, text }] }), "message", { text, to: from === "company" ? "candidate" : "company" });
+      },
       reset: () => setDb(SEED_STATE),
     };
   }, [db, ready, patchCandidate, slotsUsed, slotTaken, act]);

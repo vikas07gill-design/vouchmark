@@ -31,8 +31,10 @@ export default function OwnerDashboard() {
   const subs = db.companies.filter((c) => c.subscription).map((c) => ({ c, sub: c.subscription!, left: days(today, c.subscription!.end) }));
   const activeSubs = subs.filter((x) => x.left >= 0);
   const expiring = subs.filter((x) => x.left >= 0 && x.left <= 7);
+  const expired = subs.filter((x) => x.left < 0);
   const awaiting = db.companies.filter((c) => !c.approved);
   const toEvaluate = db.candidates.filter((c) => c.status === "Pending Review");
+  const stuck = db.hirings.filter((h) => h.stage === "Offer accepted" && h.offer && h.offer.joiningDate < today);
   const byKind = (k: Payment["kind"]) => paid.filter((p) => p.kind === k).reduce((a, p) => a + p.amount, 0);
 
   return (
@@ -77,12 +79,22 @@ export default function OwnerDashboard() {
                 <a href={`tel:${c.phone}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Call</a>
               </Todo>
             ))}
+            {stuck.map((h) => (
+              <Todo key={h.id} tone="rose" text={<><b>{h.company}</b>: joining date {fmtDate(h.offer!.joiningDate)} has passed but joining is not confirmed. Possible unreported hire.</>}>
+                <Link href={`/employer/hiring/${h.id}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Open card</Link>
+              </Todo>
+            ))}
+            {expired.map(({ c, left }) => (
+              <Todo key={c.id} tone="amber" text={<><b>{c.name}</b>: {c.subscription!.plan} ended {-left} day{left === -1 ? "" : "s"} ago. Unlocks and job posts are paused until renewal.</>}>
+                <a href={`tel:${c.phone}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Call</a>
+              </Todo>
+            ))}
             {toEvaluate.length > 0 && (
               <Todo tone="violet" text={<>{toEvaluate.length} accountant interview{toEvaluate.length > 1 ? "s" : ""} waiting for evaluation</>}>
                 <Link href="/admin/evaluate" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
               </Todo>
             )}
-            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && <p className="text-sm text-slate-500">All clear.</p>}
+            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !stuck.length && !expired.length && <p className="text-sm text-slate-500">All clear.</p>}
           </Card>
           <Card>
             <h2 className="text-lg font-bold">Income by type</h2>
@@ -98,6 +110,7 @@ export default function OwnerDashboard() {
                 );
               })}
             </ul>
+            <button className="mt-4 text-xs text-slate-500 underline" onClick={() => { if (window.confirm("Reset all demo data to the starting sample?")) s.reset(); }}>Reset demo data</button>
             <div className="mt-6 grid grid-cols-2 gap-3 text-center text-sm">
               <Mini n={db.companies.length} l="Companies" />
               <Mini n={db.candidates.length} l="Accountants" />

@@ -1,4 +1,5 @@
 "use client";
+import { sharePath } from "@/lib/format";
 import type { Candidate, DocMeta, Skill } from "@/lib/types";
 import { DOC_LABELS, SCORE_LABELS, type ScoreKey } from "@/lib/types";
 import { slabById, BRAND, DOMAIN } from "@/lib/config";
@@ -29,7 +30,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
   const ev = c.evaluation;
   const docs = Object.values(r?.docs ?? {}).filter((d) => d.kind !== "photo");
   const verified = docs.filter((d) => d.verified).length;
-  const showContact = mode !== "public" || r?.showContact !== false;
+  const showContact = mode !== "public"; // public link never shows phone or email
   const current = r?.jobs.find((j) => !j.to);
   const topEdu = r?.education[0];
   const canOpen = mode !== "public";
@@ -126,6 +127,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
                     <p className="text-xs font-medium text-slate-500">{ym(j.from)} – {ym(j.to)} · {duration(j.from, j.to)}</p>
                   </div>
                   <p className="text-sm font-medium text-slate-600">{j.company}</p>
+                  {j.verifiedBy && <p className="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">✓ Employment verified · {j.verifiedBy}</p>}
                   {j.duties && <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">{j.duties}</p>}
                   <div className="mt-2 flex flex-wrap gap-2">{(["joining", "experience", "relieving", "payslip"] as const).map((k) => docLine(j.docIds[k]))}</div>
                 </li>
@@ -174,7 +176,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 p-4 text-sm ring-1 ring-amber-200">
           <p><b>{BRAND} verified profile.</b> {docs.length > 0 ? `${verified} of ${docs.length} documents checked by our team.` : "Documents not yet uploaded."}</p>
-          <p className="text-xs text-slate-500">{DOMAIN}/r/{c.id}</p>
+          <p className="text-xs text-slate-500">{DOMAIN}{sharePath(c)}</p>
         </div>
       </div>
     </article>

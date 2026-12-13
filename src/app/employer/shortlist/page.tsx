@@ -8,7 +8,7 @@ import { fmtDate, inr } from "@/lib/format";
 import { Button, Card, Lock, PageHeader, SkillTag, TierBadge } from "@/components/ui";
 
 export default function Shortlist() {
-  const { ready, db, toggleShortlist, unlock, markHired, isUnlocked, hiringFor, myShortlist } = useStore();
+  const { ready, db, toggleShortlist, unlock, markHired, isUnlocked, hiringFor, myShortlist, companyAccess } = useStore();
   const [paying, setPaying] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
   const [ctc, setCtc] = useState<Record<string, number>>({});
@@ -50,7 +50,7 @@ export default function Shortlist() {
                   {s.status === "Shortlisted" && (
                     <div className="flex gap-2">
                       <Button variant="ghost" onClick={() => toggleShortlist(p.id)}>Remove</Button>
-                      <Button variant="gold" onClick={() => { setPaying(p.id); setAgree(false); }}>Unlock for {inr(UNLOCK_FEE)}</Button>
+                      <Button variant="gold" disabled={companyAccess !== "active"} onClick={() => { setPaying(p.id); setAgree(false); }}>Unlock for {inr(UNLOCK_FEE)}</Button>
                     </div>
                   )}
                 </div>

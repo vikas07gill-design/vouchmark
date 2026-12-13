@@ -36,7 +36,7 @@ export default function Login() {
     if (side === "job") {
       const c = db.candidates.find((x) => digits(x.contact.phone) === d);
       if (c) return go("candidate", c.id);
-      return router.push("/candidate/onboarding");
+      return router.push(`/candidate/onboarding?phone=${d}`);
     }
     const co = db.companies.find((x) => digits(x.phone) === d);
     if (co) return go("company", co.id);

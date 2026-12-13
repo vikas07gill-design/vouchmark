@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { SALARY_SLABS, courseById, slabById, BRAND } from "@/lib/config";
 import { SCORE_LABELS, SKILLS, type Candidate, type ScoreKey, type Skill } from "@/lib/types";
-import { fmtDate, inr } from "@/lib/format";
+import { fmtDate, inr, sharePath } from "@/lib/format";
 import { Button, Card, ScoreBar, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
 import { SlotPicker } from "@/components/SlotPicker";
 import { StagePill } from "@/components/HiringRoom";
@@ -289,7 +289,7 @@ export default function Dashboard() {
               <p className="mt-2 text-xl font-extrabold">{ev.tier} badge · {me.role}</p>
               <p className="mt-1 text-emerald-50">{slab.label}</p>
               <p className="mt-4 text-xs text-emerald-100">Share your resume link with companies on WhatsApp, LinkedIn or email.</p>
-              <button onClick={() => navigator.clipboard?.writeText(`${location.origin}/r/${me.id}`)} className="mt-3 w-full rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Copy resume link</button>
+              <button onClick={() => navigator.clipboard?.writeText(`${location.origin}${sharePath(me)}`)} className="mt-3 w-full rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Copy resume link</button>
             </div>
           )}
 
@@ -344,7 +344,7 @@ function ResumeCard({ c }: { c: Candidate }) {
         <div className="rounded-xl bg-emerald-50 p-2"><p className="text-lg font-extrabold text-emerald-700">{verified}</p><p className="text-[11px] text-slate-500">verified</p></div>
       </div>
       <Link href="/candidate/resume" className="mt-4 block rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-slate-700">{c.resume ? "Edit resume & documents" : "Build my resume"}</Link>
-      {c.resume && <Link href={`/r/${c.id}`} className="mt-2 block text-center text-sm font-semibold text-amber-700">View my shareable link →</Link>}
+      {c.resume && <Link href={sharePath(c)} className="mt-2 block text-center text-sm font-semibold text-amber-700">View my shareable link →</Link>}
     </Card>
   );
 }
@@ -372,17 +372,17 @@ function EditProfile({ c, onSave }: { c: Candidate; onSave: (p: Partial<Candidat
         <L label="Email (private)"><input value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></L>
         <L label="Current employer (private)"><input value={f.currentEmployer} onChange={(e) => setF({ ...f, currentEmployer: e.target.value })} /></L>
       </div>
-      <L label="Skills">
+      <L label={c.status === "Tested" ? "Skills (locked after your test)" : "Skills"}>
         <div className="flex flex-wrap gap-2">
           {SKILLS.map((s: Skill) => (
-            <button key={s} type="button" onClick={() => setF({ ...f, skills: f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s] })}
+            <button key={s} type="button" disabled={c.status === "Tested"} onClick={() => setF({ ...f, skills: f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s] })}
               className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>{s}</button>
           ))}
         </div>
       </L>
-      {c.status === "Tested" && <p className="text-xs text-slate-500">Your badge and salary slab stay locked. They change only after a re-test.</p>}
+      {c.status === "Tested" && <p className="text-xs text-slate-500">Your tested skills, badge and salary slab are locked. To change them, request a re-test from your dashboard.</p>}
       <div className="flex justify-end">
-        <Button onClick={() => { const { phone, email, currentEmployer, ...pub } = f; onSave({ ...pub, contact: { ...c.contact, phone, email, currentEmployer } }); }}>Save changes</Button>
+        <Button onClick={() => { const { phone, email, currentEmployer, ...pub } = f; onSave({ ...pub, ...(c.status === "Tested" ? { skills: c.skills } : {}), contact: { ...c.contact, phone, email, currentEmployer } }); }}>Save changes</Button>
       </div>
     </Card>
   );

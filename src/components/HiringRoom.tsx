@@ -126,7 +126,7 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
             {me.contact.fullName} applied to your job. Accepting opens their phone, email and verified documents, and moves them to interview scheduling. This counts as one unlock.
           </p>
           <div className="flex gap-2">
-            <Button variant="gold" onClick={() => s.acceptApplication(h.id)}>Accept &amp; unlock</Button>
+            <Button variant="gold" disabled={s.role === "company" && s.companyAccess !== "active"} onClick={() => s.acceptApplication(h.id)}>Accept &amp; unlock</Button>
             <Button variant="ghost" className="text-rose-700" onClick={() => s.declineApplication(h.id)}>Decline</Button>
           </div>
         </Card>
@@ -204,6 +204,17 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
             <Button variant="ghost" onClick={() => setAsking(true)}>Decline</Button>
           </div>
         )}
+      </Card>
+    );
+  if (h.stage === "Offer accepted" && h.docsShared && h.offer && h.offer.joiningDate <= todayISO())
+    return (
+      <Card className="space-y-3 ring-2 ring-amber-300">
+        <h2 className="text-lg font-bold">Have you joined {h.company}?</h2>
+        <p className="text-sm text-slate-600">Your joining date was {h.offer.joiningDate}. Confirming adds this job to your resume as a verified employment.</p>
+        <div className="flex gap-2">
+          <Button onClick={() => s.confirmJoined(h.id, "Confirmed by candidate", "candidate")}>Yes, I have joined</Button>
+          <Button variant="ghost" onClick={() => s.sendMessage(h.id, "candidate", "My joining is not done yet.")}>Not yet</Button>
+        </div>
       </Card>
     );
   if (h.stage === "Offer accepted" && !h.docsShared) {

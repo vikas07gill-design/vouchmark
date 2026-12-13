@@ -25,7 +25,7 @@ const RULES: { prefix: string; roles: Role[] }[] = [
 export function RoleGate({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { ready, role, logout } = useStore();
+  const { ready, role, logout, company, companyAccess } = useStore();
   const isPublic = path === "/" || PUBLIC.some((p) => path.startsWith(p));
   const rule = RULES.find((r) => path.startsWith(r.prefix));
 
@@ -48,5 +48,18 @@ export function RoleGate({ children }: { children: React.ReactNode }) {
       </Card>
     );
   }
-  return <>{children}</>;
+  return (
+    <>
+      {role === "company" && companyAccess && companyAccess !== "active" && (
+        <div className="mb-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+          {companyAccess === "pending" ? (
+            <><b>Your company account is awaiting approval.</b> You can browse and shortlist. Unlocking contacts, accepting applications and posting jobs open once our team verifies your GST details.</>
+          ) : (
+            <><b>Your {company?.subscription?.plan} ended on {company?.subscription?.end}.</b> Your history is safe. Renew to unlock contacts, accept applications and post jobs again.</>
+          )}
+        </div>
+      )}
+      {children}
+    </>
+  );
 }

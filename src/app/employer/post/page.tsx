@@ -12,7 +12,7 @@ import { CandidateCard } from "@/components/CandidateCard";
 const SKILLS: Skill[] = ["Tally", "Busy", "GST", "TDS", "Book Closing", "Reconciliation", "Excel"];
 
 export default function PostRequirement() {
-  const { db, addRequirement, toggleShortlist, isUnlocked, company, myShortlist } = useStore();
+  const { db, addRequirement, toggleShortlist, isUnlocked, company, myShortlist, companyAccess } = useStore();
   const [f, setF] = useState({
     company: company?.name ?? "", city: company?.city ?? "", role: "Accountant", tier: "Any" as BadgeTier | "Any", slabId: "s40",
     skills: ["Tally", "GST", "TDS"] as Skill[], openings: 1, urgency: "Immediate" as Requirement["urgency"], contactName: company?.contactName ?? "", phone: company?.phone ?? "",
@@ -73,7 +73,7 @@ export default function PostRequirement() {
                 <F label="Your name"><input value={f.contactName} onChange={(e) => set("contactName", e.target.value)} /></F>
                 <F label="Mobile"><input placeholder="+91 98xxx xxxxx" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></F>
               </div>
-              <Button className="w-full" disabled={!valid} onClick={() => { addRequirement({ ...f, companyId: company?.id ?? "" }); setPosted(true); }}>Publish job</Button>
+              <Button className="w-full" disabled={!valid || companyAccess !== "active"} onClick={() => { addRequirement({ ...f, companyId: company?.id ?? "" }); setPosted(true); }}>Publish job</Button>
             </>
           )}
           {mine.length > 0 && (

@@ -11,7 +11,9 @@ export default function PublicResume() {
   const { id } = useParams<{ id: string }>();
   const { ready, db } = useStore();
   if (!ready) return null;
-  const c = db.candidates.find((x) => x.id === id);
+  // Link looks like /r/neha-k7p2xq9a: only the random code after the dash finds the profile.
+  const code = decodeURIComponent(id).split("-").pop();
+  const c = db.candidates.find((x) => !!x.shareCode && x.shareCode === code);
   if (!c) {
     return (
       <Card className="mx-auto max-w-lg space-y-2 text-center">
@@ -26,11 +28,11 @@ export default function PublicResume() {
       <ResumeView c={c} mode="public" />
       <div className="flex flex-col items-center justify-between gap-4 rounded-3xl bg-slate-950 p-6 text-white sm:flex-row">
         <div>
-          <p className="font-bold">Hiring an accountant?</p>
-          <p className="text-sm text-slate-400">See more tested accountants with verified salary slabs on {BRAND}.</p>
+          <p className="font-bold">Want to contact {c.contact.fullName.split(" ")[0]}?</p>
+          <p className="text-sm text-slate-400">Log in as an employer to shortlist and unlock phone, email and documents.</p>
         </div>
         <div className="flex gap-2">
-          {c.status === "Tested" && <Link href={`/talent/${c.id}`} className="rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950">Shortlist this candidate</Link>}
+          {c.status === "Tested" && <Link href={`/talent/${c.id}`} className="rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950">Contact via {BRAND}</Link>}
           <Link href="/talent" className="rounded-full px-5 py-2.5 text-sm font-semibold ring-1 ring-white/25">Browse talent</Link>
         </div>
       </div>

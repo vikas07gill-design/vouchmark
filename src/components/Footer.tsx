@@ -5,7 +5,7 @@ import { useStore } from "@/lib/store";
 import { Logo } from "./Nav";
 
 export function Footer() {
-  const { reset } = useStore();
+  const { reset, role } = useStore();
   return (
     <footer className="mt-24 border-t border-slate-200 bg-white">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -22,7 +22,7 @@ export function Footer() {
           <p>© 2026 {DOMAIN} · Chapter 1: Accounting &amp; Finance</p>
           <p className="flex items-center gap-3">
             <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Demo · sample data</span>
-            <button className="underline hover:text-slate-800" onClick={() => { if (window.confirm("Reset all demo data to the starting sample?")) reset(); }}>Reset demo data</button>
+            {role === "owner" && <button className="underline hover:text-slate-800" onClick={() => { if (window.confirm("Reset all demo data to the starting sample?")) reset(); }}>Reset demo data</button>}
           </p>
         </div>
       </div>
