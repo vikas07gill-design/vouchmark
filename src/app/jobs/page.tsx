@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
-import { SALARY_SLABS } from "@/lib/config";
+import { SALARY_SLABS, BRAND } from "@/lib/config";
 import { fmtDate } from "@/lib/format";
 import { Button, Card, PageHeader, SkillTag, cx } from "@/components/ui";
 import { StagePill } from "@/components/HiringRoom";
@@ -35,7 +35,7 @@ export default function Jobs() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="For accountants" title="Jobs for you" sub="Jobs from verified companies. Apply with your Grammerflow resume in one tap; your phone and email stay private until the company accepts." />
+      <PageHeader eyebrow="For accountants" title="Jobs for you" sub={`Jobs from verified companies. Apply with your ${BRAND} resume in one tap; your phone and email stay private until the company accepts.`} />
       <Card className="flex flex-wrap items-end gap-4">
         <label className="text-sm">City
           <select value={city} onChange={(e) => setCity(e.target.value)} className="mt-1 block"><option value="">All cities</option>{cities.map((c) => <option key={c}>{c}</option>)}</select>

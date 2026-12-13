@@ -1,4 +1,5 @@
 "use client";
+import { BRAND } from "@/lib/config";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useStore } from "@/lib/store";
@@ -26,7 +27,7 @@ export default function PublicResume() {
       <div className="flex flex-col items-center justify-between gap-4 rounded-3xl bg-slate-950 p-6 text-white sm:flex-row">
         <div>
           <p className="font-bold">Hiring an accountant?</p>
-          <p className="text-sm text-slate-400">See more tested accountants with verified salary slabs on Grammerflow.</p>
+          <p className="text-sm text-slate-400">See more tested accountants with verified salary slabs on {BRAND}.</p>
         </div>
         <div className="flex gap-2">
           {c.status === "Tested" && <Link href={`/talent/${c.id}`} className="rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950">Shortlist this candidate</Link>}

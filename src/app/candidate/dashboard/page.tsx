@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { SALARY_SLABS, courseById, slabById } from "@/lib/config";
+import { SALARY_SLABS, courseById, slabById, BRAND } from "@/lib/config";
 import { SCORE_LABELS, SKILLS, type Candidate, type ScoreKey, type Skill } from "@/lib/types";
 import { fmtDate, inr } from "@/lib/format";
 import { Button, Card, ScoreBar, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
@@ -285,7 +285,7 @@ export default function Dashboard() {
         <aside className="space-y-6">
           {ev && slab && (
             <div className="rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white">
-              <p className="text-xs font-semibold uppercase text-emerald-100">Grammerflow verified</p>
+              <p className="text-xs font-semibold uppercase text-emerald-100">{BRAND} verified</p>
               <p className="mt-2 text-xl font-extrabold">{ev.tier} badge · {me.role}</p>
               <p className="mt-1 text-emerald-50">{slab.label}</p>
               <p className="mt-4 text-xs text-emerald-100">Share your resume link with companies on WhatsApp, LinkedIn or email.</p>

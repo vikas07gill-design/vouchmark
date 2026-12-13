@@ -52,7 +52,11 @@ export function Nav() {
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   const linkCls = (href: string) =>
     cx("rounded-full px-3.5 py-2 text-sm font-medium transition", active(href) ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900");
-  const out = () => { logout(); router.push("/login"); };
+  const out = async () => {
+    if (role === "owner") await fetch("/api/owner-logout", { method: "POST" }).catch(() => {});
+    logout();
+    router.push(role === "owner" ? "/owner" : "/login");
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-lg">

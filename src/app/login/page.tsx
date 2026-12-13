@@ -25,11 +25,11 @@ export default function Login() {
       <div className="text-center">
         <p className="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Demo login · no password or OTP needed</p>
         <h1 className="mt-4 text-4xl font-extrabold tracking-tight">Log in to {BRAND}</h1>
-        <p className="mt-2 text-slate-600">Choose who you are. Each login sees only its own dashboard.</p>
+        <p className="mt-2 text-slate-600">Are you an accountant looking for a job, or a company hiring? Each login sees only its own dashboard.</p>
         {role && <p className="mt-2 text-sm text-slate-500">Currently logged in as <b>{role}</b>. Picking another login switches you.</p>}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
         <Portal
           tone="amber" icon="👩‍💼" title="Accountant" sub="Find jobs, build your resume, track interviews and offers."
         >
@@ -49,10 +49,6 @@ export default function Login() {
           ))}
         </Portal>
 
-        <Portal tone="slate" icon="🔑" title="Owner" sub="Money, pending payments, subscriptions, hiring completion and all contacts.">
-          <Row onClick={() => go("owner")} title="Enter owner dashboard" sub="Full access to the whole site" dark />
-          <p className="px-1 text-xs text-slate-500">Before launch this login gets a real password and OTP, and is never shown on the public site.</p>
-        </Portal>
       </div>
 
       <p className="text-center text-sm text-slate-500">

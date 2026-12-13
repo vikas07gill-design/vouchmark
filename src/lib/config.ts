@@ -1,5 +1,6 @@
 import type { Course, SalarySlab } from "./types";
 
+// Working name for testing. Change these two lines to rebrand the whole site.
 export const BRAND = "Grammerflow";
 export const DOMAIN = "grammerflow.com";
 export const DAILY_INTERVIEW_CAP = 5;

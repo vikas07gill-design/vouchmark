@@ -78,6 +78,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (ready) localStorage.setItem(KEY, JSON.stringify(db));
   }, [db, ready]);
 
+  // An owner session in this browser is only kept if the server-side owner cookie is valid.
+  const ownerRole = db.session?.role === "owner";
+  useEffect(() => {
+    if (!ready || !ownerRole) return;
+    fetch("/api/owner-status", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((s: { authed: boolean }) => { if (!s.authed) setDb((d) => ({ ...d, session: undefined })); })
+      .catch(() => {});
+  }, [ready, ownerRole]);
+
   const patchCandidate = useCallback((id: string, fn: (c: Candidate) => Candidate) => {
     setDb((d) => ({ ...d, candidates: d.candidates.map((c) => (c.id === id ? fn(c) : c)) }));
   }, []);

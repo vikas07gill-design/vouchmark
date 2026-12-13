@@ -1,7 +1,7 @@
 "use client";
 import type { Candidate, DocMeta, Skill } from "@/lib/types";
 import { DOC_LABELS, SCORE_LABELS, type ScoreKey } from "@/lib/types";
-import { slabById } from "@/lib/config";
+import { slabById, BRAND, DOMAIN } from "@/lib/config";
 import { inr } from "@/lib/format";
 import { DocChip, useDocUrl } from "./Docs";
 import { TierBadge, cx } from "./ui";
@@ -62,7 +62,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
           <p className="text-sm text-slate-400">{c.city} · {c.experienceYears} years experience</p>
           {showContact ? (
             <p className="mt-2 text-sm text-slate-300">📞 {c.contact.phone} · ✉️ {c.contact.email}</p>
-          ) : <p className="mt-2 text-sm text-slate-400">Contact via Grammerflow</p>}
+          ) : <p className="mt-2 text-sm text-slate-400">Contact via {BRAND}</p>}
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
             {ev ? <TierBadge tier={ev.tier} /> : <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-semibold">Not yet tested</span>}
             {slab && <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 font-semibold text-emerald-300 ring-1 ring-emerald-400/30">Verified slab {slab.label}</span>}
@@ -110,7 +110,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
                   <span className="flex gap-0.5">{[1, 2, 3, 4, 5].map((i) => <span key={i} className={cx("h-2.5 w-5 rounded-sm", i <= ev.scores[k] ? "bg-emerald-500" : "bg-slate-200")} />)}</span>
                 </div>
               ))}
-              <p className="text-xs text-slate-400 sm:col-span-2">Scores from a live Grammerflow observation test on {new Date(ev.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.</p>
+              <p className="text-xs text-slate-400 sm:col-span-2">Scores from a live {BRAND} observation test on {new Date(ev.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.</p>
             </div>
           )}
         </Section>
@@ -173,8 +173,8 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 p-4 text-sm ring-1 ring-amber-200">
-          <p><b>Grammerflow verified profile.</b> {docs.length > 0 ? `${verified} of ${docs.length} documents checked by our team.` : "Documents not yet uploaded."}</p>
-          <p className="text-xs text-slate-500">grammerflow.com/r/{c.id}</p>
+          <p><b>{BRAND} verified profile.</b> {docs.length > 0 ? `${verified} of ${docs.length} documents checked by our team.` : "Documents not yet uploaded."}</p>
+          <p className="text-xs text-slate-500">{DOMAIN}/r/{c.id}</p>
         </div>
       </div>
     </article>

@@ -5,11 +5,12 @@ import { StoreProvider } from "@/lib/store";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { RoleGate } from "@/components/RoleGate";
+import { BRAND } from "@/lib/config";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Grammerflow · Verified Accountants, Transparent Salaries",
+  title: `${BRAND} · Verified Accountants, Transparent Salaries`,
   description: "Hire tested, badged accountants for GST, TDS, Tally, Busy and book closing. Every badge comes with a verified salary slab.",
 };
 
