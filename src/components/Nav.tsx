@@ -48,7 +48,7 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const links = LINKS[(ready && role) || "guest"];
   const who = role === "candidate" ? me?.contact.fullName : role === "company" ? company?.name : role === "owner" ? "Owner" : undefined;
-  const badge = role === "candidate" ? "Accountant" : role === "company" ? "Company" : role === "owner" ? "Owner" : "";
+  const badge = role === "candidate" ? "Job seeker" : role === "company" ? "Employer" : role === "owner" ? "Owner" : "";
   const active = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   const linkCls = (href: string) =>
     cx("rounded-full px-3.5 py-2 text-sm font-medium transition", active(href) ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900");

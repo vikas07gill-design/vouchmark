@@ -13,8 +13,8 @@ export function Footer() {
           <Logo />
           <p className="text-sm text-slate-500">Verified accountants. Transparent salaries. Built for Indian SMEs and CA firms.</p>
         </div>
-        <FooterCol title="Companies" links={[["/login", "Company login"], ["/about", "How it works"], ["/salary", "Salary Guide"]]} />
-        <FooterCol title="Accountants" links={[["/login", "Accountant login"], ["/candidate/onboarding", "Create free profile"], ["/salary", "Check your market salary"]]} />
+        <FooterCol title="Employers" links={[["/login?as=hire", "Employer login"], ["/about", "How it works"], ["/salary", "Salary Guide"]]} />
+        <FooterCol title="Job seekers" links={[["/login", "Job seeker login"], ["/candidate/onboarding", "Create free profile"], ["/salary", "Check your market salary"]]} />
         <FooterCol title="Demo" links={[["/login", "Switch login"]]} />
       </div>
       <div className="border-t border-slate-100">

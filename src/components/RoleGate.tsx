@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import type { Role } from "@/lib/types";
 import { Card } from "./ui";
 
-export const ROLE_LABEL: Record<Role, string> = { candidate: "Accountant", company: "Company", owner: "Owner" };
+export const ROLE_LABEL: Record<Role, string> = { candidate: "Job seeker", company: "Employer", owner: "Owner" };
 export const homeFor = (r: Role) => (r === "candidate" ? "/candidate/dashboard" : r === "company" ? "/employer/hiring" : "/admin");
 
 const PUBLIC = ["/login", "/owner", "/about", "/r/", "/candidate/onboarding", "/salary"];
