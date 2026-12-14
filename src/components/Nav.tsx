@@ -40,7 +40,7 @@ const LINKS: Record<Role | "guest", { href: string; label: string }[]> = {
 export function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-base text-white shadow-sm">G</span>
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-base text-white shadow-sm">{BRAND[0]}</span>
       {BRAND}
     </Link>
   );
