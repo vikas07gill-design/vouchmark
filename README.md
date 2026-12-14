@@ -1,4 +1,4 @@
-# Grammerflow (grammerflow.com)
+# CareerChinta (careerchinta.com)
 
 Verified skill badges, locked salary slabs and placement for accountants. Chapter 1: Accounting & Finance (India, INR).
 

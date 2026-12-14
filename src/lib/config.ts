@@ -1,8 +1,8 @@
 import type { Course, SalarySlab } from "./types";
 
-// Working name for testing. Change these two lines to rebrand the whole site.
-export const BRAND = "Grammerflow";
-export const DOMAIN = "grammerflow.com";
+// Brand name and domain. Change these two lines to rebrand the whole site.
+export const BRAND = "CareerChinta";
+export const DOMAIN = "careerchinta.com";
 export const DAILY_INTERVIEW_CAP = 5;
 
 // ---------- Employer pricing (payments are recorded as paid until Razorpay is live) ----------
@@ -41,9 +41,9 @@ export const COURSES: Course[] = [
     lessons: ["GST basics and registration", "GSTR-1: outward supplies", "GSTR-3B and payment", "GSTR-2B matching and ITC", "ITC reversals and notices", "Practice: one month end to end"] },
   { id: "tds", title: "TDS Returns End to End", hours: 6, covers: "24Q/26Q, challans, TRACES, correction returns", price: 799, format: "Live batch", trainer: "CA Sandeep Rao",
     lessons: ["Sections and rates you use daily", "Deduction and challan payment", "24Q and 26Q returns", "TRACES and Form 16/16A", "Correction returns"] },
-  { id: "tally", title: "Tally Prime Workflows", hours: 6, covers: "Vouchers, GST setup, cost centres, MIS reports", price: 0, format: "Self-paced", trainer: "Grammerflow team",
+  { id: "tally", title: "Tally Prime Workflows", hours: 6, covers: "Vouchers, GST setup, cost centres, MIS reports", price: 0, format: "Self-paced", trainer: `${BRAND} team`,
     lessons: ["Company setup and masters", "Vouchers that matter", "GST in Tally", "Cost centres and MIS", "Year-end in Tally"] },
-  { id: "busy", title: "Busy Accounting Workflows", hours: 5, covers: "Masters, billing, inventory, GST reports", price: 0, format: "Self-paced", trainer: "Grammerflow team",
+  { id: "busy", title: "Busy Accounting Workflows", hours: 5, covers: "Masters, billing, inventory, GST reports", price: 0, format: "Self-paced", trainer: `${BRAND} team`,
     lessons: ["Masters and billing", "Inventory basics", "GST reports in Busy", "Practice set"] },
   { id: "closing", title: "Book Closing & Finalisation", hours: 10, covers: "Accruals, provisions, depreciation, trial balance to P&L", price: 1499, format: "Live batch", trainer: "CA Ritu Mehra",
     lessons: ["Month-end checklist", "Accruals and provisions", "Depreciation schedules", "Trial balance review", "From TB to P&L and balance sheet", "Audit-ready file"] },
@@ -52,7 +52,7 @@ export const COURSES: Course[] = [
 ];
 export const courseById = (id: string) => COURSES.find((c) => c.id === id)!;
 
-export const OWNER = { name: "Owner", title: "Grammerflow admin" };
+export const OWNER = { name: "Owner", title: `${BRAND} admin` };
 
 /** Seller details printed on invoices. Fill in once the business is registered for GST. */
 export const SELLER = { legalName: "", gstin: "", address: "", state: "" };

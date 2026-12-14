@@ -1,5 +1,6 @@
 import type { Candidate, Company, DbState, DocKind, DocMeta, Enrollment, Hiring, Payment, Resume, Scores, Seminar } from "./types";
 import { mailsFor } from "./hiring";
+import { BRAND } from "./config";
 
 const sd = (id: string, kind: DocKind, verified = true): DocMeta => ({ id, kind, name: `${kind}.pdf`, mime: "application/pdf", originalBytes: 1800000, storedBytes: 240000, uploadedAt: "2026-11-20", verified, sample: true });
 const resume = (r: Omit<Resume, "docs">, docs: DocMeta[]): Resume => ({ ...r, docs: Object.fromEntries(docs.map((d) => [d.id, d])) });
@@ -93,7 +94,7 @@ export const SEED_PAYMENTS: Payment[] = [
 
 export const SEED_SEMINARS: Seminar[] = [
   { id: "sm1", title: "GST changes this quarter: what accountants must do", about: "New return rules, e-invoicing limits and common notices, with live Q&A.", courseId: "gst", date: "2026-12-16", time: "19:00", mins: 60, trainer: "CA Ritu Mehra", seats: 200, price: 0, registered: ["vm101", "vm103", "vm105", "vm110", "vm112"] },
-  { id: "sm2", title: "Crack the accountant interview", about: "What evaluators look for in the live test: Tally, GST and closing tasks, with a mock round.", date: "2026-12-18", time: "18:30", mins: 90, trainer: "Grammerflow evaluation team", seats: 100, price: 0, registered: ["vm110", "vm111", "vm113", "vm114"] },
+  { id: "sm2", title: "Crack the accountant interview", about: "What evaluators look for in the live test: Tally, GST and closing tasks, with a mock round.", date: "2026-12-18", time: "18:30", mins: 90, trainer: `${BRAND} evaluation team`, seats: 100, price: 0, registered: ["vm110", "vm111", "vm113", "vm114"] },
   { id: "sm3", title: "Year-end closing masterclass", about: "Hands-on session: accruals, provisions and TB to final accounts on a sample company.", courseId: "closing", date: "2026-12-21", time: "11:00", mins: 120, trainer: "CA Ritu Mehra", seats: 50, price: 299, registered: ["vm102"] },
   { id: "sm4", title: "TDS returns live workshop", about: "File a 26Q start to finish, fix a default notice and do a correction return.", courseId: "tds", date: "2026-12-27", time: "11:00", mins: 90, trainer: "CA Sandeep Rao", seats: 50, price: 199, registered: [] },
 ];
