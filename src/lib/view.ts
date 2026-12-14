@@ -76,7 +76,8 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
     const co = d.companies.find((c) => c.id === s.id);
     if (!co) return empty;
     const shortlist = d.shortlist.filter((x) => x.companyId === co.id);
-    const hirings = d.hirings.filter((h) => h.companyId === co.id).map((h) => ({ ...h, emails: h.emails.filter((m) => m.to === "company") }));
+    // The joining coupon is the job seeker's reward: the company sees its status, not the code.
+    const hirings = d.hirings.filter((h) => h.companyId === co.id).map((h) => ({ ...h, emails: h.emails.filter((m) => m.to === "company"), joinClaim: h.joinClaim && { ...h.joinClaim, couponCode: undefined } }));
     // Contacts show only while an unlock is open (30 days) or after a hire.
     const unlocked = new Set(shortlist.filter((x) => unlockActive(x, today)).map((x) => x.candidateId));
     const applied = new Set(hirings.map((h) => h.candidateId));

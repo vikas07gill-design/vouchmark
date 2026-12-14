@@ -181,7 +181,8 @@ export async function loadState(): Promise<DbState> {
     await b.lock(async () => {
       if (await b.get("meta", "state")) return;
       await writeDiff(b, undefined, seed);
-      await b.put([{ kind: "setting", id: "demo_mode", data: "true" }]);
+      // Demo mode starts on, unless the owner already chose a mode.
+      if ((await b.get("setting", "demo_mode")) === undefined) await b.put([{ kind: "setting", id: "demo_mode", data: "true" }]);
     });
     return loadState();
   }

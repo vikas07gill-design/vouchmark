@@ -64,7 +64,8 @@ export default function Dashboard() {
   const slab = slabById(ev?.slabId);
   const { pct, checks } = strength(me);
   const shortlists = db.shortlist.filter((s) => s.candidateId === me.id).length;
-  const views = 12 + me.verificationRequests * 7 + shortlists * 9 + (me.status === "Tested" ? 25 : 0) + (parseInt(me.id.replace(/\D/g, "")) % 9);
+  // Real numbers only: companies currently talking to this job seeker.
+  const activeCards = db.hirings.filter((h) => h.candidateId === me.id && h.stage !== "Not selected" && h.stage !== "Withdrawn").length;
   const gapsOpen = me.gaps.filter((g) => g.mode !== "completed");
   const allGapsDone = me.gaps.length > 0 && gapsOpen.length === 0;
   const mySlabIdx = SALARY_SLABS.findIndex((s) => s.id === ev?.slabId);
@@ -110,7 +111,7 @@ export default function Dashboard() {
         </div>
         <div className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat n={slab ? slab.label.replace(" / month", "") : inr(me.expectedSalary)} l={slab ? "Verified salary slab" : "Expected salary"} />
-          <Stat n={String(views)} l="Employer profile views" />
+          <Stat n={String(activeCards)} l="Active hiring cards" />
           <Stat n={String(shortlists + me.verificationRequests)} l="Employers interested" />
           <Stat n={`${pct}%`} l="Profile strength" />
         </div>

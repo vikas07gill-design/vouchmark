@@ -362,7 +362,12 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     }
     case "markHired": {
       const co = needCompany();
-      return { db: { ...d, shortlist: d.shortlist.map((s) => (s.candidateId === a[0] && s.companyId === co.id && s.status !== "Shortlisted" ? { ...s, status: "Hired" } : s)) } };
+      // Only while the paid unlock is still open: "Hired" keeps contacts open for good,
+      // so it must not revive an expired unlock (hires normally go through confirmJoined).
+      const s0 = d.shortlist.find((s) => s.candidateId === a[0] && s.companyId === co.id);
+      if (!s0 || s0.status === "Hired") return { db: d };
+      if (!unlockActive(s0, x.today)) deny("Unlock this profile first.");
+      return { db: { ...d, shortlist: d.shortlist.map((s) => (s === s0 ? { ...s, status: "Hired" } : s)) } };
     }
     case "addRequirement": {
       const co = needCompany();
@@ -426,6 +431,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     case "proposeSlots": {
       const [hid, slots] = a as Actions["proposeSlots"];
       asCompanyOn(hid);
+      if (!Array.isArray(slots) || !slots.length) deny("Add at least one slot.");
       const clean = slots.slice(0, 5).map((s) => ({ date: str(s.date, 10), time: str(s.time, 5), mode: s.mode, place: str(s.place, 300) }));
       return {
         db: onCard(d, x, hid, "company", `Proposed ${clean.length} interview slot${clean.length > 1 ? "s" : ""}.`, (h) => ({

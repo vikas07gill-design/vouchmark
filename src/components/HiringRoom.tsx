@@ -425,7 +425,7 @@ function Outbox({ h, as }: { h: Hiring; as: Side }) {
   return (
     <Card>
       <h2 className="text-lg font-bold">Automatic emails</h2>
-      <p className="text-xs text-slate-500">Sent to {as === "company" ? "you" : "your email"} at each step. Demo: shown here, not actually sent.</p>
+      <p className="text-xs text-slate-500">Sent to {as === "company" ? "you" : "your email"} at each step. Email delivery of these alerts is not switched on yet, so check this card.</p>
       <ul className="mt-3 space-y-2">
         {mine.length === 0 && <li className="text-sm text-slate-400">None yet.</li>}
         {mine.map((m) => (
