@@ -1,6 +1,7 @@
 "use client";
 import { BRAND, BROWSE_FEE } from "@/lib/config";
-import { inr } from "@/lib/format";
+import { inr, todayISO } from "@/lib/format";
+import { OVERDUE_PAUSE_DAYS, overdueDays } from "@/lib/engine";
 import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,13 +22,15 @@ const RULES: { prefix: string; roles: Role[] }[] = [
   { prefix: "/employer/hiring", roles: ["company", "owner"] },
   { prefix: "/employer", roles: ["company"] },
   { prefix: "/admin", roles: ["owner"] },
+  { prefix: "/invoice", roles: ["company", "owner"] },
 ];
 
 /** Demo access control: each portal only shows its own pages. */
 export function RoleGate({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { ready, role, logout, company, companyAccess } = useStore();
+  const { ready, role, logout, company, companyAccess, db } = useStore();
+  const late = role === "company" && company ? overdueDays(db, company.id, todayISO()) : 0;
   const isPublic = path === "/" || PUBLIC.some((p) => path.startsWith(p));
   const rule = RULES.find((r) => path.startsWith(r.prefix));
 
@@ -52,6 +55,13 @@ export function RoleGate({ children }: { children: React.ReactNode }) {
   }
   return (
     <>
+      {late > 0 && (
+        <div className="mb-6 rounded-2xl bg-rose-50 p-4 text-sm text-rose-900 ring-1 ring-rose-200">
+          <b>An invoice is {late} day{late === 1 ? "" : "s"} overdue.</b>{" "}
+          {late > OVERDUE_PAUSE_DAYS ? "New unlocks are paused until it is settled." : `New unlocks pause after ${OVERDUE_PAUSE_DAYS} days overdue.`}{" "}
+          <Link href="/employer/billing-and-unlocks" className="font-semibold underline">Open Billing</Link>
+        </div>
+      )}
       {role === "company" && companyAccess && companyAccess !== "active" && (
         <div className="mb-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
           {companyAccess === "pending" ? (

@@ -53,3 +53,7 @@ export const COURSES: Course[] = [
 export const courseById = (id: string) => COURSES.find((c) => c.id === id)!;
 
 export const OWNER = { name: "Owner", title: "Grammerflow admin" };
+
+/** Seller details printed on invoices. Fill in once the business is registered for GST. */
+export const SELLER = { legalName: "", gstin: "", address: "", state: "" };
+export const GST_RATE = 18; // %, prices shown include GST

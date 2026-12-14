@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import { HIRING_FLOW, type Hiring, type InterviewMode } from "@/lib/types";
 import { REPLACEMENT_DAYS, joiningFeeAmount, joiningFeeLabel } from "@/lib/config";
 import { IJoinedForm, JoinSteps } from "./JoinTracker";
+import { DocChip } from "./Docs";
 import { fmtDateTime, fmtSlot, nextAction, STAGE_STYLE } from "@/lib/hiring";
 import { inr, todayISO } from "@/lib/format";
 import { Button, Card, cx } from "./ui";
@@ -69,6 +70,7 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
           {!closed && <Actions h={h} as={as} />}
+          {as === "company" && <SharedDocs h={h} />}
           {h.joinClaim && (
             <Card>
               <h2 className="mb-3 text-lg font-bold">Joining &amp; coupon</h2>
@@ -298,18 +300,36 @@ function OfferForm({ h, expected }: { h: Hiring; expected: number }) {
   );
 }
 
+/** Documents this company may open (shared with them, or on an unlocked verified profile). */
+function SharedDocs({ h }: { h: Hiring }) {
+  const { db } = useStore();
+  const c = db.candidates.find((x) => x.id === h.candidateId);
+  const docs = Object.values(c?.resume?.docs ?? {}).filter((m) => m.kind !== "photo");
+  if (!docs.length) return null;
+  return (
+    <Card>
+      <h2 className="text-lg font-bold">Documents you can open</h2>
+      <div className="mt-3 flex flex-wrap gap-2">{docs.map((m) => <DocChip key={m.id} m={m} />)}</div>
+    </Card>
+  );
+}
+
 function JoinForm({ h }: { h: Hiring }) {
   const { confirmJoined, rejectJoinClaim, db } = useStore();
   const [ref, setRef] = useState(`APT/${new Date().getFullYear()}/${Math.floor(100 + Math.random() * 900)}`);
   const [why, setWhy] = useState("");
   const j = h.joinClaim?.status === "Submitted" ? h.joinClaim : undefined;
+  const letter = j?.letterDocId ? db.candidates.find((c) => c.id === h.candidateId)?.resume?.docs[j.letterDocId] : undefined;
   const monthly = j?.monthlySalary || h.offer?.monthlySalary || 0;
   const fee = joiningFeeAmount(db.joiningFee, monthly);
   return (
     <Card className="space-y-3 ring-2 ring-amber-300">
       <h2 className="text-lg font-bold">{j ? "The candidate says they have joined" : "Issue appointment & confirm joining"}</h2>
       {j ? (
-        <p className="text-sm text-slate-600">Joined on <b>{j.joiningDate}</b> as <b>{j.designation}</b> at <b>{inr(j.monthlySalary)}</b> / month. Please confirm.</p>
+        <>
+          <p className="text-sm text-slate-600">Joined on <b>{j.joiningDate}</b> as <b>{j.designation}</b> at <b>{inr(j.monthlySalary)}</b> / month. Please confirm.</p>
+          {letter && <p className="flex flex-wrap items-center gap-2 text-sm">Joining letter: <DocChip m={letter} /></p>}
+        </>
       ) : (
         <p className="text-sm text-slate-600">Documents are in. Enter the appointment letter reference once the candidate joins.</p>
       )}

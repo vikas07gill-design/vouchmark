@@ -3,7 +3,9 @@ import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { COUPON_TYPES, COUPON_VALUE } from "@/lib/config";
 import { fmtDate, inr, todayISO } from "@/lib/format";
-import { JOIN_STEPS, type Hiring } from "@/lib/types";
+import { JOIN_STEPS, type DocMeta, type Hiring } from "@/lib/types";
+import { addDays } from "@/lib/engine";
+import { DocChip, DocUpload } from "./Docs";
 import { Button, Card, cx } from "./ui";
 
 /** Submitted → Employer Confirmed → Fee Settled & Coupon Issued */
@@ -41,7 +43,8 @@ export function JoinSteps({ h }: { h: Hiring }) {
 
 /** The candidate's "I Joined" form for one hiring card. */
 export function IJoinedForm({ h, onDone }: { h: Hiring; onDone?: () => void }) {
-  const { reportJoined } = useStore();
+  const { reportJoined, me, updateCandidate } = useStore();
+  const [letter, setLetter] = useState<DocMeta>();
   const [f, setF] = useState({
     joiningDate: h.offer?.joiningDate ?? todayISO(),
     monthlySalary: h.offer?.monthlySalary ?? 0,
@@ -55,8 +58,21 @@ export function IJoinedForm({ h, onDone }: { h: Hiring; onDone?: () => void }) {
         <label className="space-y-1 text-sm">Monthly salary (₹)<input type="number" className="w-full" value={f.monthlySalary || ""} onChange={(e) => setF({ ...f, monthlySalary: Number(e.target.value) })} /></label>
         <label className="space-y-1 text-sm">Designation<input className="w-full" value={f.designation} onChange={(e) => setF({ ...f, designation: e.target.value })} /></label>
       </div>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span>Joining letter (optional):</span>
+        {letter ? <DocChip m={letter} onRemove={() => setLetter(undefined)} /> : <DocUpload kind="joining" label="Upload joining letter" onUploaded={setLetter} />}
+      </div>
       <CouponPick value={f.coupon} onChange={(coupon) => setF({ ...f, coupon })} />
-      <Button variant="gold" disabled={!f.joiningDate || !f.monthlySalary} onClick={() => { reportJoined(h.id, f); onDone?.(); }}>I Joined {h.company}</Button>
+      <Button variant="gold" disabled={!f.joiningDate || !f.monthlySalary} onClick={() => {
+        if (letter && me) {
+          // Keep the letter in My Documents, shared with this company for 30 days.
+          const r = me.resume ?? { summary: "", education: [], jobs: [], certifications: [], languages: [], docs: {} };
+          const m: DocMeta = { ...letter, private: true, shares: [{ companyId: h.companyId, company: h.company, until: addDays(todayISO(), 29) }] };
+          updateCandidate(me.id, { resume: { ...r, docs: { ...r.docs, [m.id]: m } } });
+        }
+        reportJoined(h.id, { ...f, letterDocId: letter?.id });
+        onDone?.();
+      }}>I Joined {h.company}</Button>
       <p className="text-xs text-slate-500">{h.company} confirms your joining. Once their joining fee is settled, your {inr(COUPON_VALUE)} coupon appears here.</p>
     </div>
   );

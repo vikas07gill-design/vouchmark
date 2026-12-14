@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import type { PublicCandidate } from "@/lib/privacy";
+import { salaryVerifiedOf, type PublicCandidate } from "@/lib/privacy";
 import { slabById, unlockFeeFor, UNLOCK_DAYS } from "@/lib/config";
 import { inr } from "@/lib/format";
 import { Button, Card, Lock, SkillTag, StatusPill, TierBadge, cx } from "./ui";
@@ -23,6 +23,7 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={c.status} />
             {tested && c.evaluation && <TierBadge tier={c.evaluation.tier} />}
+            {salaryVerifiedOf(c) && <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">₹ Salary verified</span>}
           </div>
           <Link href={`/talent/${c.id}`} className="mt-2 block font-semibold text-slate-900 hover:underline">{c.role}</Link>
           <p className="text-sm text-slate-500">

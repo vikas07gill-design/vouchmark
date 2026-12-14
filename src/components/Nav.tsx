@@ -6,6 +6,7 @@ import { BRAND } from "@/lib/config";
 import { useStore } from "@/lib/store";
 import type { Role } from "@/lib/types";
 import { cx } from "./ui";
+import { Bell } from "./Bell";
 
 const LINKS: Record<Role | "guest", { href: string; label: string }[]> = {
   guest: [
@@ -16,7 +17,8 @@ const LINKS: Record<Role | "guest", { href: string; label: string }[]> = {
     { href: "/candidate/dashboard", label: "My Dashboard" },
     { href: "/jobs", label: "Jobs" },
     { href: "/learn", label: "Learn" },
-    { href: "/candidate/resume", label: "Resume & Documents" },
+    { href: "/candidate/resume", label: "Resume" },
+    { href: "/candidate/documents", label: "My Documents" },
     { href: "/salary", label: "Salary Guide" },
   ],
   company: [
@@ -24,7 +26,7 @@ const LINKS: Record<Role | "guest", { href: string; label: string }[]> = {
     { href: "/talent", label: "Find Talent" },
     { href: "/employer/post", label: "Post a Job" },
     { href: "/employer/shortlist", label: "Shortlist" },
-    { href: "/employer/billing-and-unlocks", label: "Plan & Unlocks" },
+    { href: "/employer/billing-and-unlocks", label: "Billing" },
   ],
   owner: [
     { href: "/admin", label: "Owner Dashboard" },
@@ -76,6 +78,7 @@ export function Nav() {
         <div className="ml-auto hidden items-center gap-3 lg:flex">
           {who ? (
             <>
+              <Bell />
               <span className="text-right leading-tight">
                 <span className="block max-w-56 truncate text-sm font-semibold text-slate-900">{who}</span>
                 <span className="block text-xs text-slate-500">{badge} login</span>
@@ -86,7 +89,8 @@ export function Nav() {
             <Link href="/login" className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-700">Log in</Link>
           )}
         </div>
-        <button className="ml-auto rounded-lg p-2 ring-1 ring-slate-200 lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
+        <span className="ml-auto lg:hidden">{who && <Bell />}</span>
+        <button className="rounded-lg p-2 ring-1 ring-slate-200 lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
           <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor"><path d="M3 5h14v2H3zm0 4h14v2H3zm0 4h14v2H3z" /></svg>
         </button>
       </div>

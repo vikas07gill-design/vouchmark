@@ -44,7 +44,7 @@ export type Actions = {
   toggleShortlist: [id: string];
   unlock: [id: string];
   buyPlan: [];
-  reportJoined: [hid: string, info: { joiningDate: string; monthlySalary: number; designation: string; coupon: "Movie" | "Food" }];
+  reportJoined: [hid: string, info: { joiningDate: string; monthlySalary: number; designation: string; coupon: "Movie" | "Food"; letterDocId?: string }];
   rejectJoinClaim: [hid: string, note: string];
   markHired: [id: string];
   addRequirement: [r: Omit<Requirement, "id" | "createdAt">];
@@ -83,6 +83,16 @@ export function companyAccess(co: Company | undefined, today: string): Access | 
   if (!co.subscription) return "none";
   return co.subscription.end < today ? "expired" : "active";
 }
+
+/** Days the company's oldest unpaid invoice is past its due date (0 if none). */
+export function overdueDays(d: DbState, companyId: string, today: string) {
+  const due = d.payments.filter((p) => p.companyId === companyId && !p.paidAt && p.dueDate < today).map((p) => p.dueDate).sort()[0];
+  return due ? Math.round((Date.parse(today) - Date.parse(due)) / 86400000) : 0;
+}
+export const OVERDUE_PAUSE_DAYS = 15;
+const notOverdue = (d: DbState, co: Company, today: string) => {
+  if (overdueDays(d, co.id, today) > OVERDUE_PAUSE_DAYS) deny(`New unlocks are paused because an invoice is more than ${OVERDUE_PAUSE_DAYS} days overdue. Please settle it on the Billing page.`);
+};
 
 export const addDays = (iso: string, n: number) => new Date(Date.parse(iso.slice(0, 10)) + n * 86400000).toISOString().slice(0, 10);
 /** Last day an unlocked contact stays open. */
@@ -171,7 +181,10 @@ function cleanSelfPatch(c: Candidate, p: Partial<Candidate>): Partial<Candidate>
   if (p.resume) {
     // Document "verified" ticks are set only by the evaluator: keep the old value.
     const old = c.resume?.docs ?? {};
-    const docs = Object.fromEntries(Object.entries(p.resume.docs ?? {}).map(([k, m]) => [k, { ...m, verified: old[k]?.verified ?? false }]));
+    const docs = Object.fromEntries(Object.entries(p.resume.docs ?? {}).map(([k, m]) => [k, {
+      ...m, verified: old[k]?.verified ?? false, verifiedAt: old[k]?.verifiedAt,
+      shares: Array.isArray(m.shares) ? m.shares.slice(0, 20).map((s) => ({ companyId: str(s.companyId, 40), company: str(s.company, 120), until: str(s.until, 10) })) : undefined,
+    }]));
     const keepVerified = new Set((c.resume?.jobs ?? []).filter((j) => j.verifiedBy).map((j) => j.id));
     const jobs = (p.resume.jobs ?? []).map((j) => (keepVerified.has(j.id) ? { ...j, verifiedBy: c.resume!.jobs.find((o) => o.id === j.id)!.verifiedBy } : { ...j, verifiedBy: undefined }));
     out.resume = { ...p.resume, docs, jobs };
@@ -233,7 +246,12 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     case "updateCandidate": {
       const [id, patch] = a as Actions["updateCandidate"];
       const c = d.candidates.find((y) => y.id === id) ?? deny("Profile not found.");
-      if (w.owner) return { db: patchCandidate(d, id, (y) => ({ ...y, ...patch, id: y.id })) };
+      if (w.owner) {
+        // Stamp when a document is checked, so the job seeker gets a notification.
+        const old = c.resume?.docs ?? {};
+        const resume = patch.resume && { ...patch.resume, docs: Object.fromEntries(Object.entries(patch.resume.docs ?? {}).map(([k, m]) => [k, m.verified && !old[k]?.verified ? { ...m, verifiedAt: x.today } : m])) };
+        return { db: patchCandidate(d, id, (y) => ({ ...y, ...patch, ...(resume ? { resume } : {}), id: y.id })) };
+      }
       if (w.me?.id !== id) deny();
       return { db: patchCandidate(d, id, (y) => ({ ...y, ...cleanSelfPatch(c, patch) })) };
     }
@@ -281,6 +299,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const co = needCompany();
       if (!w.canAct) deny("Your employer account isn't active.");
       const c = d.candidates.find((y) => y.id === a[0]) ?? deny("Profile not found.");
+      notOverdue(d, co, x.today);
       return { db: openCard(d, x, c.id, co.id) };
     }
     case "buyPlan": {
@@ -314,6 +333,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
         monthlySalary: Math.max(0, num(info?.monthlySalary)),
         designation: str(info?.designation, 80) || h.role,
         coupon, submittedAt: x.today, confirmedAt: h.stage === "Joined" ? x.today : undefined,
+        letterDocId: info?.letterDocId && w.me!.resume?.docs[info.letterDocId] ? info.letterDocId : undefined,
       };
       let base = d;
       if (h.stage === "Joined") {
@@ -370,6 +390,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     case "acceptApplication": {
       const h = asCompanyOn(a[0]);
       if (!w.canAct) deny("Your employer account isn't active.");
+      if (w.co) notOverdue(d, w.co, x.today);
       return { db: openCard(d, x, h.candidateId, h.companyId, h) };
     }
     case "declineApplication":

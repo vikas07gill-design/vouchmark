@@ -3,7 +3,8 @@ import type { DbState } from "@/lib/types";
 import { makeCtx } from "@/lib/engine";
 import { demoAccountsOf, marketOf, scopeFor, type View } from "@/lib/view";
 import { todayISO } from "@/lib/format";
-import { currentSession, type SessionRec } from "./auth";
+import { currentSession, emailReady, type SessionRec } from "./auth";
+import { emailLog } from "./reminders";
 import { demoMode, joiningFeeRule, loadState, storageName } from "./storage";
 
 export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<View> {
@@ -18,7 +19,9 @@ export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<V
     pendingPhone: s && !s.id ? s.phone : undefined,
     pendingEmail: s && !s.id ? s.email : undefined,
     storage: await storageName(),
+    emailReady: s?.role === "owner" ? emailReady() : undefined,
     joiningFee: await joiningFeeRule(),
+    emailLog: s?.role === "owner" ? await emailLog() : undefined,
   };
 }
 

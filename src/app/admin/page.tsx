@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { HIRING_FLOW, type HiringStage, type Payment } from "@/lib/types";
+import { DOC_LABELS, HIRING_FLOW, type HiringStage, type Payment } from "@/lib/types";
+import { DocChip } from "@/components/Docs";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { STAGE_STYLE } from "@/lib/hiring";
 import { Button, Card, TierBadge, StatusPill, cx } from "@/components/ui";
@@ -36,6 +37,11 @@ export default function OwnerDashboard() {
   const awaiting = db.companies.filter((c) => !c.approved);
   const toEvaluate = db.candidates.filter((c) => c.status === "Pending Review");
   const stuck = db.hirings.filter((h) => h.stage === "Offer accepted" && h.offer && h.offer.joiningDate < today);
+  const toCheck = db.candidates.flatMap((c) => Object.values(c.resume?.docs ?? {}).filter((m) => !m.verified && !m.sample && m.kind !== "photo").map((m) => ({ c, m })));
+  const verifyDoc = (cid: string, id: string) => {
+    const c = db.candidates.find((x) => x.id === cid)!;
+    s.updateCandidate(cid, { resume: { ...c.resume!, docs: { ...c.resume!.docs, [id]: { ...c.resume!.docs[id], verified: true } } } });
+  };
   const byKind = (k: Payment["kind"]) => paid.filter((p) => p.kind === k).reduce((a, p) => a + p.amount, 0);
 
   return (
@@ -67,6 +73,11 @@ export default function OwnerDashboard() {
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="space-y-3 lg:col-span-2">
             <h2 className="text-lg font-bold">Needs your attention</h2>
+            {toCheck.map(({ c, m }) => (
+              <Todo key={m.id} tone="violet" text={<>Check <b>{c.contact.fullName}</b>&apos;s {DOC_LABELS[m.kind].toLowerCase()}{m.kind === "payslip" ? " (gives a Salary verified tick)" : ""}</>}>
+                <div className="flex items-center gap-2"><DocChip m={m} /><Button onClick={() => verifyDoc(c.id, m.id)}>Verified</Button></div>
+              </Todo>
+            ))}
             {awaiting.map((c) => (
               <Todo key={c.id} tone="amber" text={<><b>{c.name}</b> signed up and is waiting for approval (GST {c.gst})</>}>
                 <Button onClick={() => s.approveCompany(c.id)}>Approve</Button>
@@ -97,7 +108,7 @@ export default function OwnerDashboard() {
                 <Link href="/admin/evaluate" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
               </Todo>
             )}
-            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !stuck.length && !expired.length && <p className="text-sm text-slate-500">All clear.</p>}
+            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !stuck.length && !expired.length && !toCheck.length && <p className="text-sm text-slate-500">All clear.</p>}
           </Card>
           <Card>
             <h2 className="text-lg font-bold">Income by type</h2>
@@ -148,13 +159,30 @@ export default function OwnerDashboard() {
           </Card>
           <Card className="overflow-x-auto">
             <h2 className="text-lg font-bold">Received · {inr(allTime)}</h2>
-            <Table head={["Paid on", "From", "Type", "Details", "Amount"]}>
+            <Table head={["Paid on", "From", "Type", "Details", "Amount", ""]}>
               {[...paid].sort((a, b) => b.paidAt!.localeCompare(a.paidAt!)).map((p) => (
-                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td></tr>
+                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td><Td>{p.companyId && <Link href={`/invoice/${p.id}`} className="font-semibold underline">Invoice</Link>}</Td></tr>
               ))}
             </Table>
           </Card>
         </div>
+      )}
+
+      {tab === "Payments" && (
+        <Card className="mt-6 overflow-x-auto">
+          <h2 className="text-lg font-bold">Reminder emails</h2>
+          <p className="text-sm text-slate-500">
+            Sent automatically 7, 3 and 1 days before a plan or invoice is due and on the due day, plus unlock and interview reminders.
+            {!db.emailReady && " Email is not set up yet (SMTP_USER / SMTP_PASS in Hostinger), so these are listed here but not sent."}
+          </p>
+          {(db.emailLog ?? []).length === 0 ? <p className="py-3 text-sm text-slate-500">No reminders yet.</p> : (
+            <Table head={["When", "To", "Subject", "Status"]}>
+              {db.emailLog!.map((e, i) => (
+                <tr key={i}><Td>{fmtDate(e.at.slice(0, 10))}</Td><Td>{e.to}</Td><Td>{e.subject}</Td><Td>{e.sent ? "Sent" : "Not sent"}</Td></tr>
+              ))}
+            </Table>
+          )}
+        </Card>
       )}
 
       {tab === "Subscriptions" && (

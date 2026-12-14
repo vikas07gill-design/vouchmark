@@ -113,8 +113,9 @@ function fileBackend(): Backend {
   };
   const flush = async () => {
     await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(docsPath + ".tmp", JSON.stringify(cache));
-    await fs.rename(docsPath + ".tmp", docsPath);
+    const tmp = `${docsPath}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`; // unique, so two writes never clash
+    await fs.writeFile(tmp, JSON.stringify(cache));
+    await fs.rename(tmp, docsPath);
   };
   const safe = (id: string) => id.replace(/[^\w-]/g, "_");
   return {

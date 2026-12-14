@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { toPublic } from "@/lib/privacy";
+import { salaryVerifiedOf, toPublic } from "@/lib/privacy";
 import { courseById, slabById } from "@/lib/config";
 import { SCORE_LABELS, type ScoreKey } from "@/lib/types";
 import { fmtDate, inr } from "@/lib/format";
@@ -30,7 +30,7 @@ export default function Profile() {
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Card>
-            <div className="flex flex-wrap items-center gap-2"><StatusPill status={c.status} />{tested && ev && <TierBadge tier={ev.tier} />}</div>
+            <div className="flex flex-wrap items-center gap-2"><StatusPill status={c.status} />{tested && ev && <TierBadge tier={ev.tier} />}{salaryVerifiedOf(raw) && <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">₹ Salary verified</span>}</div>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight">{c.displayName}</h1>
             <p className="mt-1 text-slate-500">{c.role} · {c.experienceYears} yrs experience · {c.city}</p>
             <div className="mt-4 flex flex-wrap gap-1.5">{c.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>

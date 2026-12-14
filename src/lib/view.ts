@@ -1,6 +1,7 @@
 // What each logged-in person is allowed to receive from the server.
 import type { Candidate, Company, DbState, Role } from "./types";
 import { companyAccess, unlockActive } from "./engine";
+import { companyCanSeeDoc, salaryVerifiedOf } from "./privacy";
 import type { JoiningFee } from "./config";
 
 export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
@@ -20,6 +21,9 @@ export type View = DbState & {
   storage: "mysql" | "file";
   /** Company joining fee rule (owner setting). */
   joiningFee: JoiningFee;
+  /** Owner only: reminder emails of the last weeks, and whether SMTP is set up. */
+  emailLog?: { at: string; to: string; subject: string; sent: boolean }[];
+  emailReady?: boolean;
 };
 
 const DEMO_SEEKERS = ["vm101", "vm102", "vm104", "vm111"];
@@ -83,13 +87,16 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
     const candidates = d.candidates
       .filter((c) => browsing || known.has(c.id))
       .map((c): Candidate => {
-        // Unverified unlock (₹99) opens mobile and email only, not the resume or documents.
-        if (unlocked.has(c.id)) return { ...c, slot: undefined, gaps: [], prepDone: undefined, resume: c.status === "Tested" ? c.resume : undefined };
-        const r = c.resume;
+        const open = unlocked.has(c.id);
+        const r0 = c.resume;
+        // Documents: photo, anything shared with this company, and non-private ones on an unlocked verified profile.
+        const r = r0 && { ...r0, docs: Object.fromEntries(Object.entries(r0.docs).filter(([, m]) => companyCanSeeDoc(c, m, co.id, open, today)).map(([k, m]) => [k, { ...m, shares: undefined }])) };
+        const base = { ...c, salaryVerified: salaryVerifiedOf(c), slot: undefined, gaps: [], prepDone: undefined };
+        // Unverified unlock (₹99) opens mobile and email only, not the resume (shared documents still show).
+        if (open) return { ...base, resume: c.status === "Tested" ? r : r && { summary: "", education: [], jobs: [], certifications: [], languages: [], docs: r.docs, photoDocId: r.photoDocId } };
         return {
-          ...c,
+          ...base,
           contact: { ...blankContact(applied.has(c.id) ? c.contact.fullName : ""), currentEmployer: "" },
-          slot: undefined, prepDone: undefined, gaps: [],
           resume: r && { ...r, showContact: false },
         };
       });

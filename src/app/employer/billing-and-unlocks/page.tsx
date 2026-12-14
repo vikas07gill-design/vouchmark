@@ -22,12 +22,12 @@ export default function BillingAndUnlocks() {
     .sort((a, b) => b.end.localeCompare(a.end));
   const active = unlocks.filter((u) => u.s.status === "Hired" || u.end >= today);
   const ended = unlocks.filter((u) => u.s.status !== "Hired" && u.end < today);
-  const joining = db.payments.filter((p) => p.kind === "Joining fee" || p.kind === "Placement fee");
+  const invoices = [...db.payments].sort((a, b) => b.raisedAt.localeCompare(a.raisedAt));
   const spent = db.payments.filter((p) => p.paidAt).reduce((n, p) => n + p.amount, 0);
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow={company.name} title="Plan & unlocks" sub="Your browsing plan, every contact you've unlocked and joining fees, in one place." />
+      <PageHeader eyebrow={company.name} title="Billing" sub="Your browsing plan, every contact you've unlocked and joining fees, in one place." />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className={cx("lg:col-span-2", companyAccess === "active" ? "border-emerald-200" : "border-amber-300")}>
@@ -99,19 +99,23 @@ export default function BillingAndUnlocks() {
       )}
 
       <Card>
-        <h2 className="text-lg font-bold">Joining fees</h2>
-        <p className="text-sm text-slate-500">Raised when you confirm that a candidate has joined. Part of it pays for the candidate&apos;s movie or food coupon.</p>
-        {joining.length === 0 ? <p className="mt-3 text-sm text-slate-500">No joining fees yet.</p> : (
-          <Table head={["For", "Amount", "Raised", "Due", "Status"]}>
-            {joining.map((p) => (
-              <tr key={p.id} className="border-t border-slate-100">
-                <td className="py-2 pr-3">{p.note}</td>
-                <td className="py-2 pr-3 font-semibold">{inr(p.amount)}</td>
-                <td className="py-2 pr-3">{fmtDate(p.raisedAt)}</td>
-                <td className="py-2 pr-3">{fmtDate(p.dueDate)}</td>
-                <td className="py-2">{p.paidAt ? <span className="text-emerald-700">Settled {fmtDate(p.paidAt)}</span> : <span className="text-amber-700">Pending</span>}</td>
-              </tr>
-            ))}
+        <h2 className="text-lg font-bold">Invoices</h2>
+        <p className="text-sm text-slate-500">Plan, unlock and joining fee invoices. A joining fee is raised when you confirm that a candidate has joined; part of it pays for the candidate&apos;s movie or food coupon.</p>
+        {invoices.length === 0 ? <p className="mt-3 text-sm text-slate-500">No invoices yet.</p> : (
+          <Table head={["For", "Amount", "Raised", "Due", "Status", ""]}>
+            {invoices.map((p) => {
+              const late = !p.paidAt && p.dueDate < today ? daysLeft(today, p.dueDate) - 1 : 0;
+              return (
+                <tr key={p.id} className="border-t border-slate-100">
+                  <td className="py-2 pr-3">{p.kind}: {p.note}</td>
+                  <td className="py-2 pr-3 font-semibold">{inr(p.amount)}</td>
+                  <td className="py-2 pr-3">{fmtDate(p.raisedAt)}</td>
+                  <td className="py-2 pr-3">{fmtDate(p.dueDate)}</td>
+                  <td className="py-2 pr-3">{p.paidAt ? <span className="text-emerald-700">Paid {fmtDate(p.paidAt)}</span> : late > 0 ? <span className="font-semibold text-rose-700">{late} days overdue</span> : <span className="text-amber-700">Due</span>}</td>
+                  <td className="py-2"><Link href={`/invoice/${p.id}`} className="font-semibold underline">GST invoice</Link></td>
+                </tr>
+              );
+            })}
           </Table>
         )}
         <p className="mt-3 text-xs text-slate-500">To settle a joining fee, pay by bank transfer to the account on your invoice. Our team marks it as received.</p>

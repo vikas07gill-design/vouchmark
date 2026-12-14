@@ -60,15 +60,19 @@ export type Evaluation = {
 // paid to unlock this profile (₹299 verified / ₹99 unverified, open 30 days).
 export type Contact = { fullName: string; phone: string; email: string; currentEmployer: string; resumeFile: string };
 
-export type DocKind = "photo" | "certificate" | "joining" | "relieving" | "experience" | "payslip";
+export type DocKind = "photo" | "certificate" | "joining" | "relieving" | "experience" | "payslip" | "form16";
 export const DOC_LABELS: Record<DocKind, string> = {
   photo: "Profile photo",
   certificate: "Certificate / marksheet",
   joining: "Joining / offer letter",
   relieving: "Relieving letter",
   experience: "Experience letter",
-  payslip: "Last payslip",
+  payslip: "Salary slip",
+  form16: "Form 16",
 };
+/** Folders on the My Documents page. */
+export const DOC_FOLDERS: DocKind[] = ["joining", "payslip", "relieving", "form16", "certificate", "experience"];
+export type DocShare = { companyId: string; company: string; until: string };
 // File bytes live in IndexedDB (see lib/files.ts); only this metadata is in the main store.
 export type DocMeta = {
   id: string;
@@ -79,7 +83,12 @@ export type DocMeta = {
   storedBytes: number;
   uploadedAt: string;
   verified: boolean;
+  verifiedAt?: string;
   sample?: boolean; // seeded demo document with no file
+  /** Hidden even from employers who unlocked the profile, unless shared with them below. */
+  private?: boolean;
+  /** Shared with one company until a date (inclusive). */
+  shares?: DocShare[];
 };
 export type Education = { id: string; degree: string; institute: string; year: string; score: string; certDocId?: string };
 export type Job = {
@@ -122,6 +131,8 @@ export type Candidate = {
   shareCode?: string; // random code for the public resume link
   resume?: Resume;
   verificationRequests: number; // employers asking us to test this profile
+  /** Set by the server for employers: a salary slip was checked by our team. */
+  salaryVerified?: boolean;
   createdAt: string;
 };
 
@@ -233,6 +244,8 @@ export type JoinClaim = {
   monthlySalary: number;
   designation: string;
   coupon?: "Movie" | "Food";
+  /** Joining letter uploaded with the report, shared with the company. */
+  letterDocId?: string;
   couponCode?: string;
   couponValue?: number;
   submittedAt: string;
