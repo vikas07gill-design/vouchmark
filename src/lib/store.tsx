@@ -3,8 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Seminar } from "./types";
 import type { Candidate, Company, CourseId, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Requirement, Role, ShortlistEntry } from "./types";
-import { applyAction, companyAccess, Denied, makeCtx, type ActionName, type Actions } from "./engine";
-import { DAILY_INTERVIEW_CAP } from "./config";
+import { applyAction, companyAccess, Denied, makeCtx, unlockActive, unlockEnd, type Access, type ActionName, type Actions } from "./engine";
+import { DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, type JoiningFee } from "./config";
 import { todayISO } from "./format";
 import type { View } from "./view";
 
@@ -18,7 +18,7 @@ type Store = {
   me?: Candidate;
   company?: Company;
   /** active = can unlock and post; pending = awaiting owner approval; expired = plan ended */
-  companyAccess?: "active" | "pending" | "expired";
+  companyAccess?: Access;
   myShortlist: ShortlistEntry[];
   /** Demo one-tap login (sample accounts) or, for the owner, reload after the passcode page. */
   login: (role: Role, id?: string) => Promise<boolean>;
@@ -48,6 +48,12 @@ type Store = {
   requestRetest: (id: string) => void;
   toggleShortlist: (id: string) => void;
   unlock: (id: string) => void;
+  buyPlan: () => void;
+  reportJoined: (hid: string, info: Actions["reportJoined"][1]) => void;
+  rejectJoinClaim: (hid: string, note: string) => void;
+  setJoiningFee: (f: JoiningFee) => Promise<string | undefined>;
+  /** Last day the unlock for this candidate stays open, if unlocked. */
+  unlockUntil: (id: string) => string | undefined;
   markHired: (id: string) => void;
   isUnlocked: (id: string) => boolean;
   shortlistEntry: (id: string) => ShortlistEntry | undefined;
@@ -77,7 +83,7 @@ const Ctx = createContext<Store | null>(null);
 
 const EMPTY: View = {
   version: 0, requirements: [], candidates: [], shortlist: [], hirings: [], companies: [], payments: [], seminars: [], enrollments: [],
-  demoMode: false, demoAccounts: [], market: [], slotsBooked: [], storage: "file",
+  demoMode: false, demoAccounts: [], market: [], slotsBooked: [], storage: "file", joiningFee: DEFAULT_JOINING_FEE,
 };
 const nonce = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join("") + Date.now().toString(36).slice(-4);
 const post = async (url: string, body?: unknown) => {
@@ -107,7 +113,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const n = nonce();
     let value: unknown;
     try {
-      const ctx = makeCtx({ role: v.session?.role, id: v.session?.id, phone: v.pendingPhone, email: v.pendingEmail, demo: v.demoMode }, n);
+      const ctx = makeCtx({ role: v.session?.role, id: v.session?.id, phone: v.pendingPhone, email: v.pendingEmail, demo: v.demoMode, joiningFee: v.joiningFee }, n);
       const r = applyAction(v, ctx, name, args);
       value = r.value;
       const next = { ...v, ...r.db };
@@ -176,11 +182,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       requestRetest: (id) => { run("requestRetest", id); },
       toggleShortlist: (id) => { run("toggleShortlist", id); },
       unlock: (id) => { run("unlock", id); },
+      buyPlan: () => { run("buyPlan"); },
+      reportJoined: (hid, info) => { run("reportJoined", hid, info); },
+      rejectJoinClaim: (hid, note) => { run("rejectJoinClaim", hid, note); },
+      setJoiningFee: async (f) => { const r = await withView(post("/api/admin/settings", { joiningFee: f })); return r.ok ? undefined : r.error; },
+      unlockUntil: (id) => { const e = entry(id); return e && e.status === "Unlocked" ? unlockEnd(e) : undefined; },
       markHired: (id) => { run("markHired", id); },
       isUnlocked: (id) => {
         if (role === "owner") return true;
-        const e = entry(id);
-        return !!e && e.status !== "Shortlisted";
+        return unlockActive(entry(id), todayISO());
       },
       shortlistEntry: entry,
       signOutCandidate: async () => { await withView(post("/api/auth/logout")); },

@@ -1,3 +1,4 @@
+import { DEFAULT_JOINING_FEE, type JoiningFee } from "@/lib/config";
 // Storage for the platform. Uses MySQL when DB_NAME/DB_USER/DB_PASSWORD are set
 // (Hostinger → Databases), otherwise a local folder (for development only).
 import { promises as fs } from "fs";
@@ -249,5 +250,9 @@ export async function delRecord(kind: string, id: string) {
 
 export async function demoMode(): Promise<boolean> {
   return (await getRecord<boolean>("setting", "demo_mode")) ?? true;
+}
+export async function joiningFeeRule(): Promise<JoiningFee> {
+  const v = await getRecord<JoiningFee>("setting", "joining_fee");
+  return v && (v.mode === "pct" || v.mode === "fixed") ? { ...DEFAULT_JOINING_FEE, ...v } : DEFAULT_JOINING_FEE;
 }
 export const storageName = async () => (await backend()).name;

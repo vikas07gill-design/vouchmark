@@ -8,6 +8,7 @@ import { fmtDate, inr, sharePath } from "@/lib/format";
 import { Button, Card, ScoreBar, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
 import { SlotPicker } from "@/components/SlotPicker";
 import { StagePill } from "@/components/HiringRoom";
+import { IJoinedCard } from "@/components/JoinTracker";
 import { fmtSlot, nextAction } from "@/lib/hiring";
 
 const PREP = [
@@ -134,6 +135,7 @@ export default function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          <IJoinedCard />
           {/* Interviews & offers */}
           {db.hirings.some((h) => h.candidateId === me.id) && (
             <Card>

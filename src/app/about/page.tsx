@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND, DAILY_INTERVIEW_CAP, PLACEMENT_FEE_PCT, REPLACEMENT_DAYS, UNLOCK_FEE } from "@/lib/config";
+import { BRAND, BROWSE_FEE, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
 import { CHAPTERS } from "@/lib/types";
 import { inr } from "@/lib/format";
 import { TierBadge } from "@/components/ui";
@@ -7,8 +7,9 @@ import { TierBadge } from "@/components/ui";
 const FAQ = [
   ["How is a candidate tested?", "A 45-minute live observation interview on video. The candidate shares their screen and works through real GST returns, TDS entries, Tally or Busy vouchers and a closing scenario while our evaluator scores them."],
   ["What does the salary slab mean?", "After the interview we lock a monthly salary band that matches the candidate's proven skill. Employers and candidates both see it, so there is no haggling or surprise expectations."],
-  ["Why are untested profiles anonymous?", "To protect candidates and keep hiring on the platform. Name, phone, email, resume and current employer stay hidden until a profile is tested and an employer unlocks it."],
-  [`What do employers pay?`, `${inr(UNLOCK_FEE)} to unlock a tested candidate. If you hire, the fee is ${PLACEMENT_FEE_PCT}% of annual CTC (about one month's salary) with the ${inr(UNLOCK_FEE)} already adjusted, plus a ${REPLACEMENT_DAYS}-day free replacement.`],
+  ["Why are mobile numbers and emails hidden?", "To protect candidates and keep hiring on the platform. Mobile number and email stay hidden on every profile, verified or unverified, until an employer pays to unlock that profile."],
+  [`What do employers pay?`, `${inr(BROWSE_FEE)} a month to browse all profiles. Unlocking mobile and email costs ${inr(UNLOCK_FEE_VERIFIED)} for a verified profile or ${inr(UNLOCK_FEE_UNVERIFIED)} for an unverified one, and stays open for ${UNLOCK_DAYS} days. When someone joins you, a joining fee applies (${joiningFeeLabel(DEFAULT_JOINING_FEE)}, about one month's salary).`],
+  ["What is the joining coupon?", `When you join a company through ${BRAND}, press "I Joined" on your dashboard. Once the company confirms and settles its joining fee, you get a ${inr(COUPON_VALUE)} movie or food coupon, paid out of that fee.`],
   ["Is it free for accountants?", "Yes. Listing and the evaluation are free. Optional short courses help close skill gaps before a re-test."],
 ];
 
@@ -75,9 +76,9 @@ export default function Home() {
         <SectionTitle eyebrow="How it works" title="From profile to hire in three steps" />
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {[
-            ["1", "Accountant lists for free", "Experience, tools and expected salary. Shown to employers as an anonymous Untested preview."],
+            ["1", "Accountant lists for free", "Experience, tools and expected salary. Shown to employers as an Unverified / Untested profile."],
             ["2", "We test them live", "Real GST, TDS, Tally/Busy and closing tasks. They earn a Starting, Mid or Top badge and a locked salary slab."],
-            ["3", "You shortlist and hire", `Filter verified talent, unlock contact for ${inr(UNLOCK_FEE)}, and hire with clear fees and a replacement guarantee.`],
+            ["3", "You shortlist and hire", `Browse for ${inr(BROWSE_FEE)}/month, unlock mobile and email for ${inr(UNLOCK_FEE_VERIFIED)} (verified) or ${inr(UNLOCK_FEE_UNVERIFIED)} (unverified), and hire.`],
           ].map(([n, t, d]) => (
             <div key={n} className="rounded-3xl bg-white p-7 ring-1 ring-slate-200">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-100 font-bold text-amber-700">{n}</span>
@@ -91,14 +92,33 @@ export default function Home() {
       {/* Tested vs untested */}
       <section className="grid gap-6 md:grid-cols-2">
         <div className="rounded-3xl border-2 border-dashed border-slate-300 p-8">
-          <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700">Untested</span>
-          <h3 className="mt-4 text-xl font-bold">Anonymous preview</h3>
-          <p className="mt-2 text-sm text-slate-600">Role, years, city, claimed skills and expected salary only. Contact details stay hidden. Like someone? Ask us to test them.</p>
+          <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-700">Unverified / Untested</span>
+          <h3 className="mt-4 text-xl font-bold">Self-declared profile</h3>
+          <p className="mt-2 text-sm text-slate-600">Role, years, city, claimed skills and expected salary. Not checked in a live interview yet. Unlock mobile and email for {inr(UNLOCK_FEE_UNVERIFIED)}, open {UNLOCK_DAYS} days.</p>
         </div>
         <div className="rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 p-8 text-white">
           <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">✓ Tested &amp; Verified</span>
           <h3 className="mt-4 text-xl font-bold">Badge, scores and salary slab</h3>
-          <p className="mt-2 text-sm text-emerald-50">Scored on 8 skills by a live evaluator, with notes on what they can do on their own. Contact unlocks after the shortlist fee.</p>
+          <p className="mt-2 text-sm text-emerald-50">Scored on 8 skills by a live evaluator, with notes on what they can do on their own. Unlock mobile and email for {inr(UNLOCK_FEE_VERIFIED)}, open {UNLOCK_DAYS} days.</p>
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section>
+        <SectionTitle eyebrow="Pricing for employers" title="Simple, pay-as-you-hire" />
+        <div className="mt-10 grid gap-6 md:grid-cols-4">
+          {[
+            [inr(BROWSE_FEE), "per month", "Browse every verified and unverified profile. Mobile and email stay masked."],
+            [inr(UNLOCK_FEE_VERIFIED), "per verified profile", `Reveals mobile number and email ID. Open for ${UNLOCK_DAYS} days.`],
+            [inr(UNLOCK_FEE_UNVERIFIED), "per unverified profile", `Reveals mobile number and email ID. Open for ${UNLOCK_DAYS} days.`],
+            ["Joining fee", joiningFeeLabel(DEFAULT_JOINING_FEE), `Only when someone joins you. The candidate gets a ${inr(COUPON_VALUE)} movie or food coupon from it.`],
+          ].map(([n, u, d]) => (
+            <div key={u} className="rounded-3xl bg-white p-7 ring-1 ring-slate-200">
+              <p className="text-3xl font-extrabold">{n}</p>
+              <p className="text-sm font-semibold text-amber-700">{u}</p>
+              <p className="mt-3 text-sm text-slate-600">{d}</p>
+            </div>
+          ))}
         </div>
       </section>
 

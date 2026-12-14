@@ -1,6 +1,7 @@
 // What each logged-in person is allowed to receive from the server.
 import type { Candidate, Company, DbState, Role } from "./types";
-import { companyAccess } from "./engine";
+import { companyAccess, unlockActive } from "./engine";
+import type { JoiningFee } from "./config";
 
 export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
 export type Market = Pick<Candidate, "role" | "city" | "experienceYears" | "skills" | "status"> & { evaluation?: Pick<NonNullable<Candidate["evaluation"]>, "tier" | "slabId"> };
@@ -17,6 +18,8 @@ export type View = DbState & {
   /** Test interview times already taken (no names), so a job seeker can pick a free one. */
   slotsBooked: { date: string; time: string }[];
   storage: "mysql" | "file";
+  /** Company joining fee rule (owner setting). */
+  joiningFee: JoiningFee;
 };
 
 const DEMO_SEEKERS = ["vm101", "vm102", "vm104", "vm111"];
@@ -70,9 +73,15 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
     if (!co) return empty;
     const shortlist = d.shortlist.filter((x) => x.companyId === co.id);
     const hirings = d.hirings.filter((h) => h.companyId === co.id).map((h) => ({ ...h, emails: h.emails.filter((m) => m.to === "company") }));
-    const unlocked = new Set(shortlist.filter((x) => x.status !== "Shortlisted").map((x) => x.candidateId));
+    // Contacts show only while an unlock is open (30 days) or after a hire.
+    const unlocked = new Set(shortlist.filter((x) => unlockActive(x, today)).map((x) => x.candidateId));
     const applied = new Set(hirings.map((h) => h.candidateId));
+    // Browsing the directory needs an active ₹1,000/month plan. Without one, only people already
+    // in this company's shortlist or hiring cards are sent.
+    const browsing = companyAccess(co, today) === "active";
+    const known = new Set([...shortlist.map((x) => x.candidateId), ...applied]);
     const candidates = d.candidates
+      .filter((c) => browsing || known.has(c.id))
       .map((c): Candidate => {
         if (unlocked.has(c.id)) return { ...c, slot: undefined, gaps: [], prepDone: undefined };
         const r = c.resume;

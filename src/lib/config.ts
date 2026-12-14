@@ -4,8 +4,27 @@ import type { Course, SalarySlab } from "./types";
 export const BRAND = "Grammerflow";
 export const DOMAIN = "grammerflow.com";
 export const DAILY_INTERVIEW_CAP = 5;
-export const UNLOCK_FEE = 5000;
-export const PLACEMENT_FEE_PCT = 8.33; // of annual CTC, ~1 month salary
+
+// ---------- Employer pricing (payments are recorded as paid until Razorpay is live) ----------
+/** Browsing plan: see all profiles (contacts masked). */
+export const BROWSE_FEE = 1000; // ₹ per month
+export const BROWSE_DAYS = 30;
+/** Contact unlock: reveals mobile number and email for UNLOCK_DAYS. */
+export const UNLOCK_FEE_VERIFIED = 299;
+export const UNLOCK_FEE_UNVERIFIED = 99;
+export const UNLOCK_DAYS = 30;
+export const unlockFeeFor = (status: string) => (status === "Tested" ? UNLOCK_FEE_VERIFIED : UNLOCK_FEE_UNVERIFIED);
+
+/** Company joining fee when a candidate joins through the platform. The owner can change it on the owner dashboard. */
+export type JoiningFee = { mode: "pct" | "fixed"; pct: number; fixed: number };
+export const DEFAULT_JOINING_FEE: JoiningFee = { mode: "pct", pct: 8.33, fixed: 25000 }; // 8.33% of annual CTC ≈ 1 month salary
+export const joiningFeeAmount = (f: JoiningFee, monthlySalary: number) =>
+  f.mode === "fixed" ? Math.max(0, Math.round(f.fixed)) : Math.max(0, Math.round((monthlySalary * 12 * f.pct) / 100));
+export const joiningFeeLabel = (f: JoiningFee) => (f.mode === "fixed" ? `a fixed ₹${f.fixed.toLocaleString("en-IN")}` : `${f.pct}% of annual CTC`);
+
+/** Joining reward for the candidate, paid out of the company's joining fee. */
+export const COUPON_TYPES = ["Movie", "Food"] as const;
+export const COUPON_VALUE = 500; // ₹, placeholder
 export const REPLACEMENT_DAYS = 90;
 
 export const SALARY_SLABS: SalarySlab[] = [

@@ -58,7 +58,42 @@ export default function Evaluate() {
         </aside>
         <section>{current ? <Scorecard key={current.id} c={current} onDone={() => setSel(null)} /> : <Card className="text-center text-slate-500">Pick a candidate from the queue to start scoring.</Card>}</section>
       </div>
+      <JoiningsAndCoupons />
     </div>
+  );
+}
+
+/** "I Joined" reports: confirm the joining fee came in and release the candidate's coupon. */
+function JoiningsAndCoupons() {
+  const { db, markPaid } = useStore();
+  const rows = db.hirings.filter((h) => h.joinClaim).sort((a, b) => (b.joinClaim!.submittedAt).localeCompare(a.joinClaim!.submittedAt));
+  if (!rows.length) return null;
+  return (
+    <Card className="mt-8 overflow-x-auto">
+      <h2 className="text-lg font-bold">Joinings &amp; coupons</h2>
+      <p className="text-sm text-slate-500">Candidate presses I Joined → company confirms → you mark the joining fee received, which issues the coupon.</p>
+      <table className="mt-3 w-full text-left text-sm">
+        <thead><tr className="text-xs uppercase text-slate-500">{["Candidate", "Company", "Joined", "Status", "Joining fee", "Coupon", ""].map((x) => <th key={x} className="py-2 pr-3">{x}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((h) => {
+            const j = h.joinClaim!;
+            const c = db.candidates.find((x) => x.id === h.candidateId);
+            const fee = db.payments.find((p) => p.id === j.feePaymentId);
+            return (
+              <tr key={h.id} className="border-t border-slate-100">
+                <td className="py-2 pr-3 font-semibold">{c?.contact.fullName}</td>
+                <td className="py-2 pr-3">{h.company}</td>
+                <td className="py-2 pr-3">{fmtDate(j.joiningDate)}</td>
+                <td className="py-2 pr-3">{j.status}</td>
+                <td className="py-2 pr-3">{fee ? `${inr(fee.amount)} · ${fee.paidAt ? "received" : "pending"}` : "—"}</td>
+                <td className="py-2 pr-3">{j.couponCode ? `${j.coupon} · ${j.couponCode}` : j.coupon ?? "—"}</td>
+                <td className="py-2">{fee && !fee.paidAt && <Button variant="gold" onClick={() => markPaid(fee.id)}>Fee received · issue coupon</Button>}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </Card>
   );
 }
 

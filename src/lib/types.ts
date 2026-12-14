@@ -56,8 +56,8 @@ export type Evaluation = {
   notes: string;
 };
 
-// Private contact details. Never rendered unless the profile is Tested AND
-// the viewing employer has unlocked it.
+// Private contact details. Never rendered unless the viewing employer has
+// paid to unlock this profile (₹299 verified / ₹99 unverified, open 30 days).
 export type Contact = { fullName: string; phone: string; email: string; currentEmployer: string; resumeFile: string };
 
 export type DocKind = "photo" | "certificate" | "joining" | "relieving" | "experience" | "payslip";
@@ -126,7 +126,13 @@ export type Candidate = {
 };
 
 export type ShortlistStatus = "Shortlisted" | "Unlocked" | "Hired";
-export type ShortlistEntry = { companyId: string; candidateId: string; status: ShortlistStatus; addedAt: string; unlockedAt?: string };
+export type ShortlistEntry = {
+  companyId: string; candidateId: string; status: ShortlistStatus; addedAt: string; unlockedAt?: string;
+  /** Last day the unlocked contact stays open (unlockedAt + 30 days). Hired stays open. */
+  expiresAt?: string;
+  /** What was paid for this unlock: Verified ₹299 or Unverified ₹99. */
+  fee?: number;
+};
 
 export type Requirement = {
   id: string;
@@ -210,11 +216,30 @@ export type Hiring = {
   offer?: Offer;
   docsShared?: boolean;
   appointmentRef?: string;
+  joinClaim?: JoinClaim;
   events: HiringEvent[];
   messages: ChatMsg[];
   emails: EmailLog[];
   createdAt: string;
   updatedAt: string;
+};
+
+/** Candidate's "I Joined" report and coupon reward. */
+export type JoinStatus = "Submitted" | "Employer Confirmed" | "Fee Settled & Coupon Issued" | "Not confirmed";
+export const JOIN_STEPS: JoinStatus[] = ["Submitted", "Employer Confirmed", "Fee Settled & Coupon Issued"];
+export type JoinClaim = {
+  status: JoinStatus;
+  joiningDate: string;
+  monthlySalary: number;
+  designation: string;
+  coupon?: "Movie" | "Food";
+  couponCode?: string;
+  couponValue?: number;
+  submittedAt: string;
+  confirmedAt?: string;
+  feePaymentId?: string;
+  issuedAt?: string;
+  note?: string;
 };
 
 // ---------- Portals, companies, money ----------
@@ -242,7 +267,7 @@ export type Company = {
   lastLogin?: string;
   subscription?: Subscription;
 };
-export type PaymentKind = "Subscription" | "Unlock" | "Placement fee" | "Course fee" | "Seminar fee";
+export type PaymentKind = "Subscription" | "Unlock" | "Joining fee" | "Placement fee" | "Course fee" | "Seminar fee";
 export type Payment = {
   id: string;
   companyId: string; // "" when a job seeker pays

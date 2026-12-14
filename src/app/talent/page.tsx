@@ -3,14 +3,16 @@ import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { toPublic } from "@/lib/privacy";
 import { BADGE_TIERS, type BadgeTier, type Skill } from "@/lib/types";
-import { SALARY_SLABS } from "@/lib/config";
+import Link from "next/link";
+import { BROWSE_FEE, SALARY_SLABS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED } from "@/lib/config";
+import { inr } from "@/lib/format";
 import { CandidateCard } from "@/components/CandidateCard";
-import { PageHeader, cx } from "@/components/ui";
+import { Card, PageHeader, cx } from "@/components/ui";
 
 const CAPS: Skill[] = ["Tally", "Busy", "GST", "TDS", "Book Closing", "Reconciliation"];
 
 export default function TalentPage() {
-  const { db, toggleShortlist, requestVerification, isUnlocked, myShortlist } = useStore();
+  const { db, toggleShortlist, requestVerification, isUnlocked, myShortlist, role, companyAccess } = useStore();
   const [view, setView] = useState<"tested" | "all">("tested");
   const [tiers, setTiers] = useState<BadgeTier[]>([]);
   const [slab, setSlab] = useState<string>("");
@@ -40,13 +42,23 @@ export default function TalentPage() {
   return (
     <div>
       <PageHeader eyebrow="Talent directory · Accounting & Finance" title="Find verified accountants"
-        sub="Tested profiles show a badge and a verified salary slab. Untested profiles are anonymous previews: contact details stay hidden until we test them." />
+        sub={`Verified profiles show a badge, a locked salary slab and evaluator notes. Unverified profiles show self-declared skills. Mobile and email stay hidden until you unlock: ${inr(UNLOCK_FEE_VERIFIED)} verified, ${inr(UNLOCK_FEE_UNVERIFIED)} unverified, open for 30 days.`} />
+      {role === "company" && companyAccess !== "active" && (
+        <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 border-amber-300 bg-amber-50">
+          <p className="text-sm text-amber-900">
+            {companyAccess === "pending"
+              ? <>Your company is awaiting approval. Once approved, start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all profiles.</>
+              : <>Start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all verified and unverified profiles. Below are only people already in your shortlist or hiring board.</>}
+          </p>
+          {companyAccess !== "pending" && <Link href="/employer/billing-and-unlocks" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Start plan</Link>}
+        </Card>
+      )}
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
         <aside className="space-y-6">
           <div className="grid grid-cols-2 rounded-lg bg-slate-200 p-1 text-sm font-semibold">
             {(["tested", "all"] as const).map((v) => (
               <button key={v} onClick={() => setView(v)} className={cx("rounded-md py-1.5", view === v ? "bg-white shadow" : "text-slate-600")}>
-                {v === "tested" ? `Tested only (${testedCount})` : `All (${db.candidates.length})`}
+                {v === "tested" ? `Verified (${testedCount})` : `All (${db.candidates.length})`}
               </button>
             ))}
           </div>

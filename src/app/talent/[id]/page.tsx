@@ -6,11 +6,15 @@ import { toPublic } from "@/lib/privacy";
 import { courseById, slabById } from "@/lib/config";
 import { SCORE_LABELS, type ScoreKey } from "@/lib/types";
 import { fmtDate, inr } from "@/lib/format";
+import { useState } from "react";
 import { Button, Card, Lock, ScoreBar, SkillTag, StatusPill, TierBadge } from "@/components/ui";
+import { UnlockDialog, UnverifiedNote } from "@/components/UnlockDialog";
+import { unlockFeeFor } from "@/lib/config";
 
 export default function Profile() {
   const { id } = useParams<{ id: string }>();
-  const { ready, db, isUnlocked, toggleShortlist, requestVerification, myShortlist } = useStore();
+  const { ready, db, isUnlocked, toggleShortlist, requestVerification, myShortlist, role, companyAccess, unlockUntil } = useStore();
+  const [paying, setPaying] = useState(false);
   if (!ready) return null;
   const raw = db.candidates.find((c) => c.id === id);
   if (!raw) return <Card className="text-center text-slate-500">Profile not found. <Link href="/talent" className="underline">Back to talent</Link></Card>;
@@ -30,6 +34,7 @@ export default function Profile() {
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight">{c.displayName}</h1>
             <p className="mt-1 text-slate-500">{c.role} · {c.experienceYears} yrs experience · {c.city}</p>
             <div className="mt-4 flex flex-wrap gap-1.5">{c.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>
+            {!tested && <UnverifiedNote className="mt-4" />}
           </Card>
           {tested && ev ? (
             <>
@@ -44,9 +49,7 @@ export default function Profile() {
               </Card>
               <Card>
                 <h2 className="text-lg font-bold">Evaluator notes</h2>
-                {c.contact ? <p className="mt-2 text-slate-700">{ev.notes}</p> : (
-                  <p className="mt-2 flex items-center gap-2 text-sm text-slate-500"><Lock /> Full notes unlock with contact details.</p>
-                )}
+                <p className="mt-2 text-slate-700">{ev.notes}</p>
               </Card>
               {c.gaps.length > 0 && (
                 <Card>
@@ -78,16 +81,17 @@ export default function Profile() {
               </>
             )}
             <div className="mt-5 space-y-2">
-              {tested ? (
-                <>
-                  <Button className="w-full" variant={shortlisted ? "secondary" : "primary"} onClick={() => toggleShortlist(c.id)}>{shortlisted ? "✓ In your shortlist" : "Add to shortlist"}</Button>
-                  {shortlisted && <Link href="/employer/shortlist" className="block text-center text-sm font-semibold text-amber-700 underline">Unlock contact in shortlist →</Link>}
-                </>
-              ) : c.status === "Untested" ? (
-                <Button className="w-full" variant="gold" onClick={() => requestVerification(c.id)}>Request verification ({c.verificationRequests} so far)</Button>
-              ) : (
-                <p className="rounded-xl bg-orange-50 p-3 text-center text-sm text-orange-800">Interview scheduled. Badge coming soon.</p>
+              {role === "company" && !c.contact && (
+                <Button className="w-full" variant="gold" disabled={companyAccess !== "active"} onClick={() => setPaying(true)}>
+                  {unlockUntil(c.id) ? "Unlock again" : "Unlock mobile & email"} · {inr(unlockFeeFor(c.status))}
+                </Button>
               )}
+              {role === "company" && <Button className="w-full" variant={shortlisted ? "secondary" : "primary"} onClick={() => toggleShortlist(c.id)}>{shortlisted ? "✓ In your shortlist" : "Add to shortlist"}</Button>}
+              {c.status === "Untested" ? (
+                <Button className="w-full" variant="ghost" onClick={() => requestVerification(c.id)}>Ask us to test this profile ({c.verificationRequests} so far)</Button>
+              ) : c.status === "Pending Review" ? (
+                <p className="rounded-xl bg-orange-50 p-3 text-center text-sm text-orange-800">Interview scheduled. Badge coming soon.</p>
+              ) : null}
             </div>
           </Card>
           <Card>
@@ -95,11 +99,13 @@ export default function Profile() {
             {c.contact ? (
               <div className="mt-2 space-y-1 text-sm">
                 <p>{c.contact.phone}</p><p>{c.contact.email}</p><p className="text-slate-500">{c.contact.currentEmployer}</p>
+                {unlockUntil(c.id) && <p className="pt-1 text-xs text-slate-500">Open until {fmtDate(unlockUntil(c.id)!)}</p>}
               </div>
-            ) : <p className="mt-2 text-sm text-slate-500">{tested ? "Unlock after shortlisting." : "Hidden until this profile is tested."}</p>}
+            ) : <p className="mt-2 text-sm text-slate-500">Mobile number and email are hidden. Unlock for {inr(unlockFeeFor(c.status))} to see them for 30 days{unlockUntil(c.id) ? ` (your last unlock ended ${fmtDate(unlockUntil(c.id)!)})` : ""}.</p>}
           </Card>
         </aside>
       </div>
+      {paying && <UnlockDialog c={c} onClose={() => setPaying(false)} />}
     </div>
   );
 }

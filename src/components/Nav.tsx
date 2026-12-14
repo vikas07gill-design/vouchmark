@@ -24,6 +24,7 @@ const LINKS: Record<Role | "guest", { href: string; label: string }[]> = {
     { href: "/talent", label: "Find Talent" },
     { href: "/employer/post", label: "Post a Job" },
     { href: "/employer/shortlist", label: "Shortlist" },
+    { href: "/employer/billing-and-unlocks", label: "Plan & Unlocks" },
   ],
   owner: [
     { href: "/admin", label: "Owner Dashboard" },
