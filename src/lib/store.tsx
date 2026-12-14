@@ -77,6 +77,7 @@ type Store = {
   toggleSeminar: (seminarId: string) => void;
   addSeminar: (s: Omit<Seminar, "id" | "registered">) => void;
   reset: () => Promise<void>;
+  clearAll: () => Promise<string | undefined>;
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -216,6 +217,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       lessonDone: (courseId) => { run("lessonDone", courseId); },
       toggleSeminar: (sid) => { run("toggleSeminar", sid); },
       addSeminar: (sm) => { run("addSeminar", sm); },
+      clearAll: async () => { const r = await withView(post("/api/admin/clear", { confirm: "CLEAR" })); return r.ok ? undefined : r.error ?? "Couldn't clear data."; },
       reset: async () => { const r = await withView(post("/api/admin/reset")); if (!r.ok) setError(r.error ?? "Couldn't reset."); },
     };
   }, [db, ready, error, refresh, run, withView]);

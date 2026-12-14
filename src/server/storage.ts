@@ -25,6 +25,7 @@ interface Backend {
   putFile(f: StoredFile): Promise<void>;
   getFile(id: string): Promise<StoredFile | undefined>;
   delFile(id: string): Promise<void>;
+  delAllFiles(): Promise<void>;
 }
 
 // In-process queue so two requests in the same server never interleave a write.
@@ -98,6 +99,9 @@ function mysqlBackend(): Backend {
     async delFile(id) {
       await pool.query("DELETE FROM files WHERE id = ?", [id]);
     },
+    async delAllFiles() {
+      await pool.query("DELETE FROM files");
+    },
   };
 }
 
@@ -146,6 +150,11 @@ function fileBackend(): Backend {
     async delFile(id) {
       await fs.rm(path.join(dir, "files", safe(id)), { force: true });
       await this.del([{ kind: "file", id }]);
+    },
+    async delAllFiles() {
+      await fs.rm(path.join(dir, "files"), { recursive: true, force: true });
+      await fs.mkdir(path.join(dir, "files"), { recursive: true });
+      await this.del((await this.all(["file"])).map((r) => ({ kind: r.kind, id: r.id })));
     },
   };
 }
@@ -234,6 +243,23 @@ export async function resetToSample() {
   await b.lock(async () => {
     const prev = await loadState();
     await writeDiff(b, prev, { ...SEED_STATE, session: undefined, myCandidateId: undefined });
+  });
+}
+
+/**
+ * Go-live clean-up: removes every candidate, company, job, hiring, payment, course batch,
+ * uploaded file, reminder and email log entry, and non-owner login. Settings (joining fee, demo mode) stay.
+ */
+export async function clearAllData() {
+  const b = await backend();
+  await b.lock(async () => {
+    const prev = await loadState();
+    const empty: DbState = { version: prev.version, requirements: [], candidates: [], shortlist: [], hirings: [], companies: [], payments: [], seminars: [], enrollments: [] };
+    await writeDiff(b, prev, empty);
+    await b.delAllFiles();
+    const extra = await b.all(["session", "otp", "reminder", "emaillog"]);
+    const drop = extra.filter((r) => r.kind !== "session" || (() => { try { return JSON.parse(r.data).role !== "owner"; } catch { return true; } })());
+    if (drop.length) await b.del(drop.map((r) => ({ kind: r.kind, id: r.id })));
   });
 }
 

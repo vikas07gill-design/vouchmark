@@ -343,7 +343,7 @@ function PlatformPanel() {
   const [busy, setBusy] = useState(false);
   const toggle = async () => {
     const on = !db.demoMode;
-    if (!on && !window.confirm("Switch off demo mode? One-tap sample logins stop working and everyone must log in with a one-time code. Turn it off only once SMS is connected.")) return;
+    if (!on && !window.confirm("Switch off demo mode? One-tap sample logins stop working and everyone must log in with a one-time code. Turn it off only once email (SMTP) is set up.")) return;
     setBusy(true); setMsg("");
     const err = await s.setDemoMode(on);
     setBusy(false);
@@ -361,6 +361,13 @@ function PlatformPanel() {
         {db.demoMode ? "Switch to live mode" : "Turn demo mode back on"}
       </button>
       {db.demoMode && <button className="text-xs text-slate-500 underline" onClick={() => { if (window.confirm("Reset all data to the starting sample? Everything added since will be lost.")) s.reset(); }}>Reset sample data</button>}
+      <button disabled={busy} className="text-xs font-semibold text-rose-700 underline" onClick={async () => {
+        if (window.prompt("This deletes ALL candidates, companies, jobs, hirings, payments, documents and course batches, and logs everyone else out. Settings stay. It cannot be undone. Type CLEAR to continue.") !== "CLEAR") return;
+        setBusy(true); setMsg("");
+        const err = await s.clearAll();
+        setBusy(false);
+        setMsg(err ?? "All data cleared. The platform is empty and ready for real users.");
+      }}>Clear all data for launch</button>
       {msg && <span className="text-xs text-slate-600">{msg}</span>}
       <JoiningFeeSetting />
     </div>
