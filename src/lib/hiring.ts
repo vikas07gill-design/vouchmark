@@ -46,10 +46,10 @@ export function nextAction(h: Hiring): { company?: string; candidate?: string } 
   }
 }
 
-/** Auto emails generated for each event. In the demo they are logged, not sent. */
+/** Auto emails for each hiring-card event. Shown on the card and emailed by the server (see server/eventMail.ts). */
 export function mailsFor(kind: string, h: Hiring, c: Candidate, extra: Record<string, string> = {}): Omit<EmailLog, "id" | "at">[] {
   const name = c.contact.fullName.split(" ")[0];
-  const link = `${DOMAIN}/candidate/hiring/${h.id}`;
+  const link = `https://${DOMAIN}/candidate/hiring/${h.id}`;
   const sig = `\n\n— Team ${BRAND}`;
   const slots = h.slots.filter((s) => s.status === "proposed" && s.round === h.round);
   const conf = h.slots.find((s) => s.status === "confirmed" && s.round === h.round);
@@ -63,7 +63,7 @@ export function mailsFor(kind: string, h: Hiring, c: Candidate, extra: Record<st
       return [{ to: "candidate", subject: `Pick your interview time: ${h.company}${h.round > 1 ? ` (round ${h.round})` : ""}`, body: `Hi ${name},\n\n${h.company} would like to interview you. Please pick one of these times:\n${slots.map((s) => `• ${fmtSlot(s)} · ${s.mode}`).join("\n")}\n\nChoose here: ${link}${sig}` }];
     case "confirmed":
       return conf ? [
-        { to: "candidate", subject: `Interview confirmed: ${fmtSlot(conf)}`, body: `Hi ${name},\n\nYour interview with ${h.company} is confirmed.\nWhen: ${fmtSlot(conf)}\nHow: ${conf.mode} · ${conf.place}\n\nA calendar invite is attached. Reminders will be sent 1 day and 2 hours before.${sig}` },
+        { to: "candidate", subject: `Interview confirmed: ${fmtSlot(conf)}`, body: `Hi ${name},\n\nYour interview with ${h.company} is confirmed.\nWhen: ${fmtSlot(conf)}\nHow: ${conf.mode} · ${conf.place}${sig}` },
         { to: "company", subject: `${c.contact.fullName} confirmed ${fmtSlot(conf)}`, body: `${c.contact.fullName} accepted the ${conf.mode.toLowerCase()} interview on ${fmtSlot(conf)}. Resume: ${DOMAIN}/resume/${c.id}${sig}` },
       ] : [];
     case "applied":

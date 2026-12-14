@@ -108,9 +108,12 @@ export async function sendEmail(to: string, code: string, brand: string): Promis
   }
 }
 /** Any plain email (reminders). Returns false when SMTP is not set up yet. */
+/** Sample accounts use made-up addresses (example.in etc.): never email them. */
+export const isSampleAddress = (to: string) => /[@.]example\.in$/i.test(to.trim());
+
 export async function sendMail(to: string, subject: string, text: string, brand: string): Promise<boolean> {
   const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
-  if (!user || !pass || !to) return false;
+  if (!user || !pass || !to || isSampleAddress(to)) return false;
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const nodemailer = require("nodemailer") as typeof import("nodemailer");
   const port = Number(process.env.SMTP_PORT || 465);

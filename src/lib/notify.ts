@@ -35,6 +35,11 @@ export function notificationsFor(v: View, today: string): Note[] {
       if (h.stage === "Applied") out.push({ id: `app-${h.id}`, at: h.createdAt.slice(0, 10), text: `${name(h.candidateId)} applied for ${h.role}.`, href: `/employer/hiring/${h.id}` });
       if (h.joinClaim?.status === "Submitted") out.push({ id: `joined-${h.id}`, at: h.joinClaim.submittedAt, text: `${name(h.candidateId)} says they have joined. Please confirm.`, href: `/employer/hiring/${h.id}`, urgent: true });
       if (h.stage === "Offer accepted") out.push({ id: `accepted-${h.id}`, at: h.updatedAt.slice(0, 10), text: `${name(h.candidateId)} accepted your offer.`, href: `/employer/hiring/${h.id}` });
+      if (h.stage === "Interview confirmed" && recent(h.updatedAt, today, 7)) out.push({ id: `picked-${h.id}-${h.round}`, at: h.updatedAt.slice(0, 10), text: `${name(h.candidateId)} picked an interview time.`, href: `/employer/hiring/${h.id}` });
+      if (h.stage === "Withdrawn" && recent(h.updatedAt, today, 7)) out.push({ id: `declined-${h.id}`, at: h.updatedAt.slice(0, 10), text: `${name(h.candidateId)} declined your offer.`, href: `/employer/hiring/${h.id}` });
+      if (h.docsShared && h.stage === "Offer accepted") out.push({ id: `docs-${h.id}`, at: h.updatedAt.slice(0, 10), text: `${name(h.candidateId)} shared joining documents.`, href: `/employer/hiring/${h.id}` });
+      const lastC = h.messages.at(-1);
+      if (lastC?.from === "candidate" && recent(lastC.at, today, 7)) out.push({ id: `msg-${lastC.id}`, at: lastC.at.slice(0, 10), text: `New message from ${name(h.candidateId)}.`, href: `/employer/hiring/${h.id}` });
     }
   }
 
@@ -52,6 +57,11 @@ export function notificationsFor(v: View, today: string): Note[] {
       const j = h.joinClaim;
       if (j?.status === "Employer Confirmed") out.push({ id: `conf-${h.id}`, at: j.confirmedAt ?? today, text: `${h.company} confirmed your joining. Your coupon comes once their fee is settled.`, href: "/candidate/dashboard" });
       if (j?.couponCode) out.push({ id: `coupon-${h.id}`, at: j.issuedAt ?? today, text: `Your ${j.coupon?.toLowerCase()} coupon is ready: ${j.couponCode}`, href: "/candidate/dashboard", urgent: true });
+      if (h.stage === "Not selected" && recent(h.updatedAt, today, 7)) out.push({ id: `ns-${h.id}`, at: h.updatedAt.slice(0, 10), text: `${h.company} did not move ahead this time.`, href: `/candidate/hiring/${h.id}` });
+      if (h.result?.outcome === "Selected" && h.stage === "Interview done") out.push({ id: `sel-${h.id}`, at: h.updatedAt.slice(0, 10), text: `${h.company} selected you. Offer coming soon.`, href: `/candidate/hiring/${h.id}` });
+      if (h.stage === "Interview confirmed") { const s = h.slots.find((x) => x.status === "confirmed" && x.round === h.round); if (s && s.date >= today) out.push({ id: `iv-${s.id}`, at: h.updatedAt.slice(0, 10), text: `Interview with ${h.company} on ${s.date} at ${s.time}.`, href: `/candidate/hiring/${h.id}` }); }
+      const lastM = h.messages.at(-1);
+      if (lastM?.from === "company" && recent(lastM.at, today, 7)) out.push({ id: `msg-${lastM.id}`, at: lastM.at.slice(0, 10), text: `New message from ${h.company}.`, href: `/candidate/hiring/${h.id}` });
       if (j?.status === "Not confirmed") out.push({ id: `rej-${h.id}`, at: today, text: `${h.company} did not confirm your joining.`, href: `/candidate/hiring/${h.id}` });
     }
   }
@@ -65,6 +75,7 @@ export function notificationsFor(v: View, today: string): Note[] {
     const docs = v.candidates.reduce((n, c) => n + Object.values(c.resume?.docs ?? {}).filter((m) => !m.verified && !m.sample && m.kind !== "photo").length, 0);
     if (docs) out.push({ id: `docs-${today}-${docs}`, at: today, text: `${docs} document${docs > 1 ? "s" : ""} to check.`, href: "/admin" });
     for (const h of v.hirings.filter((x) => x.joinClaim?.status === "Employer Confirmed")) out.push({ id: `fee-${h.id}`, at: h.joinClaim!.confirmedAt ?? today, text: `${name(h.candidateId)} joined ${h.company}. Joining fee awaited, then release the coupon.`, href: "/admin/evaluate" });
+    for (const h of v.hirings.filter((x) => x.joinClaim?.status === "Submitted")) out.push({ id: `claim-${h.id}`, at: h.joinClaim!.submittedAt, text: `${name(h.candidateId)} says they joined ${h.company}. Waiting for the company to confirm.`, href: "/admin" });
     const evals = v.candidates.filter((c) => c.status === "Pending Review").length;
     if (evals) out.push({ id: `evals-${today}-${evals}`, at: today, text: `${evals} interview${evals > 1 ? "s" : ""} waiting for evaluation.`, href: "/admin/evaluate" });
   }
