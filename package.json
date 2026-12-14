@@ -12,7 +12,7 @@
     "@types/nodemailer": "^8.0.2",
     "mysql2": "^3.26.6",
     "next": "15.5.29",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^10.6.7",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },
@@ -26,5 +26,10 @@
     "eslint-config-next": "15.5.29",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.35"
+    }
   }
 }
