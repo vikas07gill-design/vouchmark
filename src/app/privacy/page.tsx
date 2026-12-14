@@ -15,7 +15,7 @@ export default function Privacy() {
         <p><b>Everyone:</b> name, email address, mobile number (optional at login), login codes and session cookies, and basic technical data such as IP address, browser and pages visited.</p>
         <p><b>Job seekers:</b> profile and resume details (experience, education, skills, current and expected salary, location, notice period), a passport-style photo, skill-test scores and the salary slab we assign, interview slots, chat messages with employers, &quot;I Joined&quot; records, and any documents you upload to My Documents (for example payslips, Form 16, certificates, joining and relieving letters).</p>
         <p><b>Employers:</b> company name, contact person, GSTIN and billing address, jobs posted, profiles browsed and unlocked, hiring-board notes, chat messages, invoices and payment records.</p>
-        <p><b>Payments:</b> card, UPI and net-banking details are collected and processed by our payment gateway (Razorpay). We do not store your full card number, CVV or UPI PIN.</p>
+        <p><b>Payments:</b> we keep a record of each payment (amount, date, invoice). Once online payments are switched on, card, UPI and net-banking details are collected and processed by our payment gateway (Razorpay), not by us. We never store your full card number, CVV or UPI PIN.</p>
       </S>
 
       <S n={2} title="Why we use it">
@@ -46,7 +46,7 @@ export default function Privacy() {
           "Hosting and database: Hostinger (servers in their data centres).",
           "Email delivery: our email provider for login codes and notices.",
           "SMS delivery: an Indian SMS provider (such as MSG91) for login codes, when SMS is enabled.",
-          "Payments: Razorpay, for collecting employer payments.",
+          "Payments: Razorpay, for collecting employer payments once online payments are switched on.",
           "Employers you are shown to or choose to share with, as described in section 3.",
           "Government authorities, courts or law enforcement when the law requires it.",
         ]} />
