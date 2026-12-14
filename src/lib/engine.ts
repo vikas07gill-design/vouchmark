@@ -315,7 +315,23 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
         designation: str(info?.designation, 80) || h.role,
         coupon, submittedAt: x.today, confirmedAt: h.stage === "Joined" ? x.today : undefined,
       };
-      return { db: onCard(d, x, hid, "candidate", `Candidate pressed "I Joined" (joining ${claim.joiningDate}). Waiting for the company to confirm.`, (y) => ({ ...y, joinClaim: claim })) };
+      let base = d;
+      if (h.stage === "Joined") {
+        // Joined before the coupon flow existed: link its fee (or raise one) so the coupon can be released.
+        const name = w.me!.contact.fullName;
+        const old = d.payments.find((p) => p.companyId === h.companyId && (p.kind === "Placement fee" || p.kind === "Joining fee") && p.note.includes(name) && !d.hirings.some((y) => y.joinClaim?.feePaymentId === p.id));
+        if (old) {
+          claim.feePaymentId = old.id;
+          if (old.paidAt) Object.assign(claim, { status: "Fee Settled & Coupon Issued", couponCode: `${coupon.toUpperCase()}-${x.uid("").slice(-6).toUpperCase()}`, couponValue: COUPON_VALUE, issuedAt: x.today });
+        }
+        else {
+          const rule = x.joiningFee ?? DEFAULT_JOINING_FEE;
+          const p = { ...pay(x, h.companyId, "Joining fee", joiningFeeAmount(rule, h.offer?.monthlySalary || claim.monthlySalary), `Joining fee: ${name}, ${claim.designation} (${joiningFeeLabel(rule)})`, false, 15) };
+          claim.feePaymentId = p.id;
+          base = { ...d, payments: [p, ...d.payments] };
+        }
+      }
+      return { db: onCard(base, x, hid, "candidate", h.stage === "Joined" ? "Candidate claimed the joining coupon." : `Candidate pressed "I Joined" (joining ${claim.joiningDate}). Waiting for the company to confirm.`, (y) => ({ ...y, joinClaim: claim })) };
     }
     case "rejectJoinClaim": {
       const [hid, raw] = a as Actions["rejectJoinClaim"];

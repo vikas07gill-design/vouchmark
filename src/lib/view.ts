@@ -83,7 +83,8 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
     const candidates = d.candidates
       .filter((c) => browsing || known.has(c.id))
       .map((c): Candidate => {
-        if (unlocked.has(c.id)) return { ...c, slot: undefined, gaps: [], prepDone: undefined };
+        // Unverified unlock (₹99) opens mobile and email only, not the resume or documents.
+        if (unlocked.has(c.id)) return { ...c, slot: undefined, gaps: [], prepDone: undefined, resume: c.status === "Tested" ? c.resume : undefined };
         const r = c.resume;
         return {
           ...c,

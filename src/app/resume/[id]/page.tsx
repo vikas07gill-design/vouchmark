@@ -11,7 +11,7 @@ export default function EmployerResume() {
   const { ready, db, isUnlocked } = useStore();
   if (!ready) return null;
   const c = db.candidates.find((x) => x.id === id);
-  if (!c || !isUnlocked(id)) {
+  if (!c || c.status !== "Tested" || !isUnlocked(id)) {
     return (
       <Card className="mx-auto max-w-lg space-y-3 text-center">
         <p className="mx-auto w-fit text-slate-400"><Lock /></p>
