@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BRAND, DOMAIN } from "@/lib/config";
+import { BRAND, DOMAIN, LEGAL } from "@/lib/config";
 import { LegalPage, L, S, UL } from "@/components/Legal";
 
 export const metadata: Metadata = { title: `Privacy Policy · ${BRAND}` };
@@ -23,7 +23,7 @@ export default function Privacy() {
           "To create and secure your account and send one-time login codes by email or SMS.",
           "To show job seeker profiles to employers, run skill tests, assign salary slabs and verify documents you ask us to verify.",
           "To let employers browse profiles, unlock contact details, chat, schedule interviews and track joinings.",
-          "To bill employers, issue GST invoices, send payment reminders and pay out joining coupons.",
+          "To bill employers, issue invoices, send payment reminders and pay out joining coupons.",
           "To send service messages such as interview reminders, unlock expiry and billing notices.",
           "To prevent fraud and misuse, and to meet legal, tax and accounting obligations.",
           "To improve the platform using aggregated, non-identifying usage data.",
@@ -81,7 +81,7 @@ export default function Privacy() {
       </S>
 
       <S n={10} title="Grievance Officer">
-        <p><L k="grievanceOfficer" /><br /><L k="businessName" /><br /><L k="address" /><br />Email: <L k="grievanceEmail" /></p>
+        <p><L k="grievanceOfficer" />, <L k="businessName" /><br />{LEGAL.address && <><L k="address" /><br /></>}Email: <L k="grievanceEmail" /></p>
         <p>We acknowledge complaints within 24 hours and resolve them within 15 days.</p>
       </S>
 

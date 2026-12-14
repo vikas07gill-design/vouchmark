@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_VALUE, DEFAULT_JOINING_FEE, DOMAIN, GST_RATE, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
+import { LEGAL, gstRegistered, BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_VALUE, DEFAULT_JOINING_FEE, DOMAIN, GST_RATE, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
 import { OVERDUE_PAUSE_DAYS } from "@/lib/engine";
 import { inr } from "@/lib/format";
 import { LegalPage, L, S, UL } from "@/components/Legal";
@@ -11,7 +11,7 @@ export default function Terms() {
   return (
     <LegalPage
       title="Terms of Use"
-      intro={<p>These terms are an agreement between you and <L k="businessName" /> (<L k="entityType" />), which runs {BRAND} at {DOMAIN}. By creating an account or using the site you accept these terms, our <Link className="underline" href="/privacy">Privacy Policy</Link> and our <Link className="underline" href="/refund-policy">Refund &amp; Cancellation Policy</Link>. If you do not agree, please do not use {BRAND}.</p>}
+      intro={<p>These terms are an agreement between you and <L k="businessName" />{LEGAL.entityType && <> ({LEGAL.entityType})</>}, which runs {BRAND} at {DOMAIN}. By creating an account or using the site you accept these terms, our <Link className="underline" href="/privacy">Privacy Policy</Link> and our <Link className="underline" href="/refund-policy">Refund &amp; Cancellation Policy</Link>. If you do not agree, please do not use {BRAND}.</p>}
     >
       <S n={1} title="What CareerChinta is">
         <p>{BRAND} is an online platform that connects job seekers with employers. We list job seeker profiles, run optional skill tests, assign salary slabs, and give employers paid tools to browse profiles, unlock contact details and hire. We are not the employer of any job seeker and we do not guarantee that any job seeker will be hired or that any employer will make an offer.</p>
@@ -42,7 +42,9 @@ export default function Terms() {
           <><b>Contact unlock:</b> {inr(UNLOCK_FEE_VERIFIED)} per Tested &amp; Verified profile or {inr(UNLOCK_FEE_UNVERIFIED)} per Unverified profile. An unlock shows that person&apos;s mobile number and email for {UNLOCK_DAYS} days and can be renewed.</>,
           <><b>Joining fee:</b> when a job seeker you found or contacted through {BRAND} joins your company, you pay a joining fee of {joiningFeeLabel(DEFAULT_JOINING_FEE)} (about one month&apos;s salary) unless a different fee is shown on your dashboard or agreed in writing before the hire. The fee also applies if you hire that person outside {BRAND} within 12 months of first contacting them through {BRAND}, including for a different role or through a related company.</>,
           <><b>Replacement:</b> if a Tested &amp; Verified hire leaves or is let go within {REPLACEMENT_DAYS} days of joining, we help you find a replacement without a second joining fee, provided the joining fee was paid in full and on time.</>,
-          <>All prices are in Indian Rupees and include GST at {GST_RATE}% unless stated otherwise. We issue a GST invoice for every payment.</>,
+          gstRegistered()
+            ? <>All prices are in Indian Rupees and include GST at {GST_RATE}% unless stated otherwise. We issue a GST invoice for every payment.</>
+            : <>All prices are in Indian Rupees. We are not yet registered under GST, so no GST is charged; we issue an invoice for every payment. Once we register, GST will apply to new payments and we will tell you before it does.</>,
           <>Unpaid invoices: if a joining fee or other amount is unpaid for more than {OVERDUE_PAUSE_DAYS} days after it falls due, your unlocks and browsing are paused until it is paid.</>,
           "We may change prices for future periods. Changes are shown on the site and do not affect a period you have already paid for.",
         ]} />

@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { LEGAL, isPlaceholder } from "@/lib/config";
+import { LEGAL } from "@/lib/config";
 
-/** Renders a business detail, highlighted while it is still a placeholder. */
+/** Renders a business detail from LEGAL in config.ts. */
 export function L({ k }: { k: keyof typeof LEGAL }) {
-  const v = LEGAL[k];
-  return isPlaceholder(v) ? <mark className="rounded bg-amber-100 px-1 text-amber-900">{v}</mark> : <>{v}</>;
+  return <>{LEGAL[k]}</>;
 }
 
 export function LegalPage({ title, intro, children }: { title: string; intro?: React.ReactNode; children: React.ReactNode }) {
