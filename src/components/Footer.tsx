@@ -15,13 +15,13 @@ export function Footer() {
         </div>
         <FooterCol title="Employers" links={[["/login?as=hire", "Employer login"], ["/about", "How it works"], ["/salary", "Salary Guide"]]} />
         <FooterCol title="Job seekers" links={[["/login", "Job seeker login"], ["/candidate/onboarding", "Create free profile"], ["/salary", "Check your market salary"]]} />
-        <FooterCol title="Demo" links={[["/login", "Switch login"]]} />
+        <FooterCol title="Company" links={[["/contact", "Contact us"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Use"], ["/refund-policy", "Refund & Cancellation"]]} />
       </div>
       <div className="border-t border-slate-100">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500">
           <p>© 2026 {DOMAIN} · Chapter 1: Accounting &amp; Finance</p>
           <p className="flex items-center gap-3">
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Demo · sample data</span>
+            {db.demoMode && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Demo · sample data</span>}
             {role === "owner" && db.demoMode && <button className="underline hover:text-slate-800" onClick={() => { if (window.confirm("Reset all demo data to the starting sample?")) reset(); }}>Reset demo data</button>}
           </p>
         </div>

@@ -57,3 +57,21 @@ export const OWNER = { name: "Owner", title: `${BRAND} admin` };
 /** Seller details printed on invoices. Fill in once the business is registered for GST. */
 export const SELLER = { legalName: "", gstin: "", address: "", state: "" };
 export const GST_RATE = 18; // %, prices shown include GST
+
+/**
+ * Business details shown on the legal pages (Privacy, Terms, Refund, Contact).
+ * Anything left as "[...]" shows as a highlighted placeholder until it is filled in.
+ */
+export const LEGAL = {
+  businessName: "[Legal business name]", // e.g. proprietor name trading as CareerChinta, or the company name
+  entityType: "[Sole proprietorship / Pvt Ltd / LLP]",
+  address: "[Registered address, City, State, PIN]",
+  city: "[City]", // courts with jurisdiction
+  email: `support@${DOMAIN}`,
+  phone: "[Support phone number]",
+  grievanceOfficer: "[Grievance Officer name]",
+  grievanceEmail: `grievance@${DOMAIN}`,
+  hours: "Monday to Saturday, 10:00 AM to 6:00 PM IST",
+  effectiveDate: "14 December 2026",
+};
+export const isPlaceholder = (v: string) => v.startsWith("[");

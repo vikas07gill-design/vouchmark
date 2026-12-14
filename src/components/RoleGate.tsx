@@ -12,7 +12,7 @@ import { Card } from "./ui";
 export const ROLE_LABEL: Record<Role, string> = { candidate: "Job seeker", company: "Employer", owner: "Owner" };
 export const homeFor = (r: Role) => (r === "candidate" ? "/candidate/dashboard" : r === "company" ? "/employer/hiring" : "/admin");
 
-const PUBLIC = ["/login", "/owner", "/about", "/r/", "/candidate/onboarding", "/employer/signup", "/salary"];
+const PUBLIC = ["/login", "/owner", "/about", "/r/", "/candidate/onboarding", "/employer/signup", "/salary", "/privacy", "/terms", "/refund-policy", "/contact"];
 const RULES: { prefix: string; roles: Role[] }[] = [
   { prefix: "/candidate", roles: ["candidate"] },
   { prefix: "/jobs", roles: ["candidate"] },
