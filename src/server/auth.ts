@@ -1,3 +1,5 @@
+import { loginCodeEmail, reminderEmail } from "./emailTemplate";
+import { LEGAL } from "@/lib/config";
 // Sessions: a random token in an httpOnly cookie; only its hash is stored.
 import { cookies } from "next/headers";
 import { createHash, randomBytes, randomInt } from "crypto";
@@ -80,6 +82,8 @@ export async function sendSms(phone: string, code: string): Promise<boolean> {
   }).catch(() => undefined);
   return !!r?.ok;
 }
+const replyTo = () => process.env.SMTP_REPLY_TO || LEGAL.email;
+
 /** Sends the code by email from your own mailbox (Hostinger email) once SMTP_USER and SMTP_PASS are set. */
 export async function sendEmail(to: string, code: string, brand: string): Promise<boolean> {
   const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
@@ -94,7 +98,8 @@ export async function sendEmail(to: string, code: string, brand: string): Promis
       to,
       subject: `${code} is your ${brand} login code`,
       text: `Your ${brand} login code is ${code}.\n\nIt works for 10 minutes. If you didn't ask for it, ignore this email.`,
-      html: `<p>Your ${brand} login code is</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>It works for 10 minutes. If you didn't ask for it, ignore this email.</p>`,
+      html: loginCodeEmail(code),
+      replyTo: replyTo(),
     });
     return true;
   } catch (e) {
@@ -111,7 +116,7 @@ export async function sendMail(to: string, subject: string, text: string, brand:
   const port = Number(process.env.SMTP_PORT || 465);
   const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtp.hostinger.com", port, secure: port === 465, auth: { user, pass } });
   try {
-    await t.sendMail({ from: `${brand} <${process.env.SMTP_FROM || user}>`, to, subject, text });
+    await t.sendMail({ from: `${brand} <${process.env.SMTP_FROM || user}>`, to, subject, text, html: reminderEmail(subject, text), replyTo: replyTo() });
     return true;
   } catch (e) {
     console.error("email send failed", (e as Error).message);

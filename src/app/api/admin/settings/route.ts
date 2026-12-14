@@ -1,6 +1,7 @@
 import { currentSession, fail, json, viewFor } from "@/server/api";
 import { setRecord } from "@/server/storage";
 import { passcodeSet } from "@/lib/ownerAuth";
+import { emailReady, smsReady } from "@/server/auth";
 
 export async function POST(req: Request) {
   const s = await currentSession();
@@ -15,6 +16,7 @@ export async function POST(req: Request) {
   }
   if (typeof demoMode !== "boolean") return fail("Bad request.");
   if (!demoMode && !passcodeSet()) return fail("Set OWNER_PASSCODE in Hostinger first, so only you can open the owner dashboard.", 409);
+  if (!demoMode && !emailReady() && !smsReady()) return fail("Set up email first (SMTP_USER and SMTP_PASS in Hostinger), otherwise nobody can receive a login code.", 409);
   await setRecord("setting", "demo_mode", demoMode);
   return json({ ok: true, view: await viewFor(s) });
 }

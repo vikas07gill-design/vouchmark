@@ -124,6 +124,7 @@ export default function Login() {
               {busy ? "Sending…" : "Send one-time code"}
             </button>
             <p className="mt-2 text-center text-xs text-slate-400">We&apos;ll send a 6-digit code to this {method === "email" ? "email" : "number"}. New here? The same step creates your account.</p>
+            <p className="mt-2 text-center text-xs text-slate-400">By continuing you agree to our <Link href="/terms" className="underline">Terms of Use</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.</p>
           </>
         ) : (
           <>
