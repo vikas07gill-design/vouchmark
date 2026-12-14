@@ -51,7 +51,7 @@ export default function Refunds() {
       </S>
 
       <S n={7} title="How to ask for a refund">
-        <p>Email <L k="email" /> from your registered email with your invoice number and the reason. We reply within 2 working days. Approved refunds go back to the original payment method within 5 to 7 working days. We also issue a GST credit note for the refunded amount.</p>
+        <p>Email <L k="email" /> from your registered email with your invoice number and the reason. We reply within 2 working days. Approved refunds go back to the original payment method within 5 to 7 working days. We also issue a credit note for the refunded amount.</p>
       </S>
 
       <S n={8} title="Delivery of services">

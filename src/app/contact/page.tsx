@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BRAND } from "@/lib/config";
+import { BRAND, LEGAL } from "@/lib/config";
 import { LegalPage, L, S } from "@/components/Legal";
 
 export const metadata: Metadata = { title: `Contact Us · ${BRAND}` };
@@ -11,7 +11,7 @@ export default function Contact() {
       <div className="grid gap-4 sm:grid-cols-2">
         {[
           ["Support & billing", <L key="e" k="email" />],
-          ["Phone", <L key="p" k="phone" />],
+          ...(LEGAL.phone ? [["Phone", <L key="p" k="phone" />]] : []),
           ["Hours", <L key="h" k="hours" />],
           ["Privacy & complaints", <L key="g" k="grievanceEmail" />],
         ].map(([t, v]) => (
@@ -21,11 +21,13 @@ export default function Contact() {
           </div>
         ))}
       </div>
-      <S title="Registered office">
-        <p><L k="businessName" /><br /><L k="address" /></p>
-      </S>
+      {LEGAL.address && (
+        <S title="Registered office">
+          <p><L k="businessName" /><br /><L k="address" /></p>
+        </S>
+      )}
       <S title="Grievance Officer">
-        <p><L k="grievanceOfficer" />, reachable at <L k="grievanceEmail" />. Complaints are acknowledged within 24 hours and resolved within 15 days, as described in our <Link className="underline" href="/privacy">Privacy Policy</Link>.</p>
+        <p>Our <L k="grievanceOfficer" /> is reachable at <L k="grievanceEmail" />. Complaints are acknowledged within 24 hours and resolved within 15 days, as described in our <Link className="underline" href="/privacy">Privacy Policy</Link>.</p>
       </S>
       <S title="Refunds">
         <p>See our <Link className="underline" href="/refund-policy">Refund &amp; Cancellation Policy</Link> for how refunds work.</p>
