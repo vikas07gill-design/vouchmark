@@ -1,9 +1,9 @@
 // The platform's rules in one place. Every change to the data goes through applyAction.
 // The server runs it with the logged-in user's identity (the browser also runs it first
 // so the screen updates instantly, but only the server's result is kept).
-import type { Candidate, Company, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Payment, Requirement, Role, Seminar } from "./types";
+import type { Candidate, Company, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, JoinClaim, Offer, Payment, Requirement, Role, Seminar, ShortlistEntry } from "./types";
 import { mailsFor, maskContacts } from "./hiring";
-import { DAILY_INTERVIEW_CAP, PLACEMENT_FEE_PCT, UNLOCK_FEE, BRAND, courseById } from "./config";
+import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, UNLOCK_DAYS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
 import { digits10 } from "./format";
 
 export type Ctx = {
@@ -14,6 +14,8 @@ export type Ctx = {
   /** Email verified by a one-time code, for someone who is signing up. */
   email?: string;
   demo: boolean;
+  /** Company joining fee rule set by the owner. */
+  joiningFee?: JoiningFee;
   now: string;
   today: string;
   uid: (prefix: string) => string;
@@ -41,6 +43,9 @@ export type Actions = {
   requestRetest: [id: string];
   toggleShortlist: [id: string];
   unlock: [id: string];
+  buyPlan: [];
+  reportJoined: [hid: string, info: { joiningDate: string; monthlySalary: number; designation: string; coupon: "Movie" | "Food"; letterDocId?: string }];
+  rejectJoinClaim: [hid: string, note: string];
   markHired: [id: string];
   addRequirement: [r: Omit<Requirement, "id" | "createdAt">];
   applyToJob: [reqId: string];
@@ -70,11 +75,31 @@ export type Result = { db: DbState; value?: unknown };
 const str = (v: unknown, max = 500) => (typeof v === "string" ? v.slice(0, max) : "");
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
-export function companyAccess(co: Company | undefined, today: string): "active" | "pending" | "expired" | undefined {
+export type Access = "active" | "pending" | "none" | "expired";
+/** active = browsing plan running; pending = awaiting approval; none = approved, no plan bought yet; expired = plan ended. */
+export function companyAccess(co: Company | undefined, today: string): Access | undefined {
   if (!co) return undefined;
   if (!co.approved) return "pending";
-  return co.subscription && co.subscription.end < today ? "expired" : "active";
+  if (!co.subscription) return "none";
+  return co.subscription.end < today ? "expired" : "active";
 }
+
+/** Days the company's oldest unpaid invoice is past its due date (0 if none). */
+export function overdueDays(d: DbState, companyId: string, today: string) {
+  const due = d.payments.filter((p) => p.companyId === companyId && !p.paidAt && p.dueDate < today).map((p) => p.dueDate).sort()[0];
+  return due ? Math.round((Date.parse(today) - Date.parse(due)) / 86400000) : 0;
+}
+export const OVERDUE_PAUSE_DAYS = 15;
+const notOverdue = (d: DbState, co: Company, today: string) => {
+  if (overdueDays(d, co.id, today) > OVERDUE_PAUSE_DAYS) deny(`New unlocks are paused because an invoice is more than ${OVERDUE_PAUSE_DAYS} days overdue. Please settle it on the Billing page.`);
+};
+
+export const addDays = (iso: string, n: number) => new Date(Date.parse(iso.slice(0, 10)) + n * 86400000).toISOString().slice(0, 10);
+/** Last day an unlocked contact stays open. */
+export const unlockEnd = (s: ShortlistEntry) => s.expiresAt ?? addDays(s.unlockedAt ?? s.addedAt, UNLOCK_DAYS - 1);
+/** True while the employer may see this candidate's mobile number and email. Hired stays open. */
+export const unlockActive = (s: ShortlistEntry | undefined, today: string) =>
+  !!s && (s.status === "Hired" || (s.status === "Unlocked" && unlockEnd(s) >= today));
 
 function who(d: DbState, x: Ctx) {
   const owner = x.role === "owner";
@@ -111,14 +136,21 @@ function openCard(d: DbState, x: Ctx, candidateId: string, companyId: string, ex
   const company = d.companies.find((y) => y.id === companyId);
   if (!c || !company) return deny("Not found.");
   const has = d.shortlist.find((s) => s.candidateId === candidateId && s.companyId === companyId);
-  if (has && has.status !== "Shortlisted") return d; // already paid for
+  if (has && unlockActive(has, x.today)) return d; // already paid for and still open
+  const renewing = !!has && has.status === "Unlocked";
+  const fee = unlockFeeFor(c.status);
+  const tag = c.status === "Tested" ? "Verified" : "Unverified";
+  const open = { status: "Unlocked" as const, unlockedAt: x.today, expiresAt: addDays(x.today, UNLOCK_DAYS - 1), fee };
   const shortlist = has
-    ? d.shortlist.map((s) => (s === has ? { ...s, status: "Unlocked" as const, unlockedAt: x.today } : s))
-    : [...d.shortlist, { companyId, candidateId, status: "Unlocked" as const, addedAt: x.today, unlockedAt: x.today }];
-  const payments = [pay(x, companyId, "Unlock", UNLOCK_FEE, `Unlock: ${c.contact.fullName} (${c.id.toUpperCase()})`, true), ...d.payments];
+    ? d.shortlist.map((s) => (s === has ? { ...s, ...open } : s))
+    : [...d.shortlist, { companyId, candidateId, addedAt: x.today, ...open }];
+  const payments = [pay(x, companyId, "Unlock", fee, `${renewing ? "Renewed unlock" : "Unlock"} (${tag}, ${UNLOCK_DAYS} days): ${c.contact.fullName} (${c.id.toUpperCase()})`, true), ...d.payments];
   let hirings = d.hirings;
   const h0 = existing ?? d.hirings.find((h) => h.candidateId === candidateId && h.companyId === companyId);
-  if (h0) {
+  if (h0 && h0.stage !== "Applied") {
+    // Renewal: the hiring card carries on where it was.
+    hirings = d.hirings.map((h) => (h.id === h0.id ? { ...h0, updatedAt: x.now, events: [...h0.events, { at: x.now, by: "company" as const, text: `Contact unlocked again for ${UNLOCK_DAYS} days.` }] } : h));
+  } else if (h0) {
     const nh: Hiring = { ...h0, stage: "Unlocked", updatedAt: x.now, events: [...h0.events, { at: x.now, by: "company", text: "Application accepted. Contact unlocked." }] };
     nh.emails = [...h0.emails, ...mails(x, "unlocked", nh, c)];
     hirings = d.hirings.map((h) => (h.id === h0.id ? nh : h));
@@ -149,7 +181,10 @@ function cleanSelfPatch(c: Candidate, p: Partial<Candidate>): Partial<Candidate>
   if (p.resume) {
     // Document "verified" ticks are set only by the evaluator: keep the old value.
     const old = c.resume?.docs ?? {};
-    const docs = Object.fromEntries(Object.entries(p.resume.docs ?? {}).map(([k, m]) => [k, { ...m, verified: old[k]?.verified ?? false }]));
+    const docs = Object.fromEntries(Object.entries(p.resume.docs ?? {}).map(([k, m]) => [k, {
+      ...m, verified: old[k]?.verified ?? false, verifiedAt: old[k]?.verifiedAt,
+      shares: Array.isArray(m.shares) ? m.shares.slice(0, 20).map((s) => ({ companyId: str(s.companyId, 40), company: str(s.company, 120), until: str(s.until, 10) })) : undefined,
+    }]));
     const keepVerified = new Set((c.resume?.jobs ?? []).filter((j) => j.verifiedBy).map((j) => j.id));
     const jobs = (p.resume.jobs ?? []).map((j) => (keepVerified.has(j.id) ? { ...j, verifiedBy: c.resume!.jobs.find((o) => o.id === j.id)!.verifiedBy } : { ...j, verifiedBy: undefined }));
     out.resume = { ...p.resume, docs, jobs };
@@ -211,7 +246,12 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     case "updateCandidate": {
       const [id, patch] = a as Actions["updateCandidate"];
       const c = d.candidates.find((y) => y.id === id) ?? deny("Profile not found.");
-      if (w.owner) return { db: patchCandidate(d, id, (y) => ({ ...y, ...patch, id: y.id })) };
+      if (w.owner) {
+        // Stamp when a document is checked, so the job seeker gets a notification.
+        const old = c.resume?.docs ?? {};
+        const resume = patch.resume && { ...patch.resume, docs: Object.fromEntries(Object.entries(patch.resume.docs ?? {}).map(([k, m]) => [k, m.verified && !old[k]?.verified ? { ...m, verifiedAt: x.today } : m])) };
+        return { db: patchCandidate(d, id, (y) => ({ ...y, ...patch, ...(resume ? { resume } : {}), id: y.id })) };
+      }
       if (w.me?.id !== id) deny();
       return { db: patchCandidate(d, id, (y) => ({ ...y, ...cleanSelfPatch(c, patch) })) };
     }
@@ -259,8 +299,66 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const co = needCompany();
       if (!w.canAct) deny("Your employer account isn't active.");
       const c = d.candidates.find((y) => y.id === a[0]) ?? deny("Profile not found.");
-      if (c.status !== "Tested") deny("Only tested profiles can be unlocked.");
+      notOverdue(d, co, x.today);
       return { db: openCard(d, x, c.id, co.id) };
+    }
+    case "buyPlan": {
+      const co = needCompany();
+      if (!co.approved) deny("Your company is awaiting approval. You can buy the plan once it's approved.");
+      const sub = co.subscription;
+      const running = sub && sub.end >= x.today && sub.amount > 0;
+      const start = running ? sub!.start : x.today;
+      const end = addDays(running ? addDays(sub!.end, 1) : x.today, BROWSE_DAYS - 1);
+      return {
+        db: {
+          ...d,
+          companies: d.companies.map((c) => (c.id === co.id ? { ...c, subscription: { plan: "Browsing plan", amount: BROWSE_FEE, start, end, autoRenew: false } } : c)),
+          payments: [pay(x, co.id, "Subscription", BROWSE_FEE, `Browsing plan, ${BROWSE_DAYS} days (to ${end})`, true), ...d.payments],
+        },
+      };
+    }
+    case "reportJoined": {
+      const [hid, info] = a as Actions["reportJoined"];
+      const h = asCandidateOn(hid);
+      if (h.stage === "Applied" || h.stage === "Not selected" || h.stage === "Withdrawn") deny("You can report joining once this company has unlocked your profile.");
+      const coupon = COUPON_TYPES.includes(info?.coupon) ? info.coupon : "Movie";
+      if (h.joinClaim && h.joinClaim.status !== "Not confirmed") {
+        // Already reported or confirmed: only the coupon choice can change, until it is issued.
+        if (h.joinClaim.couponCode) return { db: d };
+        return { db: onCard(d, x, hid, "candidate", "", (y) => ({ ...y, joinClaim: { ...y.joinClaim!, coupon } })) };
+      }
+      const claim: JoinClaim = {
+        status: h.stage === "Joined" ? "Employer Confirmed" : "Submitted",
+        joiningDate: str(info?.joiningDate, 10) || x.today,
+        monthlySalary: Math.max(0, num(info?.monthlySalary)),
+        designation: str(info?.designation, 80) || h.role,
+        coupon, submittedAt: x.today, confirmedAt: h.stage === "Joined" ? x.today : undefined,
+        letterDocId: info?.letterDocId && w.me!.resume?.docs[info.letterDocId] ? info.letterDocId : undefined,
+      };
+      let base = d;
+      if (h.stage === "Joined") {
+        // Joined before the coupon flow existed: link its fee (or raise one) so the coupon can be released.
+        const name = w.me!.contact.fullName;
+        const old = d.payments.find((p) => p.companyId === h.companyId && (p.kind === "Placement fee" || p.kind === "Joining fee") && p.note.includes(name) && !d.hirings.some((y) => y.joinClaim?.feePaymentId === p.id));
+        if (old) {
+          claim.feePaymentId = old.id;
+          if (old.paidAt) Object.assign(claim, { status: "Fee Settled & Coupon Issued", couponCode: `${coupon.toUpperCase()}-${x.uid("").slice(-6).toUpperCase()}`, couponValue: COUPON_VALUE, issuedAt: x.today });
+        }
+        else {
+          const rule = x.joiningFee ?? DEFAULT_JOINING_FEE;
+          const p = { ...pay(x, h.companyId, "Joining fee", joiningFeeAmount(rule, h.offer?.monthlySalary || claim.monthlySalary), `Joining fee: ${name}, ${claim.designation} (${joiningFeeLabel(rule)})`, false, 15) };
+          claim.feePaymentId = p.id;
+          base = { ...d, payments: [p, ...d.payments] };
+        }
+      }
+      return { db: onCard(base, x, hid, "candidate", h.stage === "Joined" ? "Candidate claimed the joining coupon." : `Candidate pressed "I Joined" (joining ${claim.joiningDate}). Waiting for the company to confirm.`, (y) => ({ ...y, joinClaim: claim })) };
+    }
+    case "rejectJoinClaim": {
+      const [hid, raw] = a as Actions["rejectJoinClaim"];
+      const h = asCompanyOn(hid);
+      if (h.joinClaim?.status !== "Submitted") deny("There is no joining report to answer.");
+      const note = str(raw, 300);
+      return { db: onCard(d, x, hid, "company", `Company did not confirm the joining${note ? `: "${note}"` : "."}`, (y) => ({ ...y, joinClaim: { ...y.joinClaim!, status: "Not confirmed", note } })) };
     }
     case "markHired": {
       const co = needCompany();
@@ -292,14 +390,27 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     case "acceptApplication": {
       const h = asCompanyOn(a[0]);
       if (!w.canAct) deny("Your employer account isn't active.");
+      if (w.co) notOverdue(d, w.co, x.today);
       return { db: openCard(d, x, h.candidateId, h.companyId, h) };
     }
     case "declineApplication":
       asCompanyOn(a[0]);
       return { db: onCard(d, x, a[0] as string, "company", "Application declined.", (h) => ({ ...h, stage: "Not selected", result: { outcome: "Not selected", note: "" } }), "result") };
-    case "markPaid":
+    case "markPaid": {
       needOwner();
-      return { db: { ...d, payments: d.payments.map((p) => (p.id === a[0] && !p.paidAt ? { ...p, paidAt: x.today } : p)) } };
+      const p = d.payments.find((y) => y.id === a[0]);
+      if (!p || p.paidAt) return { db: d };
+      let nd: DbState = { ...d, payments: d.payments.map((y) => (y === p ? { ...y, paidAt: x.today } : y)) };
+      // Joining fee received: release the candidate's movie / food coupon.
+      const h = d.hirings.find((y) => y.joinClaim?.feePaymentId === p.id);
+      if (h) {
+        const code = `${(h.joinClaim!.coupon ?? "Movie").toUpperCase()}-${x.uid("").slice(-6).toUpperCase()}`;
+        nd = onCard(nd, x, h.id, "system", `Joining fee received. ${h.joinClaim!.coupon ?? "Movie"} coupon issued to the candidate.`, (y) => ({
+          ...y, joinClaim: { ...y.joinClaim!, status: "Fee Settled & Coupon Issued", couponCode: code, couponValue: COUPON_VALUE, issuedAt: x.today },
+        }));
+      }
+      return { db: nd };
+    }
     case "remind":
       needOwner();
       return { db: { ...d, payments: d.payments.map((p) => (p.id === a[0] ? { ...p, reminders: p.reminders + 1 } : p)) } };
@@ -308,7 +419,8 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       return {
         db: {
           ...d,
-          companies: d.companies.map((c) => (c.id === a[0] ? { ...c, approved: true, subscription: c.subscription ?? { plan: "Free trial", amount: 0, start: x.today, end: new Date(Date.parse(x.today) + 14 * 86400000).toISOString().slice(0, 10), autoRenew: false } } : c)),
+          // Approval only; the company then buys the ₹1,000/month browsing plan itself.
+          companies: d.companies.map((c) => (c.id === a[0] ? { ...c, approved: true } : c)),
         },
       };
     case "proposeSlots": {
@@ -372,22 +484,29 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       return { db: onCard(d, x, a[0] as string, "candidate", "Shared joining documents from the vault.", (h) => ({ ...h, docsShared: true }), "docs") };
     case "confirmJoined": {
       const [hid, rawRef] = a as Actions["confirmJoined"];
-      const h = hiring(hid);
-      const by: "company" | "candidate" = w.me && h.candidateId === w.me.id ? "candidate" : "company";
-      if (by === "company") asCompanyOn(hid);
+      const h = asCompanyOn(hid); // only the company (or owner) confirms a joining
+      const by = "company" as const;
       if (h.stage === "Joined") return { db: d };
-      if (h.stage !== "Offer accepted") deny("The offer has to be accepted first.");
+      if (h.stage !== "Offer accepted" && h.joinClaim?.status !== "Submitted") deny("The offer has to be accepted, or the candidate has to report joining, first.");
       const ref = str(rawRef, 60);
-      let nd = onCard(d, x, hid, by, by === "company" ? `Appointment letter ${ref} issued. Candidate joined. 90-day guarantee started.` : "Candidate confirmed joining. 90-day guarantee started.", (y) => ({ ...y, appointmentRef: ref, stage: "Joined" }), "joined");
+      const monthly = h.joinClaim?.monthlySalary || h.offer?.monthlySalary || 0;
+      const rule = x.joiningFee ?? DEFAULT_JOINING_FEE;
+      const fee = joiningFeeAmount(rule, monthly);
+      const feeId = x.uid("p");
+      const claim: JoinClaim = {
+        ...(h.joinClaim ?? { joiningDate: h.offer?.joiningDate ?? x.today, monthlySalary: monthly, designation: h.offer?.designation ?? h.role, submittedAt: x.today }),
+        status: "Employer Confirmed", confirmedAt: x.today, feePaymentId: feeId,
+      };
+      let nd = onCard(d, x, hid, by, `Appointment letter ${ref} issued. Joining confirmed by the company. Joining fee raised. 90-day guarantee started.`, (y) => ({ ...y, appointmentRef: ref, stage: "Joined", joinClaim: claim }), "joined");
       // the job goes onto the candidate's resume as a platform-verified employment
       nd = patchCandidate(nd, h.candidateId, (c) => {
         const r = c.resume ?? { summary: "", education: [], jobs: [], certifications: [], languages: [], docs: {} };
-        const from = (h.offer?.joiningDate ?? x.today).slice(0, 7);
+        const from = (claim.joiningDate || x.today).slice(0, 7);
         const prevEnd = new Date(from + "-01"); prevEnd.setMonth(prevEnd.getMonth() - 1);
         const jobs = r.jobs.map((j) => (j.to ? j : { ...j, to: prevEnd.toISOString().slice(0, 7) }));
         return {
           ...c, contact: { ...c.contact, currentEmployer: h.company },
-          resume: { ...r, jobs: [{ id: x.uid("j"), company: h.company, title: h.offer?.designation ?? h.role, from, duties: "", verifiedBy: `Hired via platform · ref ${ref}`, docIds: {} }, ...jobs] },
+          resume: { ...r, jobs: [{ id: x.uid("j"), company: h.company, title: claim.designation || h.role, from, duties: "", verifiedBy: `Hired via platform · ref ${ref}`, docIds: {} }, ...jobs] },
         };
       });
       const has = nd.shortlist.some((s) => s.candidateId === h.candidateId && s.companyId === h.companyId);
@@ -397,10 +516,8 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
           ? nd.shortlist.map((s) => (s.candidateId === h.candidateId && s.companyId === h.companyId ? { ...s, status: "Hired" } : s))
           : [...nd.shortlist, { companyId: h.companyId, candidateId: h.candidateId, status: "Hired", addedAt: x.today, unlockedAt: x.today }],
       };
-      const monthly = h.offer?.monthlySalary ?? 0;
-      const fee = Math.max(0, Math.round((monthly * 12 * PLACEMENT_FEE_PCT) / 100) - UNLOCK_FEE);
       const name = d.candidates.find((c) => c.id === h.candidateId)?.contact.fullName ?? h.candidateId;
-      nd = { ...nd, payments: [pay(x, h.companyId, "Placement fee", fee, `Placement: ${name}, ${h.role} (₹${monthly * 12} CTC × ${PLACEMENT_FEE_PCT}% − unlock fee)`, false, 15), ...nd.payments] };
+      nd = { ...nd, payments: [{ ...pay(x, h.companyId, "Joining fee", fee, `Joining fee: ${name}, ${claim.designation} (${joiningFeeLabel(rule)}, ₹${monthly}/month)`, false, 15), id: feeId }, ...nd.payments] };
       return { db: nd };
     }
     case "sendMessage": {
@@ -477,7 +594,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
 
 export const ACTION_NAMES: ActionName[] = [
   "createCandidate", "createCompany", "updateCandidate", "bookSlot", "requestVerification", "publishEvaluation", "setGapMode", "requestRetest",
-  "toggleShortlist", "unlock", "markHired", "addRequirement", "applyToJob", "acceptApplication", "declineApplication", "markPaid", "remind",
+  "toggleShortlist", "unlock", "buyPlan", "reportJoined", "rejectJoinClaim", "markHired", "addRequirement", "applyToJob", "acceptApplication", "declineApplication", "markPaid", "remind",
   "approveCompany", "proposeSlots", "pickSlot", "askOtherTime", "markResult", "sendOffer", "answerOffer", "shareDocs", "confirmJoined",
   "sendMessage", "enroll", "lessonDone", "toggleSeminar", "addSeminar",
 ];

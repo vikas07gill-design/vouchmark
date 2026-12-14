@@ -102,5 +102,21 @@ export async function sendEmail(to: string, code: string, brand: string): Promis
     return false;
   }
 }
+/** Any plain email (reminders). Returns false when SMTP is not set up yet. */
+export async function sendMail(to: string, subject: string, text: string, brand: string): Promise<boolean> {
+  const user = process.env.SMTP_USER, pass = process.env.SMTP_PASS;
+  if (!user || !pass || !to) return false;
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const nodemailer = require("nodemailer") as typeof import("nodemailer");
+  const port = Number(process.env.SMTP_PORT || 465);
+  const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtp.hostinger.com", port, secure: port === 465, auth: { user, pass } });
+  try {
+    await t.sendMail({ from: `${brand} <${process.env.SMTP_FROM || user}>`, to, subject, text });
+    return true;
+  } catch (e) {
+    console.error("email send failed", (e as Error).message);
+    return false;
+  }
+}
 export const emailReady = () => !!(process.env.SMTP_USER && process.env.SMTP_PASS);
 export const smsReady = () => !!(process.env.MSG91_AUTHKEY && process.env.MSG91_TEMPLATE_ID);

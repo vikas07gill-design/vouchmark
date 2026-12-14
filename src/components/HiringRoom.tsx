@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { HIRING_FLOW, type Hiring, type InterviewMode } from "@/lib/types";
-import { REPLACEMENT_DAYS } from "@/lib/config";
+import { REPLACEMENT_DAYS, joiningFeeAmount, joiningFeeLabel } from "@/lib/config";
+import { IJoinedForm, JoinSteps } from "./JoinTracker";
+import { DocChip } from "./Docs";
 import { fmtDateTime, fmtSlot, nextAction, STAGE_STYLE } from "@/lib/hiring";
 import { inr, todayISO } from "@/lib/format";
 import { Button, Card, cx } from "./ui";
@@ -68,6 +70,13 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
           {!closed && <Actions h={h} as={as} />}
+          {as === "company" && <SharedDocs h={h} />}
+          {h.joinClaim && (
+            <Card>
+              <h2 className="mb-3 text-lg font-bold">Joining &amp; coupon</h2>
+              <JoinSteps h={h} />
+            </Card>
+          )}
           <Interviews h={h} />
           {h.offer && (
             <Card>
@@ -147,6 +156,7 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
         </Card>
       );
     if (h.stage === "Interview done") return <OfferForm h={h} expected={me.expectedSalary} />;
+    if (h.joinClaim?.status === "Submitted" && h.stage !== "Joined") return <JoinForm h={h} />;
     if (h.stage === "Offer accepted" && h.docsShared) return <JoinForm h={h} />;
     return null;
   }
@@ -206,15 +216,12 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
         )}
       </Card>
     );
-  if (h.stage === "Offer accepted" && h.docsShared && h.offer && h.offer.joiningDate <= todayISO())
+  if (h.stage === "Offer accepted" && h.docsShared && (!h.joinClaim || h.joinClaim.status === "Not confirmed") && (!h.offer || h.offer.joiningDate <= todayISO()))
     return (
-      <Card className="space-y-3 ring-2 ring-amber-300">
+      <Card className="space-y-3">
         <h2 className="text-lg font-bold">Have you joined {h.company}?</h2>
-        <p className="text-sm text-slate-600">Your joining date was {h.offer.joiningDate}. Confirming adds this job to your resume as a verified employment.</p>
-        <div className="flex gap-2">
-          <Button onClick={() => s.confirmJoined(h.id, "Confirmed by candidate", "candidate")}>Yes, I have joined</Button>
-          <Button variant="ghost" onClick={() => s.sendMessage(h.id, "candidate", "My joining is not done yet.")}>Not yet</Button>
-        </div>
+        <p className="text-sm text-slate-600">Press I Joined once you start. {h.company} confirms it, the job goes on your resume as verified, and you get a movie or food coupon.</p>
+        <IJoinedForm h={h} />
       </Card>
     );
   if (h.stage === "Offer accepted" && !h.docsShared) {
@@ -293,17 +300,50 @@ function OfferForm({ h, expected }: { h: Hiring; expected: number }) {
   );
 }
 
+/** Documents this company may open (shared with them, or on an unlocked verified profile). */
+function SharedDocs({ h }: { h: Hiring }) {
+  const { db } = useStore();
+  const c = db.candidates.find((x) => x.id === h.candidateId);
+  const docs = Object.values(c?.resume?.docs ?? {}).filter((m) => m.kind !== "photo");
+  if (!docs.length) return null;
+  return (
+    <Card>
+      <h2 className="text-lg font-bold">Documents you can open</h2>
+      <div className="mt-3 flex flex-wrap gap-2">{docs.map((m) => <DocChip key={m.id} m={m} />)}</div>
+    </Card>
+  );
+}
+
 function JoinForm({ h }: { h: Hiring }) {
-  const { confirmJoined } = useStore();
+  const { confirmJoined, rejectJoinClaim, db } = useStore();
   const [ref, setRef] = useState(`APT/${new Date().getFullYear()}/${Math.floor(100 + Math.random() * 900)}`);
+  const [why, setWhy] = useState("");
+  const j = h.joinClaim?.status === "Submitted" ? h.joinClaim : undefined;
+  const letter = j?.letterDocId ? db.candidates.find((c) => c.id === h.candidateId)?.resume?.docs[j.letterDocId] : undefined;
+  const monthly = j?.monthlySalary || h.offer?.monthlySalary || 0;
+  const fee = joiningFeeAmount(db.joiningFee, monthly);
   return (
     <Card className="space-y-3 ring-2 ring-amber-300">
-      <h2 className="text-lg font-bold">Issue appointment & confirm joining</h2>
-      <p className="text-sm text-slate-600">Documents are in. Enter the appointment letter reference once the candidate joins. This closes the card, starts the {REPLACEMENT_DAYS}-day guarantee and adds a verified job to their resume.</p>
+      <h2 className="text-lg font-bold">{j ? "The candidate says they have joined" : "Issue appointment & confirm joining"}</h2>
+      {j ? (
+        <>
+          <p className="text-sm text-slate-600">Joined on <b>{j.joiningDate}</b> as <b>{j.designation}</b> at <b>{inr(j.monthlySalary)}</b> / month. Please confirm.</p>
+          {letter && <p className="flex flex-wrap items-center gap-2 text-sm">Joining letter: <DocChip m={letter} /></p>}
+        </>
+      ) : (
+        <p className="text-sm text-slate-600">Documents are in. Enter the appointment letter reference once the candidate joins.</p>
+      )}
+      <p className="text-sm text-slate-600">Confirming starts the {REPLACEMENT_DAYS}-day guarantee, adds a verified job to their resume and raises the joining fee: <b>{inr(fee)}</b> ({joiningFeeLabel(db.joiningFee)}).</p>
       <div className="flex flex-wrap gap-2">
-        <input value={ref} onChange={(e) => setRef(e.target.value)} />
+        <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Appointment letter ref" />
         <Button disabled={!ref.trim()} onClick={() => confirmJoined(h.id, ref.trim())}>Confirm joined</Button>
       </div>
+      {j && (
+        <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+          <input className="flex-1" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="If not joined, tell us why (optional)" />
+          <Button variant="ghost" className="text-rose-700" onClick={() => rejectJoinClaim(h.id, why.trim())}>Not joined</Button>
+        </div>
+      )}
     </Card>
   );
 }

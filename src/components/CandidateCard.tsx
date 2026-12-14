@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import type { PublicCandidate } from "@/lib/privacy";
-import { slabById } from "@/lib/config";
+import { salaryVerifiedOf, type PublicCandidate } from "@/lib/privacy";
+import { slabById, unlockFeeFor, UNLOCK_DAYS } from "@/lib/config";
 import { inr } from "@/lib/format";
 import { Button, Card, Lock, SkillTag, StatusPill, TierBadge, cx } from "./ui";
 
@@ -23,6 +23,7 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={c.status} />
             {tested && c.evaluation && <TierBadge tier={c.evaluation.tier} />}
+            {salaryVerifiedOf(c) && <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">₹ Salary verified</span>}
           </div>
           <Link href={`/talent/${c.id}`} className="mt-2 block font-semibold text-slate-900 hover:underline">{c.role}</Link>
           <p className="text-sm text-slate-500">
@@ -52,29 +53,27 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
         <Lock />
         {c.contact ? (
           <span className="text-slate-800">{c.contact.fullName} · {c.contact.phone}</span>
-        ) : tested ? (
-          <span>Name, phone, email &amp; resume unlock after shortlist fee</span>
         ) : (
-          <span>Contact details hidden until this profile is tested</span>
+          <span>Mobile &amp; email hidden · unlock for {inr(unlockFeeFor(c.status))} ({UNLOCK_DAYS} days)</span>
         )}
       </div>
+      {!tested && (
+        <p className="-mt-2 text-[11px] leading-snug text-amber-800">Unverified / Untested: skills and claims are self-declared and not yet checked in a live interview.</p>
+      )}
 
       <div className="mt-auto flex gap-2">
         <Link href={`/talent/${c.id}`} className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">View</Link>
-        {tested ? (
-          <Button variant={shortlisted ? "secondary" : "primary"} className="flex-1" onClick={onShortlist}>
-            {shortlisted ? "✓ Shortlisted" : "Add to shortlist"}
-          </Button>
-        ) : c.status === "Pending Review" ? (
-          <p className="flex-1 rounded-lg bg-orange-50 px-3 py-2 text-center text-xs font-medium text-orange-800">
-            Interview scheduled. Badge coming soon.
-          </p>
-        ) : (
-          <Button variant="gold" className="flex-1" onClick={onRequestVerification} disabled={requested}>
-            {requested ? "✓ Verification requested" : "Request verification for this profile"}
-          </Button>
-        )}
+        <Button variant={shortlisted ? "secondary" : "primary"} className="flex-1" onClick={onShortlist}>
+          {shortlisted ? "✓ Shortlisted" : "Add to shortlist"}
+        </Button>
       </div>
+      {c.status === "Pending Review" ? (
+        <p className="-mt-2 rounded-lg bg-orange-50 px-3 py-2 text-center text-xs font-medium text-orange-800">Interview scheduled. Badge coming soon.</p>
+      ) : !tested && onRequestVerification ? (
+        <button className="-mt-2 text-xs font-semibold text-amber-700 underline disabled:no-underline disabled:opacity-60" onClick={onRequestVerification} disabled={requested}>
+          {requested ? "✓ Verification requested" : "Ask us to test this profile"}
+        </button>
+      ) : null}
     </Card>
   );
 }

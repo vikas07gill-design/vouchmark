@@ -1,3 +1,4 @@
+import { DEFAULT_JOINING_FEE, type JoiningFee } from "@/lib/config";
 // Storage for the platform. Uses MySQL when DB_NAME/DB_USER/DB_PASSWORD are set
 // (Hostinger → Databases), otherwise a local folder (for development only).
 import { promises as fs } from "fs";
@@ -112,8 +113,9 @@ function fileBackend(): Backend {
   };
   const flush = async () => {
     await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(docsPath + ".tmp", JSON.stringify(cache));
-    await fs.rename(docsPath + ".tmp", docsPath);
+    const tmp = `${docsPath}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`; // unique, so two writes never clash
+    await fs.writeFile(tmp, JSON.stringify(cache));
+    await fs.rename(tmp, docsPath);
   };
   const safe = (id: string) => id.replace(/[^\w-]/g, "_");
   return {
@@ -249,5 +251,9 @@ export async function delRecord(kind: string, id: string) {
 
 export async function demoMode(): Promise<boolean> {
   return (await getRecord<boolean>("setting", "demo_mode")) ?? true;
+}
+export async function joiningFeeRule(): Promise<JoiningFee> {
+  const v = await getRecord<JoiningFee>("setting", "joining_fee");
+  return v && (v.mode === "pct" || v.mode === "fixed") ? { ...DEFAULT_JOINING_FEE, ...v } : DEFAULT_JOINING_FEE;
 }
 export const storageName = async () => (await backend()).name;

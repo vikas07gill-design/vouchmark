@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { HIRING_FLOW, type HiringStage, type Payment } from "@/lib/types";
+import { DOC_LABELS, HIRING_FLOW, type HiringStage, type Payment } from "@/lib/types";
+import { DocChip } from "@/components/Docs";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { STAGE_STYLE } from "@/lib/hiring";
 import { Button, Card, TierBadge, StatusPill, cx } from "@/components/ui";
 import { StagePill } from "@/components/HiringRoom";
+import { COUPON_VALUE, type JoiningFee } from "@/lib/config";
 
 const TABS = ["Overview", "Payments", "Subscriptions", "Hiring", "Companies", "Accountants"] as const;
 type Tab = (typeof TABS)[number];
@@ -35,6 +37,11 @@ export default function OwnerDashboard() {
   const awaiting = db.companies.filter((c) => !c.approved);
   const toEvaluate = db.candidates.filter((c) => c.status === "Pending Review");
   const stuck = db.hirings.filter((h) => h.stage === "Offer accepted" && h.offer && h.offer.joiningDate < today);
+  const toCheck = db.candidates.flatMap((c) => Object.values(c.resume?.docs ?? {}).filter((m) => !m.verified && !m.sample && m.kind !== "photo").map((m) => ({ c, m })));
+  const verifyDoc = (cid: string, id: string) => {
+    const c = db.candidates.find((x) => x.id === cid)!;
+    s.updateCandidate(cid, { resume: { ...c.resume!, docs: { ...c.resume!.docs, [id]: { ...c.resume!.docs[id], verified: true } } } });
+  };
   const byKind = (k: Payment["kind"]) => paid.filter((p) => p.kind === k).reduce((a, p) => a + p.amount, 0);
 
   return (
@@ -66,6 +73,11 @@ export default function OwnerDashboard() {
         <div className="grid gap-6 lg:grid-cols-3">
           <Card className="space-y-3 lg:col-span-2">
             <h2 className="text-lg font-bold">Needs your attention</h2>
+            {toCheck.map(({ c, m }) => (
+              <Todo key={m.id} tone="violet" text={<>Check <b>{c.contact.fullName}</b>&apos;s {DOC_LABELS[m.kind].toLowerCase()}{m.kind === "payslip" ? " (gives a Salary verified tick)" : ""}</>}>
+                <div className="flex items-center gap-2"><DocChip m={m} /><Button onClick={() => verifyDoc(c.id, m.id)}>Verified</Button></div>
+              </Todo>
+            ))}
             {awaiting.map((c) => (
               <Todo key={c.id} tone="amber" text={<><b>{c.name}</b> signed up and is waiting for approval (GST {c.gst})</>}>
                 <Button onClick={() => s.approveCompany(c.id)}>Approve</Button>
@@ -96,13 +108,13 @@ export default function OwnerDashboard() {
                 <Link href="/admin/evaluate" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
               </Todo>
             )}
-            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !stuck.length && !expired.length && <p className="text-sm text-slate-500">All clear.</p>}
+            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !stuck.length && !expired.length && !toCheck.length && <p className="text-sm text-slate-500">All clear.</p>}
           </Card>
           <Card>
             <h2 className="text-lg font-bold">Income by type</h2>
             <p className="text-sm text-slate-500">All time: <b className="text-slate-900">{inr(allTime)}</b></p>
             <ul className="mt-4 space-y-3 text-sm">
-              {(["Subscription", "Unlock", "Placement fee", "Course fee", "Seminar fee"] as const).map((k) => {
+              {(["Subscription", "Unlock", "Joining fee", "Placement fee", "Course fee", "Seminar fee"] as const).map((k) => {
                 const v = byKind(k);
                 return (
                   <li key={k}>
@@ -147,13 +159,30 @@ export default function OwnerDashboard() {
           </Card>
           <Card className="overflow-x-auto">
             <h2 className="text-lg font-bold">Received · {inr(allTime)}</h2>
-            <Table head={["Paid on", "From", "Type", "Details", "Amount"]}>
+            <Table head={["Paid on", "From", "Type", "Details", "Amount", ""]}>
               {[...paid].sort((a, b) => b.paidAt!.localeCompare(a.paidAt!)).map((p) => (
-                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td></tr>
+                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td><Td>{p.companyId && <Link href={`/invoice/${p.id}`} className="font-semibold underline">Invoice</Link>}</Td></tr>
               ))}
             </Table>
           </Card>
         </div>
+      )}
+
+      {tab === "Payments" && (
+        <Card className="mt-6 overflow-x-auto">
+          <h2 className="text-lg font-bold">Reminder emails</h2>
+          <p className="text-sm text-slate-500">
+            Sent automatically 7, 3 and 1 days before a plan or invoice is due and on the due day, plus unlock and interview reminders.
+            {!db.emailReady && " Email is not set up yet (SMTP_USER / SMTP_PASS in Hostinger), so these are listed here but not sent."}
+          </p>
+          {(db.emailLog ?? []).length === 0 ? <p className="py-3 text-sm text-slate-500">No reminders yet.</p> : (
+            <Table head={["When", "To", "Subject", "Status"]}>
+              {db.emailLog!.map((e, i) => (
+                <tr key={i}><Td>{fmtDate(e.at.slice(0, 10))}</Td><Td>{e.to}</Td><Td>{e.subject}</Td><Td>{e.sent ? "Sent" : "Not sent"}</Td></tr>
+              ))}
+            </Table>
+          )}
+        </Card>
       )}
 
       {tab === "Subscriptions" && (
@@ -193,14 +222,15 @@ export default function OwnerDashboard() {
             <h2 className="text-lg font-bold">Hiring completion</h2>
             <Link href="/employer/hiring" className="text-sm font-semibold text-amber-700">Open board →</Link>
           </div>
-          <Table head={["Candidate", "Company", "Role", "Stage", "Last update", "Placement fee", ""]}>
+          <Table head={["Candidate", "Company", "Role", "Stage", "Last update", "Joining fee", "Coupon", ""]}>
             {[...db.hirings].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((h) => {
               const c = db.candidates.find((x) => x.id === h.candidateId);
-              const fee = db.payments.find((p) => p.kind === "Placement fee" && p.companyId === h.companyId && c && p.note.includes(c.contact.fullName));
+              const fee = db.payments.find((p) => p.id === h.joinClaim?.feePaymentId) ?? db.payments.find((p) => (p.kind === "Placement fee" || p.kind === "Joining fee") && p.companyId === h.companyId && c && p.note.includes(c.contact.fullName));
               return (
                 <tr key={h.id}>
                   <Td b>{c?.contact.fullName}</Td><Td>{h.company}</Td><Td>{h.role}</Td><Td><StagePill stage={h.stage} /></Td><Td>{fmtDate(h.updatedAt)}</Td>
                   <Td>{h.stage === "Joined" ? (fee ? (fee.paidAt ? `Paid ${inr(fee.amount)}` : `Pending ${inr(fee.amount)}`) : "Not raised") : "—"}</Td>
+                  <Td>{h.joinClaim ? (h.joinClaim.couponCode ? `${h.joinClaim.coupon} · ${h.joinClaim.couponCode}` : h.joinClaim.status) : "—"}</Td>
                   <Td><Link href={`/employer/hiring/${h.id}`} className="font-semibold underline">Open</Link></Td>
                 </tr>
               );
@@ -331,6 +361,31 @@ function PlatformPanel() {
         {db.demoMode ? "Switch to live mode" : "Turn demo mode back on"}
       </button>
       {db.demoMode && <button className="text-xs text-slate-500 underline" onClick={() => { if (window.confirm("Reset all data to the starting sample? Everything added since will be lost.")) s.reset(); }}>Reset sample data</button>}
+      {msg && <span className="text-xs text-slate-600">{msg}</span>}
+      <JoiningFeeSetting />
+    </div>
+  );
+}
+
+// The company joining fee: % of annual CTC or a fixed amount.
+function JoiningFeeSetting() {
+  const { db, setJoiningFee } = useStore();
+  const [f, setF] = useState<JoiningFee>(db.joiningFee);
+  const [msg, setMsg] = useState("");
+  const save = async () => { const err = await setJoiningFee(f); setMsg(err ?? "Saved. New joinings use this fee."); };
+  return (
+    <div className="flex w-full flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+      <b className="text-xs">Company joining fee:</b>
+      <select value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value as JoiningFee["mode"] })} className="text-xs">
+        <option value="pct">% of annual CTC</option>
+        <option value="fixed">Fixed amount</option>
+      </select>
+      {f.mode === "pct"
+        ? <input type="number" step={0.01} className="w-24 text-xs" value={f.pct} onChange={(e) => setF({ ...f, pct: Number(e.target.value) })} />
+        : <input type="number" step={500} className="w-32 text-xs" value={f.fixed} onChange={(e) => setF({ ...f, fixed: Number(e.target.value) })} />}
+      <span className="text-xs text-slate-500">{f.mode === "pct" ? "% (8.33% ≈ one month's salary)" : "₹ per joining"}</span>
+      <button onClick={save} className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Save</button>
+      <span className="text-xs text-slate-500">Each candidate gets a {inr(COUPON_VALUE)} movie or food coupon out of it once the fee is settled.</span>
       {msg && <span className="text-xs text-slate-600">{msg}</span>}
     </div>
   );

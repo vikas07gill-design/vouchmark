@@ -1,5 +1,7 @@
 "use client";
-import { BRAND } from "@/lib/config";
+import { BRAND, BROWSE_FEE } from "@/lib/config";
+import { inr, todayISO } from "@/lib/format";
+import { OVERDUE_PAUSE_DAYS, overdueDays } from "@/lib/engine";
 import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -20,13 +22,15 @@ const RULES: { prefix: string; roles: Role[] }[] = [
   { prefix: "/employer/hiring", roles: ["company", "owner"] },
   { prefix: "/employer", roles: ["company"] },
   { prefix: "/admin", roles: ["owner"] },
+  { prefix: "/invoice", roles: ["company", "owner"] },
 ];
 
 /** Demo access control: each portal only shows its own pages. */
 export function RoleGate({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { ready, role, logout, company, companyAccess } = useStore();
+  const { ready, role, logout, company, companyAccess, db } = useStore();
+  const late = role === "company" && company ? overdueDays(db, company.id, todayISO()) : 0;
   const isPublic = path === "/" || PUBLIC.some((p) => path.startsWith(p));
   const rule = RULES.find((r) => path.startsWith(r.prefix));
 
@@ -51,12 +55,21 @@ export function RoleGate({ children }: { children: React.ReactNode }) {
   }
   return (
     <>
+      {late > 0 && (
+        <div className="mb-6 rounded-2xl bg-rose-50 p-4 text-sm text-rose-900 ring-1 ring-rose-200">
+          <b>An invoice is {late} day{late === 1 ? "" : "s"} overdue.</b>{" "}
+          {late > OVERDUE_PAUSE_DAYS ? "New unlocks are paused until it is settled." : `New unlocks pause after ${OVERDUE_PAUSE_DAYS} days overdue.`}{" "}
+          <Link href="/employer/billing-and-unlocks" className="font-semibold underline">Open Billing</Link>
+        </div>
+      )}
       {role === "company" && companyAccess && companyAccess !== "active" && (
         <div className="mb-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
           {companyAccess === "pending" ? (
-            <><b>Your company account is awaiting approval.</b> You can browse and shortlist. Unlocking contacts, accepting applications and posting jobs open once our team verifies your GST details.</>
+            <><b>Your company account is awaiting approval.</b> Browsing, unlocking contacts and posting jobs open once our team verifies your GST details and you start the browsing plan.</>
+          ) : companyAccess === "none" ? (
+            <><b>Start your {inr(BROWSE_FEE)}/month browsing plan</b> to see all profiles, unlock contacts and post jobs. <Link href="/employer/billing-and-unlocks" className="font-semibold underline">Start plan</Link></>
           ) : (
-            <><b>Your {company?.subscription?.plan} ended on {company?.subscription?.end}.</b> Your history is safe. Renew to unlock contacts, accept applications and post jobs again.</>
+            <><b>Your {company?.subscription?.plan} ended on {company?.subscription?.end}.</b> Your history is safe. Renew to browse, unlock contacts and post jobs again. <Link href="/employer/billing-and-unlocks" className="font-semibold underline">Renew for {inr(BROWSE_FEE)}</Link></>
           )}
         </div>
       )}

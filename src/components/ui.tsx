@@ -27,7 +27,7 @@ export function StatusPill({ status }: { status: ProfileStatus }) {
       : status === "Pending Review"
         ? "bg-orange-50 text-orange-800 ring-orange-200"
         : "bg-slate-100 text-slate-600 ring-slate-300";
-  const label = status === "Tested" ? "✓ Tested & Verified" : status === "Pending Review" ? "Interview booked" : "Untested";
+  const label = status === "Tested" ? "✓ Tested & Verified" : status === "Pending Review" ? "Interview booked" : "Unverified / Untested";
   return <span className={cx("inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1", style)}>{label}</span>;
 }
 

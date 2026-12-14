@@ -1,0 +1,136 @@
+"use client";
+import Link from "next/link";
+import { useStore } from "@/lib/store";
+import { BROWSE_DAYS, BROWSE_FEE, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
+import { unlockEnd } from "@/lib/engine";
+import { fmtDate, inr, todayISO } from "@/lib/format";
+import { Button, Card, PageHeader, cx } from "@/components/ui";
+
+const daysLeft = (end: string, today: string) => Math.round((Date.parse(end) - Date.parse(today)) / 86400000) + 1;
+
+export default function BillingAndUnlocks() {
+  const { ready, db, company, companyAccess, myShortlist, buyPlan } = useStore();
+  if (!ready || !company) return null;
+  const today = todayISO();
+  const sub = company.subscription;
+  const name = (id: string) => {
+    const c = db.candidates.find((x) => x.id === id);
+    return c?.contact.fullName || `${c?.status === "Tested" ? "Verified" : "Unverified"} ${c?.role ?? "profile"} · ${id.toUpperCase()}`;
+  };
+  const unlocks = myShortlist.filter((s) => s.status !== "Shortlisted")
+    .map((s) => ({ s, end: unlockEnd(s), c: db.candidates.find((x) => x.id === s.candidateId) }))
+    .sort((a, b) => b.end.localeCompare(a.end));
+  const active = unlocks.filter((u) => u.s.status === "Hired" || u.end >= today);
+  const ended = unlocks.filter((u) => u.s.status !== "Hired" && u.end < today);
+  const invoices = [...db.payments].sort((a, b) => b.raisedAt.localeCompare(a.raisedAt));
+  const spent = db.payments.filter((p) => p.paidAt).reduce((n, p) => n + p.amount, 0);
+
+  return (
+    <div className="space-y-8">
+      <PageHeader eyebrow={company.name} title="Billing" sub="Your browsing plan, every contact you've unlocked and joining fees, in one place." />
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className={cx("lg:col-span-2", companyAccess === "active" ? "border-emerald-200" : "border-amber-300")}>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Browsing plan</p>
+          <p className="mt-1 text-3xl font-extrabold">{inr(BROWSE_FEE)} <span className="text-base font-semibold text-slate-500">/ month</span></p>
+          <p className="mt-2 text-sm text-slate-600">See every verified and unverified profile: badge, salary slab, evaluator notes and skills. Mobile number and email stay hidden until you unlock a profile.</p>
+          <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm">
+            {companyAccess === "pending" && <p><b>Awaiting approval.</b> We check your GST details first, usually within one working day. You can buy the plan after that.</p>}
+            {companyAccess === "none" && <p><b>No plan yet.</b> Start the plan to browse all profiles.</p>}
+            {companyAccess === "expired" && sub && <p><b>Your {sub.plan} ended on {fmtDate(sub.end)}.</b> Your shortlist and hiring cards are safe. Renew to browse and unlock again.</p>}
+            {companyAccess === "active" && sub && <p><b>Active</b> · {sub.plan} · runs until <b>{fmtDate(sub.end)}</b> ({daysLeft(sub.end, today)} days left)</p>}
+          </div>
+          {companyAccess !== "pending" && (
+            <Button variant="gold" className="mt-4" onClick={buyPlan}>
+              {companyAccess === "active" ? `Add ${BROWSE_DAYS} more days · ${inr(BROWSE_FEE)}` : `Pay ${inr(BROWSE_FEE)} and start browsing`}
+            </Button>
+          )}
+          <p className="mt-2 text-xs text-slate-500">Online payment (Razorpay) is not switched on yet, so payments are recorded without a charge.</p>
+        </Card>
+        <Card>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Prices</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li className="flex justify-between"><span>Browsing plan</span><b>{inr(BROWSE_FEE)} / month</b></li>
+            <li className="flex justify-between"><span>Unlock verified profile</span><b>{inr(UNLOCK_FEE_VERIFIED)}</b></li>
+            <li className="flex justify-between"><span>Unlock unverified profile</span><b>{inr(UNLOCK_FEE_UNVERIFIED)}</b></li>
+            <li className="flex justify-between"><span>Each unlock open for</span><b>{UNLOCK_DAYS} days</b></li>
+            <li className="flex justify-between gap-3"><span>Joining fee</span><b className="text-right">{joiningFeeLabel(db.joiningFee)}</b></li>
+          </ul>
+          <p className="mt-4 text-xs text-slate-500">Total paid so far: <b>{inr(spent)}</b></p>
+        </Card>
+      </div>
+
+      <Card>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold">Open unlocks ({active.length})</h2>
+          <Link href="/talent" className="text-sm font-semibold text-amber-700 underline">Find more profiles</Link>
+        </div>
+        {active.length === 0 ? <p className="mt-3 text-sm text-slate-500">No open unlocks.</p> : (
+          <Table head={["Profile", "Type", "Paid", "Unlocked", "Open until", ""]}>
+            {active.map(({ s, end, c }) => (
+              <tr key={s.candidateId} className="border-t border-slate-100">
+                <td className="py-2 pr-3 font-semibold">{name(s.candidateId)}</td>
+                <td className="py-2 pr-3">{c?.status === "Tested" ? "Verified" : "Unverified"}</td>
+                <td className="py-2 pr-3">{s.fee ? inr(s.fee) : "—"}</td>
+                <td className="py-2 pr-3">{s.unlockedAt ? fmtDate(s.unlockedAt) : "—"}</td>
+                <td className="py-2 pr-3">{s.status === "Hired" ? "Hired · stays open" : `${fmtDate(end)} (${daysLeft(end, today)} days left)`}</td>
+                <td className="py-2"><Link href={`/talent/${s.candidateId}`} className="font-semibold underline">Open</Link></td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Card>
+
+      {ended.length > 0 && (
+        <Card>
+          <h2 className="text-lg font-bold">Ended unlocks ({ended.length})</h2>
+          <p className="text-sm text-slate-500">Mobile and email are hidden again. Unlock again from the profile for another {UNLOCK_DAYS} days.</p>
+          <Table head={["Profile", "Type", "Ended", ""]}>
+            {ended.map(({ s, end, c }) => (
+              <tr key={s.candidateId} className="border-t border-slate-100">
+                <td className="py-2 pr-3 font-semibold">{name(s.candidateId)}</td>
+                <td className="py-2 pr-3">{c?.status === "Tested" ? "Verified" : "Unverified"}</td>
+                <td className="py-2 pr-3">{fmtDate(end)}</td>
+                <td className="py-2"><Link href={`/talent/${s.candidateId}`} className="font-semibold underline">Unlock again</Link></td>
+              </tr>
+            ))}
+          </Table>
+        </Card>
+      )}
+
+      <Card>
+        <h2 className="text-lg font-bold">Invoices</h2>
+        <p className="text-sm text-slate-500">Plan, unlock and joining fee invoices. A joining fee is raised when you confirm that a candidate has joined; part of it pays for the candidate&apos;s movie or food coupon.</p>
+        {invoices.length === 0 ? <p className="mt-3 text-sm text-slate-500">No invoices yet.</p> : (
+          <Table head={["For", "Amount", "Raised", "Due", "Status", ""]}>
+            {invoices.map((p) => {
+              const late = !p.paidAt && p.dueDate < today ? daysLeft(today, p.dueDate) - 1 : 0;
+              return (
+                <tr key={p.id} className="border-t border-slate-100">
+                  <td className="py-2 pr-3">{p.kind}: {p.note}</td>
+                  <td className="py-2 pr-3 font-semibold">{inr(p.amount)}</td>
+                  <td className="py-2 pr-3">{fmtDate(p.raisedAt)}</td>
+                  <td className="py-2 pr-3">{fmtDate(p.dueDate)}</td>
+                  <td className="py-2 pr-3">{p.paidAt ? <span className="text-emerald-700">Paid {fmtDate(p.paidAt)}</span> : late > 0 ? <span className="font-semibold text-rose-700">{late} days overdue</span> : <span className="text-amber-700">Due</span>}</td>
+                  <td className="py-2"><Link href={`/invoice/${p.id}`} className="font-semibold underline">GST invoice</Link></td>
+                </tr>
+              );
+            })}
+          </Table>
+        )}
+        <p className="mt-3 text-xs text-slate-500">To settle a joining fee, pay by bank transfer to the account on your invoice. Our team marks it as received.</p>
+      </Card>
+    </div>
+  );
+}
+
+function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
+  return (
+    <div className="mt-3 overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <thead><tr className="text-xs uppercase text-slate-500">{head.map((h) => <th key={h} className="py-2 pr-3 font-semibold">{h}</th>)}</tr></thead>
+        <tbody>{children}</tbody>
+      </table>
+    </div>
+  );
+}

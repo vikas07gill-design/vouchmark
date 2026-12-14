@@ -3,8 +3,9 @@ import type { DbState } from "@/lib/types";
 import { makeCtx } from "@/lib/engine";
 import { demoAccountsOf, marketOf, scopeFor, type View } from "@/lib/view";
 import { todayISO } from "@/lib/format";
-import { currentSession, type SessionRec } from "./auth";
-import { demoMode, loadState, storageName } from "./storage";
+import { currentSession, emailReady, type SessionRec } from "./auth";
+import { emailLog } from "./reminders";
+import { demoMode, joiningFeeRule, loadState, storageName } from "./storage";
 
 export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<View> {
   const db = d ?? (await loadState());
@@ -18,11 +19,14 @@ export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<V
     pendingPhone: s && !s.id ? s.phone : undefined,
     pendingEmail: s && !s.id ? s.email : undefined,
     storage: await storageName(),
+    emailReady: s?.role === "owner" ? emailReady() : undefined,
+    joiningFee: await joiningFeeRule(),
+    emailLog: s?.role === "owner" ? await emailLog() : undefined,
   };
 }
 
 export async function ctxFor(s: SessionRec | undefined, nonce: string) {
-  return makeCtx({ role: s?.id || s?.role === "owner" ? s.role : undefined, id: s?.id, phone: s?.phone, email: s?.email, demo: await demoMode() }, nonce);
+  return makeCtx({ role: s?.id || s?.role === "owner" ? s.role : undefined, id: s?.id, phone: s?.phone, email: s?.email, demo: await demoMode(), joiningFee: await joiningFeeRule() }, nonce);
 }
 
 export const json = (v: unknown, status = 200) => NextResponse.json(v, { status, headers: { "cache-control": "no-store" } });

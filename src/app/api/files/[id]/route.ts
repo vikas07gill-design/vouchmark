@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { currentSession, fail, json } from "@/server/api";
 import { backend, loadState } from "@/server/storage";
+import { unlockActive } from "@/lib/engine";
+import { companyCanSeeDoc } from "@/lib/privacy";
+import { todayISO } from "@/lib/format";
 
 const MAX = 3 * 1024 * 1024;
 const TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
@@ -15,7 +18,13 @@ async function canRead(id: string, candidateId: string): Promise<boolean> {
   const db = await loadState();
   const c = db.candidates.find((x) => x.id === candidateId);
   if (c?.resume?.photoDocId === id) return true;
-  if (s?.role === "company") return db.shortlist.some((x) => x.companyId === s.id && x.candidateId === candidateId && x.status !== "Shortlisted");
+  if (s?.role === "company" && s.id && c) {
+    const today = todayISO();
+    const m = Object.values(c.resume?.docs ?? {}).find((x) => x.id === id);
+    if (!m) return false;
+    const open = unlockActive(db.shortlist.find((x) => x.companyId === s.id && x.candidateId === candidateId), today);
+    return companyCanSeeDoc(c, m, s.id, open, today);
+  }
   return false;
 }
 

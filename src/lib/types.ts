@@ -56,19 +56,23 @@ export type Evaluation = {
   notes: string;
 };
 
-// Private contact details. Never rendered unless the profile is Tested AND
-// the viewing employer has unlocked it.
+// Private contact details. Never rendered unless the viewing employer has
+// paid to unlock this profile (₹299 verified / ₹99 unverified, open 30 days).
 export type Contact = { fullName: string; phone: string; email: string; currentEmployer: string; resumeFile: string };
 
-export type DocKind = "photo" | "certificate" | "joining" | "relieving" | "experience" | "payslip";
+export type DocKind = "photo" | "certificate" | "joining" | "relieving" | "experience" | "payslip" | "form16";
 export const DOC_LABELS: Record<DocKind, string> = {
   photo: "Profile photo",
   certificate: "Certificate / marksheet",
   joining: "Joining / offer letter",
   relieving: "Relieving letter",
   experience: "Experience letter",
-  payslip: "Last payslip",
+  payslip: "Salary slip",
+  form16: "Form 16",
 };
+/** Folders on the My Documents page. */
+export const DOC_FOLDERS: DocKind[] = ["joining", "payslip", "relieving", "form16", "certificate", "experience"];
+export type DocShare = { companyId: string; company: string; until: string };
 // File bytes live in IndexedDB (see lib/files.ts); only this metadata is in the main store.
 export type DocMeta = {
   id: string;
@@ -79,7 +83,12 @@ export type DocMeta = {
   storedBytes: number;
   uploadedAt: string;
   verified: boolean;
+  verifiedAt?: string;
   sample?: boolean; // seeded demo document with no file
+  /** Hidden even from employers who unlocked the profile, unless shared with them below. */
+  private?: boolean;
+  /** Shared with one company until a date (inclusive). */
+  shares?: DocShare[];
 };
 export type Education = { id: string; degree: string; institute: string; year: string; score: string; certDocId?: string };
 export type Job = {
@@ -122,11 +131,19 @@ export type Candidate = {
   shareCode?: string; // random code for the public resume link
   resume?: Resume;
   verificationRequests: number; // employers asking us to test this profile
+  /** Set by the server for employers: a salary slip was checked by our team. */
+  salaryVerified?: boolean;
   createdAt: string;
 };
 
 export type ShortlistStatus = "Shortlisted" | "Unlocked" | "Hired";
-export type ShortlistEntry = { companyId: string; candidateId: string; status: ShortlistStatus; addedAt: string; unlockedAt?: string };
+export type ShortlistEntry = {
+  companyId: string; candidateId: string; status: ShortlistStatus; addedAt: string; unlockedAt?: string;
+  /** Last day the unlocked contact stays open (unlockedAt + 30 days). Hired stays open. */
+  expiresAt?: string;
+  /** What was paid for this unlock: Verified ₹299 or Unverified ₹99. */
+  fee?: number;
+};
 
 export type Requirement = {
   id: string;
@@ -210,11 +227,32 @@ export type Hiring = {
   offer?: Offer;
   docsShared?: boolean;
   appointmentRef?: string;
+  joinClaim?: JoinClaim;
   events: HiringEvent[];
   messages: ChatMsg[];
   emails: EmailLog[];
   createdAt: string;
   updatedAt: string;
+};
+
+/** Candidate's "I Joined" report and coupon reward. */
+export type JoinStatus = "Submitted" | "Employer Confirmed" | "Fee Settled & Coupon Issued" | "Not confirmed";
+export const JOIN_STEPS: JoinStatus[] = ["Submitted", "Employer Confirmed", "Fee Settled & Coupon Issued"];
+export type JoinClaim = {
+  status: JoinStatus;
+  joiningDate: string;
+  monthlySalary: number;
+  designation: string;
+  coupon?: "Movie" | "Food";
+  /** Joining letter uploaded with the report, shared with the company. */
+  letterDocId?: string;
+  couponCode?: string;
+  couponValue?: number;
+  submittedAt: string;
+  confirmedAt?: string;
+  feePaymentId?: string;
+  issuedAt?: string;
+  note?: string;
 };
 
 // ---------- Portals, companies, money ----------
@@ -242,7 +280,7 @@ export type Company = {
   lastLogin?: string;
   subscription?: Subscription;
 };
-export type PaymentKind = "Subscription" | "Unlock" | "Placement fee" | "Course fee" | "Seminar fee";
+export type PaymentKind = "Subscription" | "Unlock" | "Joining fee" | "Placement fee" | "Course fee" | "Seminar fee";
 export type Payment = {
   id: string;
   companyId: string; // "" when a job seeker pays

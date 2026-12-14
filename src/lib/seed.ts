@@ -72,23 +72,23 @@ export const SEED_CANDIDATES: Candidate[] = [
 
 export const SEED_COMPANIES: Company[] = [
   { id: "co1", name: "Sharma & Co. Chartered Accountants", city: "Delhi", address: "B-14, Connaught Place, New Delhi", gst: "07AABFS1234K1Z5", contactName: "Anita Sharma (HR)", phone: "+91 98100 00000", email: "hr@sharmaco.example.in", approved: true, joinedAt: "2026-11-02", lastLogin: "2026-12-12",
-    subscription: { plan: "Quarterly (demo)", amount: 15000, start: "2026-11-02", end: "2027-02-01", autoRenew: true } },
+    subscription: { plan: "Browsing plan", amount: 1000, start: "2026-12-01", end: "2026-12-30", autoRenew: false } },
   { id: "co2", name: "Northline Logistics", city: "Gurugram", address: "Plot 44, Sector 18, Gurugram", gst: "06AAGCN5678L1Z2", contactName: "P. Nair (Finance Head)", phone: "+91 98100 00001", email: "finance@northline.example.in", approved: true, joinedAt: "2026-09-20", lastLogin: "2026-12-11",
-    subscription: { plan: "Quarterly (demo)", amount: 15000, start: "2026-09-20", end: "2026-12-19", autoRenew: false } },
+    subscription: { plan: "Browsing plan", amount: 1000, start: "2026-11-20", end: "2026-12-19", autoRenew: false } },
   { id: "co3", name: "Kiran Retail Pvt Ltd", city: "Pune", address: "FC Road, Shivajinagar, Pune", gst: "27AAHCK9012M1Z8", contactName: "K. Joshi (HR)", phone: "+91 98100 00002", email: "hr@kiranretail.example.in", approved: true, joinedAt: "2026-12-05", lastLogin: "2026-12-12",
-    subscription: { plan: "Free trial", amount: 0, start: "2026-11-26", end: "2026-12-10", autoRenew: false } },
+    subscription: { plan: "Browsing plan", amount: 1000, start: "2026-11-11", end: "2026-12-10", autoRenew: false } },
   { id: "co4", name: "Bharat Busy Traders", city: "Jaipur", address: "MI Road, Jaipur", gst: "08AAJFB3456N1Z1", contactName: "M. Agarwal (Owner)", phone: "+91 98100 00003", email: "accounts@bharatbusy.example.in", approved: false, joinedAt: "2026-12-12" },
 ];
 
 export const SEED_PAYMENTS: Payment[] = [
-  { id: "p1", companyId: "co1", kind: "Subscription", amount: 15000, note: "Quarterly plan Nov–Jan", raisedAt: "2026-11-02", dueDate: "2026-11-09", paidAt: "2026-11-03", reminders: 0 },
-  { id: "p2", companyId: "co1", kind: "Unlock", amount: 5000, note: "Unlock: Neha Arora (VM101)", raisedAt: "2026-12-11", dueDate: "2026-12-11", paidAt: "2026-12-11", reminders: 0 },
-  { id: "p3", companyId: "co1", kind: "Unlock", amount: 5000, note: "Unlock: Rohit Sharma (VM102)", raisedAt: "2026-12-12", dueDate: "2026-12-12", paidAt: "2026-12-12", reminders: 0 },
-  { id: "p4", companyId: "co2", kind: "Subscription", amount: 15000, note: "Quarterly plan Sep–Dec", raisedAt: "2026-09-20", dueDate: "2026-09-27", paidAt: "2026-09-21", reminders: 0 },
+  { id: "p1", companyId: "co1", kind: "Subscription", amount: 1000, note: "Browsing plan, 30 days (to 2026-12-30)", raisedAt: "2026-12-01", dueDate: "2026-12-01", paidAt: "2026-12-01", reminders: 0 },
+  { id: "p2", companyId: "co1", kind: "Unlock", amount: 299, note: "Unlock (Verified, 30 days): Neha Arora (VM101)", raisedAt: "2026-12-11", dueDate: "2026-12-11", paidAt: "2026-12-11", reminders: 0 },
+  { id: "p3", companyId: "co1", kind: "Unlock", amount: 299, note: "Unlock (Verified, 30 days): Rohit Sharma (VM102)", raisedAt: "2026-12-12", dueDate: "2026-12-12", paidAt: "2026-12-12", reminders: 0 },
+  { id: "p4", companyId: "co2", kind: "Subscription", amount: 1000, note: "Browsing plan, 30 days (to 2026-12-19)", raisedAt: "2026-11-20", dueDate: "2026-11-20", paidAt: "2026-11-20", reminders: 0 },
   { id: "p5", companyId: "co2", kind: "Placement fee", amount: 39980, note: "Placement: Senior Accountant hired 2026-11-10 (₹4.8L CTC × 8.33%)", raisedAt: "2026-11-10", dueDate: "2026-11-25", reminders: 2 },
   { id: "p7", companyId: "", candidateId: "vm102", kind: "Course fee", amount: 1499, note: "Course: Book Closing & Finalisation (Rohit Sharma)", raisedAt: "2026-12-02", dueDate: "2026-12-02", paidAt: "2026-12-02", reminders: 0 },
   { id: "p8", companyId: "", candidateId: "vm102", kind: "Seminar fee", amount: 299, note: "Seminar: Year-end closing masterclass (Rohit Sharma)", raisedAt: "2026-12-10", dueDate: "2026-12-10", paidAt: "2026-12-10", reminders: 0 },
-  { id: "p6", companyId: "co2", kind: "Subscription", amount: 15000, note: "Renewal: quarterly plan Dec–Mar", raisedAt: "2026-12-12", dueDate: "2026-12-19", reminders: 0 },
+  { id: "p6", companyId: "co2", kind: "Subscription", amount: 1000, note: "Renewal: browsing plan Dec–Jan", raisedAt: "2026-12-12", dueDate: "2026-12-19", reminders: 0 },
 ];
 
 export const SEED_SEMINARS: Seminar[] = [
@@ -170,8 +170,8 @@ export const SEED_STATE: DbState = {
   ],
   candidates: SEED_CANDIDATES,
   shortlist: [
-    { companyId: "co1", candidateId: "vm101", status: "Unlocked", addedAt: "2026-12-10", unlockedAt: "2026-12-11" },
-    { companyId: "co1", candidateId: "vm102", status: "Unlocked", addedAt: "2026-12-11", unlockedAt: "2026-12-12" },
+    { companyId: "co1", candidateId: "vm101", status: "Unlocked", addedAt: "2026-12-10", unlockedAt: "2026-12-11", expiresAt: "2027-01-09", fee: 299 },
+    { companyId: "co1", candidateId: "vm102", status: "Unlocked", addedAt: "2026-12-11", unlockedAt: "2026-12-12", expiresAt: "2027-01-10", fee: 299 },
     { companyId: "co1", candidateId: "vm106", status: "Shortlisted", addedAt: "2026-12-10" },
   ],
   hirings: seedHirings(),
