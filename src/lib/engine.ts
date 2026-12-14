@@ -445,7 +445,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const h = asCandidateOn(hid);
       if (!h.slots.some((s) => s.id === slotId && s.status === "proposed")) deny("That slot is no longer open.");
       return {
-        db: onCard(d, x, hid, "candidate", "Picked an interview slot. Calendar invites sent to both sides.", (y) => ({
+        db: onCard(d, x, hid, "candidate", "Picked an interview slot. Both sides were emailed.", (y) => ({
           ...y, stage: "Interview confirmed", slots: y.slots.map((s) => (s.round !== y.round ? s : { ...s, status: s.id === slotId ? "confirmed" : "skipped" })),
         }), "confirmed"),
       };

@@ -2,6 +2,8 @@ import { ACTION_NAMES, applyAction, Denied, type ActionName, type Actions } from
 import { ctxFor, currentSession, fail, json, viewFor } from "@/server/api";
 import { updateSession } from "@/server/auth";
 import { mutate } from "@/server/storage";
+import { deliver, eventMails } from "@/server/eventMail";
+import type { DbState } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
@@ -13,7 +15,13 @@ export async function POST(req: Request) {
   let s = await currentSession();
   const ctx = await ctxFor(s, body.nonce!);
   try {
-    const res = await mutate((d) => applyAction(d, ctx, name, body.args as Actions[typeof name]));
+    let prev: DbState | undefined;
+    const res = await mutate((d) => { prev = d; return applyAction(d, ctx, name, body.args as Actions[typeof name]); });
+    // Email the people involved (in the background, so the screen doesn't wait for the mail server).
+    if (prev && res.db !== prev) {
+      try { void deliver(eventMails(prev, res.db, name, body.args as unknown[], res.value)).catch((e) => console.error("event mail failed", e)); }
+      catch (e) { console.error("event mail failed", e); }
+    }
     // Signing up logs the new account in.
     if ((name === "createCandidate" || name === "createCompany") && typeof res.value === "string") {
       s = { role: name === "createCandidate" ? "candidate" : "company", id: res.value, exp: 0 };
