@@ -1,9 +1,27 @@
 "use client";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
-import { BROWSE_FEE, couponDiscount, couponLabel, normCode, type PlanCoupon } from "@/lib/config";
+import { BRAND, BROWSE_FEE, DOMAIN, couponDiscount, couponLabel, normCode, type PlanCoupon } from "@/lib/config";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { Button, Card, cx } from "@/components/ui";
+
+/** Random code that is easy to read out (no 0/O or 1/I). */
+const randomCode = () => "CC" + Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+const plusDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
+/** Ready-to-send message for a company. */
+const shareText = (c: PlanCoupon) =>
+  `Your ${BRAND} coupon code: ${c.code}\n${couponLabel(c)} on the browsing plan (pay ${"₹" + (BROWSE_FEE - couponDiscount(c)).toLocaleString("en-IN")} instead of ${"₹" + BROWSE_FEE.toLocaleString("en-IN")}).` +
+  `${c.maxUses === 1 ? " One-time use." : ""}${c.validTill ? ` Valid till ${fmtDate(c.validTill)}.` : ""}\nApply it on the Billing page: https://${DOMAIN}/employer/billing-and-unlocks`;
+
+function ShareButtons({ c }: { c: PlanCoupon }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <>
+      <button className="underline" onClick={async () => { await navigator.clipboard.writeText(shareText(c)).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? "Copied" : "Copy message"}</button>
+      <a className="text-emerald-700 underline" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(shareText(c))}`}>WhatsApp</a>
+    </>
+  );
+}
 
 const blank = { code: "", kind: "pct" as PlanCoupon["kind"], value: 10, validTill: "", maxUses: 0, note: "" };
 
@@ -14,6 +32,7 @@ export function OwnerCoupons() {
   const [f, setF] = useState(blank);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [made, setMade] = useState<PlanCoupon>();
   const today = todayISO();
   const coName = (id: string) => db.companies.find((c) => c.id === id)?.name ?? id;
   const usedBy = (code: string) => db.payments.filter((p) => p.couponCode === code);
@@ -30,6 +49,14 @@ export function OwnerCoupons() {
     if (code.length < 3) { setMsg("Code needs at least 3 letters or digits."); return; }
     if (list.some((c) => c.code === code)) { setMsg(`${code} already exists.`); return; }
     if (await save([{ ...f, code, value: Number(f.value), maxUses: Number(f.maxUses), active: true, createdAt: today }, ...list], `Code ${code} created.`)) setF(blank);
+  };
+  /** One code for one company, valid for 7 days (today + 6), gone once used. */
+  const quick = async () => {
+    if (!(Number(f.value) > 0)) { setMsg("Enter the discount first."); return; }
+    let code = randomCode();
+    while (list.some((c) => c.code === code)) code = randomCode();
+    const c: PlanCoupon = { code, kind: f.kind, value: Number(f.value), validTill: plusDays(today, 6), maxUses: 1, active: true, note: f.note, createdAt: today };
+    if (await save([c, ...list], `Code ${code} created for one company, valid till ${fmtDate(c.validTill)}.`)) { setMade(c); setF({ ...blank, kind: f.kind, value: f.value }); }
   };
   const toggle = (code: string) => save(list.map((c) => (c.code === code ? { ...c, active: !c.active } : c)), "Saved.");
   const remove = (code: string) => {
@@ -61,6 +88,16 @@ export function OwnerCoupons() {
           <label className="block text-sm sm:col-span-2"><span className="font-semibold">Note for yourself (optional)</span>
             <input className="mt-1 w-full" placeholder="e.g. Launch offer for CA firms" maxLength={120} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
         </div>
+        <div className="mt-4 rounded-xl bg-amber-50 p-4 text-sm ring-1 ring-amber-200">
+          <p><b>For one company:</b> makes a new random code with the discount above that works for <b>1 company only</b> and <b>expires in 7 days</b> (till {fmtDate(plusDays(today, 6))}). Once that company uses it, nobody else can.</p>
+          <Button variant="gold" className="mt-3" disabled={busy} onClick={quick}>Make 1-week code for one company</Button>
+          {made && (
+            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 ring-1 ring-amber-200">
+              <span>Send this to the company: <b className="font-mono text-base">{made.code}</b> ({couponLabel(made)}, till {fmtDate(made.validTill)})</span>
+              <span className="flex gap-3 text-xs font-semibold"><ShareButtons c={made} /></span>
+            </div>
+          )}
+        </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button disabled={busy} onClick={add}>Create code</Button>
           <span className="text-sm text-slate-600">Company pays <b>{inr(preview)}</b> instead of {inr(BROWSE_FEE)}{preview === 0 && " (free month)"}.</span>
@@ -78,7 +115,7 @@ export function OwnerCoupons() {
                 const used = usedBy(c.code);
                 const expired = !!c.validTill && c.validTill < today;
                 const full = c.maxUses > 0 && used.length >= c.maxUses;
-                const status = !c.active ? "Off" : expired ? "Expired" : full ? "Fully used" : "Live";
+                const status = !c.active ? "Off" : full ? (c.maxUses === 1 ? "Used" : "Fully used") : expired ? "Expired" : "Live";
                 return (
                   <tr key={c.code} className="border-t border-slate-100 align-top">
                     <td className="py-2 pr-3"><b className="font-mono">{c.code}</b>{c.note && <span className="block text-xs text-slate-500">{c.note}</span>}</td>
@@ -90,7 +127,8 @@ export function OwnerCoupons() {
                       {used.length > 0 && <span className="block text-xs text-slate-500">{used.map((p) => coName(p.companyId)).join(", ")}</span>}
                     </td>
                     <td className="py-2 pr-3"><span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", status === "Live" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600")}>{status}</span></td>
-                    <td className="py-2"><div className="flex gap-3 text-xs font-semibold">
+                    <td className="py-2"><div className="flex flex-wrap gap-3 text-xs font-semibold">
+                      {status === "Live" && <ShareButtons c={c} />}
                       <button disabled={busy} className="underline" onClick={() => toggle(c.code)}>{c.active ? "Turn off" : "Turn on"}</button>
                       <button disabled={busy} className="text-rose-700 underline" onClick={() => remove(c.code)}>Delete</button>
                     </div></td>
