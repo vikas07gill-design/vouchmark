@@ -2,7 +2,7 @@
 import type { Candidate, Company, DbState, Role } from "./types";
 import { companyAccess, unlockActive } from "./engine";
 import { companyCanSeeDoc, salaryVerifiedOf } from "./privacy";
-import type { JoiningFee } from "./config";
+import type { JoiningFee, MoneyOffer } from "./config";
 
 export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
 export type Market = Pick<Candidate, "role" | "city" | "experienceYears" | "skills" | "status"> & { evaluation?: Pick<NonNullable<Candidate["evaluation"]>, "tier" | "slabId"> };
@@ -21,6 +21,10 @@ export type View = DbState & {
   storage: "mysql" | "file";
   /** Company joining fee rule (owner setting). */
   joiningFee: JoiningFee;
+  /** Bank, card and insurance offers for job seekers. Partner links are sent to the owner only. */
+  moneyOffers: MoneyOffer[];
+  /** Owner only: clicks on each live offer. */
+  offerClicks?: Record<string, number>;
   /** Owner only: reminder emails of the last weeks, and whether SMTP is set up. */
   emailLog?: { at: string; to: string; subject: string; sent: boolean }[];
   emailReady?: boolean;
@@ -92,7 +96,7 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
         const r0 = c.resume;
         // Documents: photo, anything shared with this company, and non-private ones on an unlocked verified profile.
         const r = r0 && { ...r0, docs: Object.fromEntries(Object.entries(r0.docs).filter(([, m]) => companyCanSeeDoc(c, m, co.id, open, today)).map(([k, m]) => [k, { ...m, shares: undefined }])) };
-        const base = { ...c, salaryVerified: salaryVerifiedOf(c), slot: undefined, gaps: [], prepDone: undefined, notices: undefined };
+        const base = { ...c, salaryVerified: salaryVerifiedOf(c), slot: undefined, gaps: [], prepDone: undefined, moneyNotify: undefined, notices: undefined };
         // Unverified unlock (₹99) opens mobile and email only, not the resume (shared documents still show).
         if (open) return { ...base, resume: c.status === "Tested" ? r : r && { summary: "", education: [], jobs: [], certifications: [], languages: [], docs: r.docs, photoDocId: r.photoDocId } };
         return {
@@ -123,7 +127,7 @@ export function publicResume(d: DbState, code: string): Candidate | undefined {
   return {
     ...c,
     contact: { ...blankContact(c.contact.fullName), currentEmployer: c.contact.currentEmployer },
-    slot: undefined, prepDone: undefined, gaps: [], verificationRequests: 0, retestRequested: false, notices: undefined,
+    slot: undefined, prepDone: undefined, gaps: [], verificationRequests: 0, retestRequested: false, moneyNotify: undefined, notices: undefined,
     
     resume: r && { ...r, showContact: false, docs: Object.fromEntries(Object.entries(r.docs).filter(([k]) => k === r.photoDocId)) },
   };

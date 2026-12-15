@@ -19,6 +19,7 @@ const LINKS: Record<Role | "guest", { href: string; label: string }[]> = {
     { href: "/learn", label: "Learn" },
     { href: "/candidate/resume", label: "Resume" },
     { href: "/candidate/documents", label: "My Documents" },
+    { href: "/candidate/offers", label: "Offers" },
     { href: "/salary", label: "Salary Guide" },
   ],
   company: [
@@ -34,6 +35,7 @@ const LINKS: Record<Role | "guest", { href: string; label: string }[]> = {
     { href: "/admin/evaluate", label: "Evaluations" },
     { href: "/admin/training", label: "Training" },
     { href: "/talent", label: "All Accountants" },
+    { href: "/admin/offers", label: "Offers" },
   ],
 };
 
