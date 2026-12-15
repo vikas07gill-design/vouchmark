@@ -130,7 +130,9 @@ export default function Login() {
         ) : (
           <>
             <label className="mt-6 block text-sm font-semibold text-slate-700">Enter the 6-digit code sent to {method === "email" ? target : `+91 ${target}`}</label>
-            <input inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            <input inputMode="numeric" autoComplete="one-time-code" name="one-time-code" placeholder="••••••" value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              onPaste={(e) => { const d = e.clipboardData.getData("text").replace(/\D/g, ""); if (d) { e.preventDefault(); setCode(d.slice(0, 6)); } }}
               onKeyDown={(e) => e.key === "Enter" && code.length === 6 && !busy && checkCode()} className="mt-1.5 w-full text-center text-2xl tracking-[0.5em]" autoFocus />
             {demoCode && <p className="mt-2 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">Test mode ({method === "email" ? "email" : "SMS"} not connected yet): your code is <b className="tracking-widest">{demoCode}</b></p>}
             <button disabled={code.length !== 6 || busy} onClick={checkCode} className="mt-4 w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:bg-slate-300">

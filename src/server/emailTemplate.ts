@@ -10,9 +10,7 @@ type Mail = { preheader: string; eyebrow?: string; heading: string; intro?: stri
 export function renderEmail(m: Mail): string {
   const codeBlock = m.code
     ? `<tr><td align="center" style="padding:8px 32px 4px">
-        <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate"><tr>
-          ${m.code.split("").map((d) => `<td style="padding:0 4px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="44" height="56" align="center" valign="middle" style="width:44px;height:56px;font-family:${FONT};font-size:28px;font-weight:800;line-height:28px;color:#0f172a;background:#fff7ed;border:2px solid #fdba74;border-radius:12px">${esc(d)}</td></tr></table></td>`).join("")}
-        </tr></table>
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td align="center" valign="middle" style="padding:12px 18px 12px 30px;font-family:${FONT};font-size:34px;font-weight:800;line-height:40px;letter-spacing:12px;color:#0f172a;background:#fff7ed;border:2px solid #fdba74;border-radius:14px;user-select:all;-webkit-user-select:all">${esc(m.code)}</td></tr></table>
         <p style="margin:14px 0 0;font:500 13px ${FONT};color:#64748b">⏱ Valid for 10 minutes · use it only on <b style="color:#0f172a">${DOMAIN}</b></p>
       </td></tr>`
     : "";
