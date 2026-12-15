@@ -1,7 +1,7 @@
 "use client";
 import { PointsInput } from "@/components/PointsInput";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { putFile } from "@/lib/files";
 import { todayISO } from "@/lib/format";
@@ -12,6 +12,8 @@ import { DocChip, DocUpload } from "@/components/Docs";
 import { ResumeView } from "@/components/ResumeView";
 import { PhotoCropper } from "@/components/PhotoCropper";
 import { SharePanel } from "@/components/SharePanel";
+import { ResumeImport, pendingImport } from "@/components/ResumeImport";
+import { mergeIntoResume, type ParsedResume } from "@/lib/resumeParse";
 
 const EMPTY: Resume = { summary: "", education: [], jobs: [], certifications: [], languages: [], docs: {} };
 const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -31,6 +33,17 @@ function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
   const dropDoc = (id: string, patch: Partial<Resume>) => { const docs = { ...r.docs }; delete docs[id]; save({ ...r, ...patch, docs }); };
   const setEdu = (id: string, p: Partial<Education>) => set({ education: r.education.map((e) => (e.id === id ? { ...e, ...p } : e)) });
   const setJob = (id: string, p: Partial<Job>) => set({ jobs: r.jobs.map((j) => (j.id === id ? { ...j, ...p } : j)) });
+  const fill = (p: ParsedResume) => save(mergeIntoResume(r, p, uid));
+  // A PDF read during sign-up is filled in the first time the builder opens.
+  const [fromSignup, setFromSignup] = useState(false);
+  const took = useRef(false);
+  useEffect(() => {
+    if (took.current) return;
+    took.current = true;
+    const p = pendingImport.take();
+    if (p) { fill(p); setFromSignup(true); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const all = Object.values(r.docs);
   const orig = all.reduce((a, d) => a + d.originalBytes, 0);
   const stored = all.reduce((a, d) => a + d.storedBytes, 0);
@@ -39,10 +52,12 @@ function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
     <div>
       <div className="no-print">
         <PageHeader eyebrow="Resume builder" title="Your resume builds itself"
-          sub="No resume upload needed. Fill in your details once, add an ID photo and your certificates and job letters. You get one professional resume link to share with any company." />
+          sub="Fill in your details once, or upload your old resume PDF and we fill them in for you. Add an ID photo and your certificates and job letters. You get one professional resume link to share with any company." />
       </div>
       <div className="grid gap-8 xl:grid-cols-[1fr_1fr]">
         <div className="no-print space-y-6">
+          {fromSignup && <p className="rounded-2xl bg-emerald-50 p-3 text-sm text-emerald-800">✓ We filled this in from the resume PDF you uploaded. Check each section and correct anything we read wrong.</p>}
+          <ResumeImport onApply={fill} compact />
           {/* Storage + photo */}
           <Card className="flex flex-wrap items-center justify-between gap-4">
             <div>

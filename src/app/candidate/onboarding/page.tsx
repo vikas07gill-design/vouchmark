@@ -6,6 +6,8 @@ import { useStore } from "@/lib/store";
 import { SKILLS, type Skill } from "@/lib/types";
 import { Button, Card, Lock, PageHeader, cx } from "@/components/ui";
 import { SlotPicker } from "@/components/SlotPicker";
+import { ResumeImport, pendingImport } from "@/components/ResumeImport";
+import { ROLES } from "@/lib/roles";
 
 
 export default function Onboarding() {
@@ -50,6 +52,21 @@ export default function Onboarding() {
             <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
               You already have a profile on this device. <button className="font-semibold underline" onClick={() => router.push("/candidate/dashboard")}>Go to your dashboard</button>
             </p>
+          )}
+          {!me && (
+            <ResumeImport compact applyLabel="Fill the form for me" onApply={(p) => {
+              setF((x) => ({
+                ...x,
+                fullName: x.fullName || p.fullName,
+                phone: verified || x.phone ? x.phone : p.phone,
+                email: vEmail || x.email ? x.email : p.email,
+                city: x.city || p.city,
+                role: p.role && ROLES.includes(p.role) ? p.role : x.role,
+                experienceYears: p.experienceYears ?? x.experienceYears,
+                skills: [...new Set([...x.skills, ...p.skills])],
+              }));
+              pendingImport.save(p); // jobs, education etc. go into the resume once the profile exists
+            }} />
           )}
           <fieldset className="space-y-3">
             <legend className="mb-2 flex items-center gap-2 font-semibold"><Lock /> Private details</legend>
@@ -106,7 +123,7 @@ export default function Onboarding() {
           <p className="text-4xl">✓</p>
           <h2 className="text-xl font-semibold">Your profile is live</h2>
           <p className="text-slate-600">Employers can now see your anonymous preview. Your name and contact stay private.</p>
-          <p className="text-sm text-slate-600">Next: build your resume. No upload needed, just fill in education and jobs and attach certificates.</p>
+          <p className="text-sm text-slate-600">{pendingImport.peek() ? "Next: check your resume. We have filled in your jobs and education from your PDF." : "Next: build your resume. Fill in education and jobs (or upload your old resume PDF) and attach certificates."}</p>
           <div className="flex justify-center gap-2">
             <Button onClick={() => router.push("/candidate/resume")}>Build my resume</Button>
             <Button variant="secondary" onClick={() => router.push("/candidate/dashboard")}>Open dashboard</Button>
