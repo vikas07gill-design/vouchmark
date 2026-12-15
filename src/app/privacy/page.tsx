@@ -20,7 +20,7 @@ export default function Privacy() {
 
       <S n={2} title="Why we use it">
         <UL items={[
-          "To create and secure your account and send one-time login codes by email.",
+          "To create and secure your account and send one-time login codes by email, or by SMS when mobile login is offered.",
           "To show job seeker profiles to employers, run skill tests, assign salary slabs and verify documents you ask us to verify.",
           "To let employers browse profiles, unlock contact details, chat, schedule interviews and track joinings.",
           "To bill employers, issue invoices, send payment reminders and pay out joining coupons.",
