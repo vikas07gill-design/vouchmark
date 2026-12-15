@@ -28,7 +28,7 @@ export function candidateIssues(c: Candidate): Issue[] {
   if (!c.contact.email) add("email", "No email", "Add your email address");
   if (!c.city.trim()) add("city", "No city", "Add your city");
   if (c.status === "Untested" && !c.slot) add("test", "Skill interview not booked", "Book your free skill interview to get a verified badge");
-  if (c.experienceYears > 0 && !docs.some((m) => m.kind === "payslip")) add("payslip", "No salary slip", "Upload a recent salary slip (stays private) to get a Salary verified tick");
+  if (c.experienceYears > 0 && !docs.some((m) => m.kind === "payslip")) add("payslip", "No salary slip", "Upload a recent salary slip (stays private) to get a Payslip verified tick");
   if (c.experienceYears > 0 && !docs.some((m) => m.kind === "relieving" || m.kind === "experience" || m.kind === "joining")) add("letters", "No job letters", "Upload a joining, relieving or experience letter");
   const toCheck = docs.filter((m) => !m.verified && !m.sample && m.kind !== "photo").length;
   if (toCheck) add("verify", `${toCheck} document${toCheck > 1 ? "s" : ""} to check`, "");

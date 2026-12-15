@@ -27,7 +27,6 @@ export default function TalentPage() {
       .filter((c) => {
         if (!slab) return true;
         const s = SALARY_SLABS.find((x) => x.id === slab)!;
-        if (c.status === "Tested") return c.evaluation?.slabId === slab;
         return c.expectedSalary >= s.min && c.expectedSalary <= s.max;
       })
       .filter((c) => skills.every((s) => c.skills.includes(s)))
@@ -42,7 +41,7 @@ export default function TalentPage() {
   return (
     <div>
       <PageHeader eyebrow="Talent directory · Accounting & Finance" title="Find verified accountants"
-        sub={`Verified profiles show a badge, a locked salary slab and evaluator notes. Unverified profiles show self-declared skills. Mobile and email stay hidden until you unlock: ${inr(UNLOCK_FEE_VERIFIED)} verified, ${inr(UNLOCK_FEE_UNVERIFIED)} unverified, open for 30 days.`} />
+        sub={`Verified profiles show a badge, the market salary standard and evaluator notes. Unverified profiles show self-declared skills. Mobile and email stay hidden until you unlock: ${inr(UNLOCK_FEE_VERIFIED)} verified, ${inr(UNLOCK_FEE_UNVERIFIED)} unverified, open for 30 days.`} />
       {role === "company" && companyAccess !== "active" && (
         <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 border-amber-300 bg-amber-50">
           <p className="text-sm text-amber-900">
@@ -65,7 +64,7 @@ export default function TalentPage() {
           <Filter title="Badge tier">
             {BADGE_TIERS.map((t) => <Check key={t} label={t} on={tiers.includes(t)} onClick={() => setTiers(toggle(tiers, t))} />)}
           </Filter>
-          <Filter title="Salary slab">
+          <Filter title="Expected in-hand salary">
             <select className="w-full" value={slab} onChange={(e) => setSlab(e.target.value)}>
               <option value="">Any slab</option>
               {SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}{s.id === "s40" ? " ★ focus" : ""}</option>)}

@@ -35,7 +35,7 @@ export default function Onboarding() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader eyebrow="For accountants" title="Create your free profile"
-        sub="List yourself for free as an Untested profile, then book a live interview to earn a badge and a verified salary slab." />
+        sub="List yourself for free as an Untested profile, then book a live interview to earn a badge." />
       <ol className="mb-6 flex gap-2 text-sm">
         {["Your details", "Book interview", "Done"].map((s, i) => (
           <li key={s} className={cx("flex-1 rounded-lg px-3 py-2 font-medium", step === i + 1 ? "bg-slate-900 text-white" : step > i + 1 ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-500")}>
@@ -67,7 +67,7 @@ export default function Onboarding() {
               <Field label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}><RoleOptions current={f.role} /></select></Field>
               <Field label="City"><input value={f.city} onChange={(e) => set("city", e.target.value)} /></Field>
               <Field label="Years of experience"><input type="number" min={0} max={40} value={f.experienceYears} onChange={(e) => set("experienceYears", Number(e.target.value))} /></Field>
-              <Field label="Expected salary (₹ / month)"><input type="number" step={1000} min={10000} value={f.expectedSalary} onChange={(e) => set("expectedSalary", Number(e.target.value))} /></Field>
+              <Field label="Expected in-hand salary (₹ / month)"><input type="number" step={1000} min={0} value={f.expectedSalary} onChange={(e) => set("expectedSalary", Number(e.target.value))} /></Field>
             </div>
             <Field label="Tools & work you have done hands-on">
               <div className="flex flex-wrap gap-2">

@@ -30,7 +30,7 @@ export default function Profile() {
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Card>
-            <div className="flex flex-wrap items-center gap-2"><StatusPill status={c.status} />{tested && ev && <TierBadge tier={ev.tier} />}{salaryVerifiedOf(raw) && <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">₹ Salary verified</span>}</div>
+            <div className="flex flex-wrap items-center gap-2"><StatusPill status={c.status} />{tested && ev && <TierBadge tier={ev.tier} />}{salaryVerifiedOf(raw) && <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">₹ Payslip verified</span>}</div>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight">{c.displayName}</h1>
             <p className="mt-1 text-slate-500">{c.role} · {c.experienceYears} yrs experience · {c.city}</p>
             <div className="mt-4 flex flex-wrap gap-1.5">{c.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>
@@ -63,23 +63,15 @@ export default function Profile() {
           ) : (
             <Card className="border-dashed bg-slate-50">
               <h2 className="text-lg font-bold">Not tested yet</h2>
-              <p className="mt-2 text-sm text-slate-600">Skills above are self-declared. Ask us to test this profile and we&apos;ll prioritise their live interview. You&apos;ll see their badge, scores and salary slab once they pass.</p>
+              <p className="mt-2 text-sm text-slate-600">Skills above are self-declared. Ask us to test this profile and we&apos;ll prioritise their live interview. You&apos;ll see their badge, scores and market salary standard once they pass.</p>
             </Card>
           )}
         </div>
         <aside className="space-y-4">
           <Card className={tested ? "border-emerald-200" : ""}>
-            {tested && slab ? (
-              <>
-                <p className="text-xs font-semibold uppercase text-emerald-700">Verified salary slab</p>
-                <p className="mt-1 text-2xl font-extrabold text-emerald-900">{slab.label}</p>
-              </>
-            ) : (
-              <>
-                <p className="text-xs font-semibold uppercase text-slate-500">Expected salary (self-declared)</p>
-                <p className="mt-1 text-2xl font-extrabold">{inr(c.expectedSalary)} / month</p>
-              </>
-            )}
+            <p className="text-xs font-semibold uppercase text-slate-500">Expected in-hand salary</p>
+            <p className="mt-1 text-2xl font-extrabold">{inr(c.expectedSalary)} / month</p>
+            {tested && slab && <p className="mt-1 text-sm text-slate-500">Market standard for this profile: <b className="text-slate-700">{slab.label}</b>. Shown for reference only.</p>}
             <div className="mt-5 space-y-2">
               {role === "company" && !c.contact && (
                 <Button className="w-full" variant="gold" disabled={companyAccess !== "active"} onClick={() => setPaying(true)}>

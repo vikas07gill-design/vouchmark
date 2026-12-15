@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: `${BRAND} · Verified Accountants, Transparent Salaries`,
-  description: "Hire tested, badged accountants for GST, TDS, Tally, Busy and book closing. Every badge comes with a verified salary slab.",
+  description: "Hire tested, badged accountants for GST, TDS, Tally, Busy and book closing. Every badge comes with the market salary standard for reference.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

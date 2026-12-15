@@ -23,7 +23,7 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={c.status} />
             {tested && c.evaluation && <TierBadge tier={c.evaluation.tier} />}
-            {salaryVerifiedOf(c) && <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">₹ Salary verified</span>}
+            {salaryVerifiedOf(c) && <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">₹ Payslip verified</span>}
           </div>
           <Link href={`/talent/${c.id}`} className="mt-2 block font-semibold text-slate-900 hover:underline">{c.role}</Link>
           <p className="text-sm text-slate-500">
@@ -32,17 +32,11 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
         </div>
       </div>
 
-      {tested && slab ? (
-        <div className="rounded-xl bg-emerald-50 px-3 py-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Verified salary slab</p>
-          <p className="font-semibold text-emerald-900">{slab.label}</p>
-        </div>
-      ) : (
-        <div className="rounded-xl bg-slate-100 px-3 py-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Expected salary (self-declared)</p>
-          <p className="font-semibold text-slate-700">{inr(c.expectedSalary)} / month</p>
-        </div>
-      )}
+      <div className="rounded-xl bg-slate-100 px-3 py-2">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Expected in-hand salary</p>
+        <p className="font-semibold text-slate-800">{inr(c.expectedSalary)} / month</p>
+        {tested && slab && <p className="mt-0.5 text-xs text-slate-500">Market standard for this profile: {slab.label.replace(" / month", "")} (for reference)</p>}
+      </div>
 
       <div>
         <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{tested ? "Verified skills" : "Claimed skills (not verified)"}</p>

@@ -42,7 +42,7 @@ export default function SalaryGuide() {
   return (
     <div>
       <PageHeader eyebrow="Salary Guide · Accounting & Finance" title="What should an accounts or finance professional earn?"
-        sub="Pick a role, experience and skills to see the verified salary slab for that profile in India. Based on our evaluations and slab rules." />
+        sub="Pick a role, experience and skills to see the market standard salary for that profile in India. For reference only: each job seeker sets their own expected in-hand salary." />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         <Card className="space-y-6">
           <div>
@@ -67,7 +67,7 @@ export default function SalaryGuide() {
           <div className="rounded-3xl bg-slate-950 p-8 text-white">
             <p className="text-sm text-slate-400">{role} · {e.label} · {metro ? "Metro" : "Tier 2/3"}</p>
             <p className="mt-2 text-4xl font-extrabold text-amber-300">{slab.label.replace(" / month", "")}</p>
-            <p className="text-slate-400">per month · verified slab</p>
+            <p className="text-slate-400">per month · market standard (reference)</p>
             <div className="mt-6 flex gap-1.5">
               {SALARY_SLABS.map((s, i) => <div key={s.id} className={cx("h-2 flex-1 rounded-full", i === idx ? "bg-amber-400" : "bg-white/15")} />)}
             </div>

@@ -6,7 +6,7 @@ import { TierBadge } from "@/components/ui";
 
 const FAQ = [
   ["How is a candidate tested?", "A 45-minute live observation interview on video. The candidate shares their screen and works through real GST returns, TDS entries, Tally or Busy vouchers and a closing scenario while our evaluator scores them."],
-  ["What does the salary slab mean?", "After the interview we lock a monthly salary band that matches the candidate's proven skill. Employers and candidates both see it, so there is no haggling or surprise expectations."],
+  ["What does the salary standard mean?", "Each job seeker sets their own expected in-hand salary. After the interview we also show the market standard salary for that skill level, for reference only, so both sides know where the market is."],
   ["Why are mobile numbers and emails hidden?", "To protect candidates and keep hiring on the platform. Mobile number and email stay hidden on every profile, verified or unverified, until an employer pays to unlock that profile."],
   [`What do employers pay?`, `${inr(BROWSE_FEE)} a month to browse all profiles. Unlocking mobile and email costs ${inr(UNLOCK_FEE_VERIFIED)} for a verified profile or ${inr(UNLOCK_FEE_UNVERIFIED)} for an unverified one, and stays open for ${UNLOCK_DAYS} days. When someone joins you, a joining fee applies (${joiningFeeLabel(DEFAULT_JOINING_FEE)}, about one month's salary).`],
   ["What is the joining coupon?", `When you join a company through ${BRAND}, press "I Joined" on your dashboard. Once the company confirms and settles its joining fee, you get a ${inr(COUPON_VALUE)} movie or food coupon, paid out of that fee.`],
@@ -29,7 +29,7 @@ export default function Home() {
               Hire accountants who&apos;ve <span className="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">proved it.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-slate-300">
-              Every {BRAND} badge comes from a live test on real GST, TDS, Tally, Busy and book-closing work, with a verified salary slab attached.
+              Every {BRAND} badge comes from a live test on real GST, TDS, Tally, Busy and book-closing work, with the market salary standard shown for reference.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/login" className="rounded-full bg-amber-400 px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-300">Find verified accountants →</Link>
@@ -45,7 +45,7 @@ export default function Home() {
             <p className="mt-4 text-lg font-bold">Senior Accountant</p>
             <p className="text-sm text-slate-500">6 yrs · Gurugram · Tally, GST, TDS, Closing</p>
             <div className="mt-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Verified salary slab</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Market standard (reference)</p>
               <p className="text-2xl font-extrabold text-emerald-900">₹40k – ₹50k <span className="text-sm font-medium">/ month</span></p>
             </div>
             <div className="mt-4 space-y-2">
@@ -77,7 +77,7 @@ export default function Home() {
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {[
             ["1", "Accountant lists for free", "Experience, tools and expected salary. Shown to employers as an Unverified / Untested profile."],
-            ["2", "We test them live", "Real GST, TDS, Tally/Busy and closing tasks. They earn a Starting, Mid or Top badge and a locked salary slab."],
+            ["2", "We test them live", "Real GST, TDS, Tally/Busy and closing tasks. They earn a Starting, Mid or Top badge and see the market salary standard for their level."],
             ["3", "You shortlist and hire", `Browse for ${inr(BROWSE_FEE)}/month, unlock mobile and email for ${inr(UNLOCK_FEE_VERIFIED)} (verified) or ${inr(UNLOCK_FEE_UNVERIFIED)} (unverified), and hire.`],
           ].map(([n, t, d]) => (
             <div key={n} className="rounded-3xl bg-white p-7 ring-1 ring-slate-200">
@@ -98,7 +98,7 @@ export default function Home() {
         </div>
         <div className="rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 p-8 text-white">
           <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">✓ Tested &amp; Verified</span>
-          <h3 className="mt-4 text-xl font-bold">Badge, scores and salary slab</h3>
+          <h3 className="mt-4 text-xl font-bold">Badge, scores and market salary standard</h3>
           <p className="mt-2 text-sm text-emerald-50">Scored on 8 skills by a live evaluator, with notes on what they can do on their own. Unlock mobile and email for {inr(UNLOCK_FEE_VERIFIED)}, open {UNLOCK_DAYS} days.</p>
         </div>
       </section>

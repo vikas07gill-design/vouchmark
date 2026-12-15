@@ -66,7 +66,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
           ) : <p className="mt-2 text-sm text-slate-400">Contact via {BRAND}</p>}
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
             {ev ? <TierBadge tier={ev.tier} /> : <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-semibold">Not yet tested</span>}
-            {slab && <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 font-semibold text-emerald-300 ring-1 ring-emerald-400/30">Verified slab {slab.label}</span>}
+            {slab && <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 font-semibold text-emerald-300 ring-1 ring-emerald-400/30">Market standard {slab.label}</span>}
             {verified > 0 && <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-slate-900">✓ {verified} documents verified</span>}
           </div>
         </div>
@@ -79,7 +79,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
             <Fact k="Experience" v={`${c.experienceYears} years`} />
             <Fact k="Current role" v={current ? `${current.title}, ${current.company}` : c.role} />
             <Fact k="Location" v={c.city} />
-            <Fact k={slab ? "Verified salary" : "Expected salary"} v={slab ? slab.label.replace(" / month", "/mo") : `${inr(c.expectedSalary)}/mo`} />
+            <Fact k="Expected in-hand salary" v={`${inr(c.expectedSalary)}/mo`} />
             <Fact k="Notice period" v={r?.noticePeriod || "Not specified"} />
             <Fact k="Qualification" v={topEdu ? topEdu.degree : "—"} />
           </dl>
