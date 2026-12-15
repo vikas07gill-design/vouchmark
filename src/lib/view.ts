@@ -2,7 +2,7 @@
 import type { Candidate, Company, DbState, Role } from "./types";
 import { companyAccess, unlockActive } from "./engine";
 import { companyCanSeeDoc, salaryVerifiedOf } from "./privacy";
-import type { JoiningFee, MoneyOffer } from "./config";
+import type { JoiningFee, MoneyOffer, PlanCoupon } from "./config";
 
 export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
 export type Market = Pick<Candidate, "role" | "city" | "experienceYears" | "skills" | "status"> & { evaluation?: Pick<NonNullable<Candidate["evaluation"]>, "tier" | "slabId"> };
@@ -28,6 +28,8 @@ export type View = DbState & {
   /** Owner only: reminder emails of the last weeks, and whether SMTP is set up. */
   emailLog?: { at: string; to: string; subject: string; sent: boolean }[];
   emailReady?: boolean;
+  /** Owner only: discount codes for the company browsing plan. */
+  planCoupons?: PlanCoupon[];
   smsLogin?: boolean;
 };
 

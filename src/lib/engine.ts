@@ -4,7 +4,7 @@
 import type { Candidate, Company, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, JoinClaim, Offer, Payment, Requirement, Role, Seminar, ShortlistEntry } from "./types";
 import { isIdDoc } from "./types";
 import { mailsFor, maskContacts } from "./hiring";
-import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
+import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, couponDiscount, couponLabel, normCode, type PlanCoupon, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
 import { digits10 } from "./format";
 import { candidateIssues, companyIssues, fillTemplate, type Target } from "./profileCheck";
 
@@ -18,6 +18,8 @@ export type Ctx = {
   demo: boolean;
   /** Company joining fee rule set by the owner. */
   joiningFee?: JoiningFee;
+  /** Owner's discount codes for the browsing plan. Only the server knows them. */
+  coupons?: PlanCoupon[];
   now: string;
   today: string;
   uid: (prefix: string) => string;
@@ -45,7 +47,8 @@ export type Actions = {
   requestRetest: [id: string];
   toggleShortlist: [id: string];
   unlock: [id: string];
-  buyPlan: [];
+  /** Optional discount code. */
+  buyPlan: [coupon?: string];
   reportJoined: [hid: string, info: { joiningDate: string; monthlySalary: number; designation: string; coupon: "Movie" | "Food"; letterDocId?: string }];
   rejectJoinClaim: [hid: string, note: string];
   markHired: [id: string];
@@ -78,6 +81,21 @@ export type ActionName = keyof Actions;
 export type Result = { db: DbState; value?: unknown };
 
 // ---------- helpers ----------
+/** Companies that have used a discount code (one use per company). */
+export const couponUsers = (d: DbState, code: string) => new Set(d.payments.filter((p) => p.couponCode === code).map((p) => p.companyId));
+
+/** The owner's code if this company may use it today, otherwise a clear refusal. */
+export function checkCoupon(d: DbState, x: Ctx, companyId: string, raw: string): PlanCoupon {
+  const code = normCode(raw);
+  if (!x.coupons) deny("Couldn't check the code. Please try again.");
+  const c = x.coupons!.find((y) => y.code === code);
+  if (!code || !c || !c.active) deny("This code is not valid.");
+  if (c!.validTill && c!.validTill < x.today) deny("This code has expired.");
+  const users = couponUsers(d, c!.code);
+  if (users.has(companyId)) deny("You have already used this code.");
+  if (c!.maxUses > 0 && users.size >= c!.maxUses) deny("This code has been fully used.");
+  return c!;
+}
 const str = (v: unknown, max = 500) => (typeof v === "string" ? v.slice(0, max) : "");
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
@@ -315,15 +333,20 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     case "buyPlan": {
       const co = needCompany();
       if (!co.approved) deny("Your company is awaiting approval. You can buy the plan once it's approved.");
+      const code = normCode(a[0]);
+      const cp = code ? checkCoupon(d, x, co.id, code) : undefined;
+      const discount = cp ? couponDiscount(cp) : 0;
+      const amount = BROWSE_FEE - discount;
       const sub = co.subscription;
-      const running = sub && sub.end >= x.today && sub.amount > 0;
+      const running = sub && sub.end >= x.today && (sub.amount > 0 || !!sub.coupon);
       const start = running ? sub!.start : x.today;
       const end = addDays(running ? addDays(sub!.end, 1) : x.today, BROWSE_DAYS - 1);
+      const p = pay(x, co.id, "Subscription", amount, `Browsing plan, ${BROWSE_DAYS} days (to ${end})${cp ? ` · code ${cp.code} (${couponLabel(cp)})` : ""}`, true);
       return {
         db: {
           ...d,
-          companies: d.companies.map((c) => (c.id === co.id ? { ...c, subscription: { plan: "Browsing plan", amount: BROWSE_FEE, start, end, autoRenew: false } } : c)),
-          payments: [pay(x, co.id, "Subscription", BROWSE_FEE, `Browsing plan, ${BROWSE_DAYS} days (to ${end})`, true), ...d.payments],
+          companies: d.companies.map((c) => (c.id === co.id ? { ...c, subscription: { plan: "Browsing plan", amount, start, end, autoRenew: false, ...(cp ? { coupon: cp.code } : {}) } } : c)),
+          payments: [cp ? { ...p, listPrice: BROWSE_FEE, couponCode: cp.code, discount } : p, ...d.payments],
         },
       };
     }

@@ -101,3 +101,23 @@ export const DEFAULT_MONEY_OFFERS: MoneyOffer[] = [
   { id: "health", title: "Health insurance", partner: "", blurb: "Health cover for you and your family, on top of what your employer gives.", link: "", live: false },
 ];
 export const MONEY_OFFER_IDS = DEFAULT_MONEY_OFFERS.map((o) => o.id);
+
+// ---------- Discount codes for the company browsing plan ----------
+/** A discount code the owner creates. It works only on the browsing plan (the plan companies need to post jobs and browse). */
+export type PlanCoupon = {
+  code: string; // capital letters and digits, e.g. LAUNCH50
+  kind: "pct" | "flat"; // % off, or flat ₹ off
+  value: number;
+  /** Last day the code works (YYYY-MM-DD). Empty = no end date. */
+  validTill: string;
+  /** How many companies can use it. 0 = no limit. Each company can use a code once. */
+  maxUses: number;
+  active: boolean;
+  note: string;
+  createdAt: string;
+};
+export const normCode = (v: unknown) => (typeof v === "string" ? v.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 20) : "");
+/** Rupees off the plan price (never more than the price). */
+export const couponDiscount = (c: Pick<PlanCoupon, "kind" | "value">, price = BROWSE_FEE) =>
+  Math.min(price, Math.max(0, Math.round(c.kind === "pct" ? (price * Math.min(100, c.value)) / 100 : c.value)));
+export const couponLabel = (c: Pick<PlanCoupon, "kind" | "value">) => (c.kind === "pct" ? `${c.value}% off` : `₹${c.value.toLocaleString("en-IN")} off`);
