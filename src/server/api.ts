@@ -3,7 +3,7 @@ import type { DbState } from "@/lib/types";
 import { makeCtx } from "@/lib/engine";
 import { demoAccountsOf, marketOf, scopeFor, type View } from "@/lib/view";
 import { todayISO } from "@/lib/format";
-import { currentSession, emailReady, type SessionRec } from "./auth";
+import { currentSession, emailReady, smsReady, type SessionRec } from "./auth";
 import { emailLog } from "./reminders";
 import { demoMode, joiningFeeRule, loadState, storageName } from "./storage";
 
@@ -20,6 +20,7 @@ export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<V
     pendingEmail: s && !s.id ? s.email : undefined,
     storage: await storageName(),
     emailReady: s?.role === "owner" ? emailReady() : undefined,
+    smsLogin: smsReady() || demo, // mobile-number login is offered only once an SMS provider is set up
     joiningFee: await joiningFeeRule(),
     emailLog: s?.role === "owner" ? await emailLog() : undefined,
   };

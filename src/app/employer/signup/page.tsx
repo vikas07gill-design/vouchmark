@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { Button, Card, PageHeader } from "@/components/ui";
 
-// Employer registration. Opens after the work mobile number is verified by a one-time code.
+// Employer registration. Opens after the work email (or mobile) is verified by a one-time code.
 // New employers wait for the owner's approval before they can unlock profiles or post jobs.
 export default function EmployerSignup() {
   const router = useRouter();
