@@ -3,7 +3,7 @@ import { sharePath } from "@/lib/format";
 import type { Candidate, DocMeta, Skill } from "@/lib/types";
 import { DOC_LABELS, SCORE_LABELS, type ScoreKey } from "@/lib/types";
 import { slabById, BRAND, DOMAIN } from "@/lib/config";
-import { inr } from "@/lib/format";
+import { inr, toPoints } from "@/lib/format";
 import { DocChip, useDocUrl } from "./Docs";
 import { TierBadge, cx } from "./ui";
 
@@ -128,7 +128,11 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
                   </div>
                   <p className="text-sm font-medium text-slate-600">{j.company}</p>
                   {j.verifiedBy && <p className="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">✓ Employment verified · {j.verifiedBy}</p>}
-                  {j.duties && <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">{j.duties}</p>}
+                  {toPoints(j.duties).length > 0 && (
+                    <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600 marker:text-amber-500">
+                      {toPoints(j.duties).map((p, i) => <li key={i}>{p}</li>)}
+                    </ul>
+                  )}
                   <div className="mt-2 flex flex-wrap gap-2">{(["joining", "experience", "relieving", "payslip"] as const).map((k) => docLine(j.docIds[k]))}</div>
                 </li>
               ))}
