@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import type { Role } from "@/lib/types";
 import { BRAND } from "@/lib/config";
 import { homeFor } from "@/components/RoleGate";
+import { LogoMark } from "@/components/Nav";
 import { cx } from "@/components/ui";
 
 type Side = "job" | "hire";
@@ -71,7 +72,7 @@ export default function Login() {
         <div className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-orange-600/20 blur-3xl" />
         <div className="relative flex h-full flex-col">
           <p className="flex items-center gap-2 text-lg font-extrabold">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500">{BRAND[0]}</span>{BRAND}
+            <LogoMark />{BRAND}
           </p>
           <h1 className="mt-12 text-4xl font-extrabold leading-tight">
             {side === "job" ? <>Get hired for<br />what you can <span className="text-amber-400">prove.</span></> : <>Hire people who&apos;ve<br />already <span className="text-amber-400">proved it.</span></>}
