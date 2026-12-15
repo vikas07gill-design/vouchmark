@@ -117,6 +117,11 @@ export type Resume = {
   certifications: string[];
   languages: string[];
   noticePeriod?: string;
+  /** One line under the name, e.g. "Finance Head | FP&A | Statutory Compliance". */
+  headline?: string;
+  openToRelocate?: boolean;
+  /** Free skills beyond the fixed accounting list, e.g. "SAP S/4HANA", "FP&A", "IFC". */
+  competencies?: string[];
   showContact?: boolean; // show phone & email on the public share link
   docs: Record<string, DocMeta>;
 };

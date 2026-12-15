@@ -60,7 +60,8 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
         <div className="flex-1">
           <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{c.contact.fullName}</h2>
           <p className="mt-1 text-lg text-amber-300">{c.role}</p>
-          <p className="text-sm text-slate-400">{c.city} · {c.experienceYears} years experience</p>
+          {r?.headline && <p className="mt-0.5 text-sm font-medium text-slate-200">{r.headline}</p>}
+          <p className="text-sm text-slate-400">{c.city} · {c.experienceYears} years experience{r?.openToRelocate && " · Open to relocation"}</p>
           {showContact ? (
             <p className="mt-2 text-sm text-slate-300">📞 {c.contact.phone} · ✉️ {c.contact.email}</p>
           ) : <p className="mt-2 text-sm text-slate-400">Contact via {BRAND}</p>}
@@ -78,7 +79,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Fact k="Experience" v={`${c.experienceYears} years`} />
             <Fact k="Current role" v={current ? `${current.title}, ${current.company}` : c.role} />
-            <Fact k="Location" v={c.city} />
+            <Fact k="Location" v={r?.openToRelocate ? `${c.city} · open to relocation` : c.city} />
             <Fact k="Expected in-hand salary" v={`${inr(c.expectedSalary)}/mo`} />
             <Fact k="Notice period" v={r?.noticePeriod || "Not specified"} />
             <Fact k="Qualification" v={topEdu ? topEdu.degree : "—"} />
@@ -92,6 +93,11 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
         )}
 
         <Section n={3} title="Skills">
+          {r?.competencies && r.competencies.length > 0 && (
+            <div className="mb-3 flex flex-wrap gap-2">
+              {r.competencies.map((x) => <span key={x} className="rounded-full bg-slate-900 px-3 py-1 text-sm font-medium text-white">{x}</span>)}
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-3">
             {GROUPS.map(([g, list]) => {
               const has = list.filter((s) => c.skills.includes(s));
@@ -130,7 +136,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
                   {j.verifiedBy && <p className="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">✓ Employment verified · {j.verifiedBy}</p>}
                   {toPoints(j.duties).length > 0 && (
                     <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600 marker:text-amber-500">
-                      {toPoints(j.duties).map((p, i) => <li key={i}>{p}</li>)}
+                      {toPoints(j.duties).map((p, i) => <li key={i}><Point text={p} /></li>)}
                     </ul>
                   )}
                   <div className="mt-2 flex flex-wrap gap-2">{(["joining", "experience", "relieving", "payslip"] as const).map((k) => docLine(j.docIds[k]))}</div>
@@ -215,4 +221,10 @@ function Fact({ k, v }: { k: string; v: string }) {
       <dd className="mt-0.5 text-sm font-semibold text-slate-900">{v}</dd>
     </div>
   );
+}
+/** "Budgeting & Forecasting: Led the annual budget" shows its label in bold. */
+function Point({ text }: { text: string }) {
+  const m = text.match(/^([^:]{3,45}):\s+(.+)$/);
+  if (!m || /\d$/.test(m[1])) return <>{text}</>;
+  return <><b className="font-semibold text-slate-800">{m[1]}:</b> {m[2]}</>;
 }
