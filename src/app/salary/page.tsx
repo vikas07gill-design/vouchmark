@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
+import { RoleOptions } from "@/components/RoleOptions";
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { SALARY_SLABS } from "@/lib/config";
+import { roleLevel } from "@/lib/roles";
 import type { Skill } from "@/lib/types";
 import { Card, PageHeader, TierBadge, cx } from "@/components/ui";
 
-const ROLES = ["Accounts Executive", "Accountant", "Senior Accountant", "Accounts Manager"];
 const EXP = [
   { id: "0-2", label: "0–2 yrs", min: 0, max: 2, base: 0 },
   { id: "2-4", label: "2–4 yrs", min: 2, max: 4, base: 1 },
@@ -24,9 +25,12 @@ export default function SalaryGuide() {
   const [skills, setSkills] = useState<Skill[]>(["Tally", "GST", "TDS"]);
 
   const e = EXP.find((x) => x.id === exp)!;
-  const roleBump = role === "Senior Accountant" || role === "Accounts Manager" ? 1 : role === "Accounts Executive" ? -1 : 0;
+  const level = roleLevel(role);
   const skillBump = PREMIUM.every((s) => skills.includes(s)) ? 1 : 0;
-  const idx = Math.max(0, Math.min(SALARY_SLABS.length - 1, e.base + roleBump + skillBump - (metro ? 0 : 1)));
+  // Accounts roles stay within ₹20k–₹65k; manager and leadership roles reach the higher slabs.
+  const top = level <= 2 ? SALARY_SLABS.findIndex((s) => s.id === "s50") : SALARY_SLABS.length - 1;
+  const idx = Math.max(0, Math.min(top, e.base + level - 1 + skillBump - (metro ? 0 : 1)));
+  const isLast = idx === SALARY_SLABS.length - 1;
   const slab = SALARY_SLABS[idx];
 
   const peers = useMemo(
@@ -37,11 +41,14 @@ export default function SalaryGuide() {
 
   return (
     <div>
-      <PageHeader eyebrow="Salary Guide · Accounting & Finance" title="What should an accountant earn?"
+      <PageHeader eyebrow="Salary Guide · Accounting & Finance" title="What should an accounts or finance professional earn?"
         sub="Pick a role, experience and skills to see the verified salary slab for that profile in India. Based on our evaluations and slab rules." />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         <Card className="space-y-6">
-          <Choice label="Role" opts={ROLES} value={role} onChange={setRole} />
+          <div>
+            <p className="mb-2 text-sm font-semibold text-slate-700">Role</p>
+            <select value={role} onChange={(ev) => setRole(ev.target.value)} className="block w-full"><RoleOptions current={role} /></select>
+          </div>
           <Choice label="Experience" opts={EXP.map((x) => x.label)} value={e.label} onChange={(l) => setExp(EXP.find((x) => x.label === l)!.id)} />
           <Choice label="City type" opts={["Metro / Tier 1", "Tier 2 / 3"]} value={metro ? "Metro / Tier 1" : "Tier 2 / 3"} onChange={(v) => setMetro(v.startsWith("Metro"))} />
           <div>
@@ -64,8 +71,8 @@ export default function SalaryGuide() {
             <div className="mt-6 flex gap-1.5">
               {SALARY_SLABS.map((s, i) => <div key={s.id} className={cx("h-2 flex-1 rounded-full", i === idx ? "bg-amber-400" : "bg-white/15")} />)}
             </div>
-            <div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>₹20k</span><span>₹65k</span></div>
-            <p className="mt-6 text-sm text-slate-300">Annual CTC ≈ <b className="text-white">₹{((slab.min * 12) / 100000).toFixed(1)}–{((slab.max * 12) / 100000).toFixed(1)} lakh</b></p>
+            <div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>₹20k</span><span>₹4L+</span></div>
+            <p className="mt-6 text-sm text-slate-300">Annual CTC ≈ <b className="text-white">{isLast ? `₹${(slab.min * 12) / 100000}+ lakh` : `₹${((slab.min * 12) / 100000).toFixed(1)}–${((slab.max * 12) / 100000).toFixed(1)} lakh`}</b></p>
           </div>
           <Card>
             <div className="flex items-center justify-between">
@@ -88,7 +95,7 @@ export default function SalaryGuide() {
 
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         {tierCounts.map(([t, list]) => {
-          const avg = list.length ? Math.round(list.reduce((a, c) => { const s = SALARY_SLABS.find((x) => x.id === c.evaluation?.slabId)!; return a + (s.min + s.max) / 2; }, 0) / list.length / 1000) : 0;
+          const avg = list.length ? Math.round(list.reduce((a, c) => { const s = SALARY_SLABS.find((x) => x.id === c.evaluation?.slabId)!; return a + (s.id === "s400" ? s.min : (s.min + s.max) / 2); }, 0) / list.length / 1000) : 0;
           return (
             <Card key={t}>
               <TierBadge tier={t} />

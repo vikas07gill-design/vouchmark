@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { RoleOptions } from "@/components/RoleOptions";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { SALARY_SLABS, courseById, slabById, BRAND } from "@/lib/config";
@@ -368,7 +369,7 @@ function EditProfile({ c, onSave }: { c: Candidate; onSave: (p: Partial<Candidat
     <Card className="space-y-4">
       <h2 className="text-lg font-bold">Edit profile</h2>
       <div className="grid gap-3 sm:grid-cols-3">
-        <L label="Role"><select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{["Accounts Executive", "Accountant", "Senior Accountant", "Accounts Manager"].map((r) => <option key={r}>{r}</option>)}</select></L>
+        <L label="Role"><select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><RoleOptions current={f.role} /></select></L>
         <L label="City"><input value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></L>
         <L label="Experience (yrs)"><input type="number" value={f.experienceYears} onChange={(e) => setF({ ...f, experienceYears: Number(e.target.value) })} /></L>
         <L label="Expected salary (₹/mo)"><input type="number" step={1000} value={f.expectedSalary} onChange={(e) => setF({ ...f, expectedSalary: Number(e.target.value) })} /></L>

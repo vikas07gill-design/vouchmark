@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { RoleOptions } from "@/components/RoleOptions";
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { toPublic } from "@/lib/privacy";
@@ -49,7 +50,7 @@ export default function PostRequirement() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <F label="Company / CA firm"><input value={f.company} readOnly className="bg-slate-50" /></F>
                 <F label="City"><input value={f.city} onChange={(e) => set("city", e.target.value)} /></F>
-                <F label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}>{["Accounts Executive", "Accountant", "Senior Accountant", "Accounts Manager"].map((r) => <option key={r}>{r}</option>)}</select></F>
+                <F label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}><RoleOptions current={f.role} /></select></F>
                 <F label="Openings"><input type="number" min={1} max={20} value={f.openings} onChange={(e) => set("openings", Number(e.target.value))} /></F>
                 <F label="Budget (salary slab)"><select value={f.slabId} onChange={(e) => set("slabId", e.target.value)}>{SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></F>
                 <F label="Minimum badge"><select value={f.tier} onChange={(e) => set("tier", e.target.value as BadgeTier | "Any")}><option>Any</option>{BADGE_TIERS.map((t) => <option key={t}>{t}</option>)}</select></F>

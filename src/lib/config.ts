@@ -32,6 +32,10 @@ export const SALARY_SLABS: SalarySlab[] = [
   { id: "s30", min: 30000, max: 40000, label: "₹30,000 – ₹40,000 / month" },
   { id: "s40", min: 40000, max: 50000, label: "₹40,000 – ₹50,000 / month" },
   { id: "s50", min: 50000, max: 65000, label: "₹50,000 – ₹65,000 / month" },
+  { id: "s65", min: 65000, max: 100000, label: "₹65,000 – ₹1,00,000 / month" },
+  { id: "s100", min: 100000, max: 200000, label: "₹1,00,000 – ₹2,00,000 / month" },
+  { id: "s200", min: 200000, max: 400000, label: "₹2,00,000 – ₹4,00,000 / month" },
+  { id: "s400", min: 400000, max: 100000000, label: "₹4,00,000+ / month" },
 ];
 export const slabById = (id?: string) => SALARY_SLABS.find((s) => s.id === id);
 
