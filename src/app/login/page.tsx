@@ -106,9 +106,9 @@ export default function Login() {
           <>
             <div className="mt-6 flex items-center justify-between">
               <label className="text-sm font-semibold text-slate-700">{method === "email" ? (side === "job" ? "Email ID" : "Work email ID") : side === "job" ? "Mobile number" : "Work mobile number"}</label>
-              <button className="text-xs font-semibold text-slate-500 underline" onClick={() => { setMethod(method === "email" ? "phone" : "email"); setMsg(""); }}>
+              {(db.smsLogin || method === "phone") && <button className="text-xs font-semibold text-slate-500 underline" onClick={() => { setMethod(method === "email" ? "phone" : "email"); setMsg(""); }}>
                 {method === "email" ? "Use mobile number instead" : "Use email ID instead"}
-              </button>
+              </button>}
             </div>
             {method === "email" ? (
               <input type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)}

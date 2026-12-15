@@ -20,7 +20,7 @@ export default function Terms() {
       <S n={2} title="Accounts">
         <UL items={[
           "You must be at least 18 years old and able to enter a binding contract under Indian law.",
-          "You sign in with a one-time code sent to your email or mobile. Keep access to that email and mobile secure; you are responsible for activity on your account.",
+          "You sign in with a one-time code sent to your email, or to your mobile when mobile login is offered. Keep access to them secure; you are responsible for activity on your account.",
           "Give true, current information. Employers must register with their real business name and, where they have one, their GSTIN.",
           "One person or business, one account. We may suspend accounts that are fake, duplicated or misused.",
         ]} />

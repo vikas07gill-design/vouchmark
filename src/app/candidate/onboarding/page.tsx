@@ -26,7 +26,7 @@ export default function Onboarding() {
     if (verified) setF((x) => ({ ...x, phone: `+91 ${verified}` }));
     if (vEmail) setF((x) => ({ ...x, email: vEmail }));
   }, [verified, vEmail]);
-  // A profile needs a mobile number verified by a one-time code (sample-data mode excepted).
+  // A profile needs a verified email or mobile (one-time code login; sample-data mode excepted).
   useEffect(() => {
     if (ready && !me && !verified && !vEmail && !db.demoMode && step === 1) router.replace("/login?next=/candidate/onboarding");
   }, [ready, me, verified, vEmail, db.demoMode, step, router]);

@@ -28,6 +28,7 @@ export type View = DbState & {
   /** Owner only: reminder emails of the last weeks, and whether SMTP is set up. */
   emailLog?: { at: string; to: string; subject: string; sent: boolean }[];
   emailReady?: boolean;
+  smsLogin?: boolean;
 };
 
 const DEMO_SEEKERS = ["vm101", "vm102", "vm104", "vm111"];

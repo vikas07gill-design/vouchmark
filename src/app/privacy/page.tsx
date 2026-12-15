@@ -12,7 +12,7 @@ export default function Privacy() {
       intro={<p>{BRAND} ({DOMAIN}) is run by <L k="businessName" /> (&quot;{BRAND}&quot;, &quot;we&quot;, &quot;us&quot;). This policy explains what personal data we collect from job seekers and employers, why, who we share it with, and the rights you have under India&apos;s Digital Personal Data Protection Act, 2023 (&quot;DPDP Act&quot;) and the Information Technology Act, 2000 and its rules. By creating an account you give us your consent to process your data as described here.</p>}
     >
       <S n={1} title="Data we collect">
-        <p><b>Everyone:</b> name, email address, mobile number (optional at login), login codes and session cookies, and basic technical data such as IP address, browser and pages visited.</p>
+        <p><b>Everyone:</b> name, email address, mobile number, login codes and session cookies, and basic technical data such as IP address, browser and pages visited.</p>
         <p><b>Job seekers:</b> profile and resume details (experience, education, skills, current and expected salary, location, notice period), a passport-style photo, skill-test scores and the salary slab we assign, interview slots, chat messages with employers, &quot;I Joined&quot; records, and any documents you upload to My Documents (for example payslips, Form 16, certificates, joining and relieving letters).</p>
         <p><b>Employers:</b> company name, contact person, GSTIN and billing address, jobs posted, profiles browsed and unlocked, hiring-board notes, chat messages, invoices and payment records.</p>
         <p><b>Payments:</b> we keep a record of each payment (amount, date, invoice). Once online payments are switched on, card, UPI and net-banking details are collected and processed by our payment gateway (Razorpay), not by us. We never store your full card number, CVV or UPI PIN.</p>
@@ -20,7 +20,7 @@ export default function Privacy() {
 
       <S n={2} title="Why we use it">
         <UL items={[
-          "To create and secure your account and send one-time login codes by email or SMS.",
+          "To create and secure your account and send one-time login codes by email, or by SMS when mobile login is offered.",
           "To show job seeker profiles to employers, run skill tests, assign salary slabs and verify documents you ask us to verify.",
           "To let employers browse profiles, unlock contact details, chat, schedule interviews and track joinings.",
           "To bill employers, issue invoices, send payment reminders and pay out joining coupons.",
