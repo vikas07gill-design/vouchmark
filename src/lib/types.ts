@@ -122,6 +122,8 @@ export type Resume = {
   openToRelocate?: boolean;
   /** Free skills beyond the fixed accounting list, e.g. "SAP S/4HANA", "FP&A", "IFC". */
   competencies?: string[];
+  /** YYYY-MM-DD of the last change, shown to the job seeker. */
+  updatedAt?: string;
   showContact?: boolean; // show phone & email on the public share link
   docs: Record<string, DocMeta>;
 };

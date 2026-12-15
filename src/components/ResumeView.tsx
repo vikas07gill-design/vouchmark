@@ -128,11 +128,11 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
               {[...r.jobs].sort((a, b) => b.from.localeCompare(a.from)).map((j) => (
                 <li key={j.id} className="relative">
                   <span className={cx("absolute -left-[33px] top-1 h-4 w-4 rounded-full ring-4 ring-white", j.to ? "bg-slate-300" : "bg-amber-500")} />
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-bold text-slate-900">{j.title}</p>
+                  <p className="text-lg font-extrabold leading-snug text-slate-900">{j.company}</p>
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <p className="text-sm font-semibold text-amber-700">{j.title}</p>
                     <p className="text-xs font-medium text-slate-500">{ym(j.from)} – {ym(j.to)} · {duration(j.from, j.to)}</p>
                   </div>
-                  <p className="text-sm font-medium text-slate-600">{j.company}</p>
                   {j.verifiedBy && <p className="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">✓ Employment verified · {j.verifiedBy}</p>}
                   {toPoints(j.duties).length > 0 && (
                     <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600 marker:text-amber-500">
