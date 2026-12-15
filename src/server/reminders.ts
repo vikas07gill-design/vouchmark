@@ -24,7 +24,7 @@ export async function runDailyReminders(today = todayISO()) {
 
     for (const co of d.companies.filter((c) => c.approved && c.email)) {
       const sub = co.subscription;
-      if (sub && sub.amount > 0) {
+      if (sub && (sub.amount > 0 || sub.coupon)) { // free months from a 100% coupon get reminders too
         const n = inDays(today, sub.end);
         if (WHEN.includes(n)) mails.push({ to: co.email, subject: `Your ${BRAND} browsing plan ends ${when(n)}`, text: `Hello ${co.contactName || co.name},\n\nYour browsing plan ends on ${sub.end}. Renew on the Billing page to keep browsing and unlocking profiles:\n${link}/employer/billing-and-unlocks\n\n${BRAND}` });
       }
