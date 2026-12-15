@@ -28,7 +28,7 @@ export const shareOpen = (m: DocMeta, companyId: string, today: string) => !!m.s
  * unlocked verified profile) every document the job seeker hasn't marked private.
  * Aadhaar, PAN and other ID proofs are never opened by an unlock: only by an explicit share. */
 export function companyCanSeeDoc(c: Candidate, m: DocMeta, companyId: string, unlocked: boolean, today: string) {
-  return m.id === c.resume?.photoDocId || shareOpen(m, companyId, today) || (unlocked && c.status === "Tested" && !m.private && !isIdDoc(m.kind));
+  return (m.kind === "photo" && m.id === c.resume?.photoDocId) || shareOpen(m, companyId, today) || (unlocked && c.status === "Tested" && !m.private && !isIdDoc(m.kind));
 }
 
 /** A salary slip checked by our team. */

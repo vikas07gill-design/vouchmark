@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { addDays } from "@/lib/engine";
 import { salaryVerifiedOf, shareOpen } from "@/lib/privacy";
@@ -28,20 +28,28 @@ const HINT: Partial<Record<DocKind, string>> = {
 
 export default function MyDocuments() {
   const { ready, me, db, updateCandidate } = useStore();
+  // Latest resume, so uploads that finish at the same time don't overwrite each other.
+  const latest = useRef<Resume>(EMPTY);
   if (!ready || !me) return null;
   const r = me.resume ?? EMPTY;
+  latest.current = r;
   const today = todayISO();
-  const saveResume = (next: Resume) => updateCandidate(me.id, { resume: next });
-  const save = (docs: Record<string, DocMeta>) => saveResume({ ...r, docs });
-  const patchDoc = (id: string, p: Partial<DocMeta>) => save({ ...r.docs, [id]: { ...r.docs[id], ...p } });
+  const saveResume = (next: (cur: Resume) => Resume) => {
+    latest.current = next(latest.current);
+    updateCandidate(me.id, { resume: latest.current });
+  };
+  const addDoc = (m: DocMeta) => saveResume((cur) => ({ ...cur, docs: { ...cur.docs, [m.id]: m } }));
+  const patchDoc = (id: string, p: Partial<DocMeta>) => saveResume((cur) => ({ ...cur, docs: { ...cur.docs, [id]: { ...cur.docs[id], ...p } } }));
   /** Delete a document and unlink it from any job or degree that points at it. */
   const removeDoc = (id: string) => {
-    const docs = { ...r.docs };
-    delete docs[id];
-    saveResume({
-      ...r, docs,
-      jobs: r.jobs.map((j) => ({ ...j, docIds: Object.fromEntries(Object.entries(j.docIds).filter(([, v]) => v !== id)) })),
-      education: r.education.map((e) => (e.certDocId === id ? { ...e, certDocId: undefined } : e)),
+    saveResume((cur) => {
+      const docs = { ...cur.docs };
+      delete docs[id];
+      return {
+      ...cur, docs,
+      jobs: cur.jobs.map((j) => ({ ...j, docIds: Object.fromEntries(Object.entries(j.docIds).filter(([, v]) => v !== id)) })),
+      education: cur.education.map((e) => (e.certDocId === id ? { ...e, certDocId: undefined } : e)),
+      };
     });
   };
   const jobOf = (docId: string) => r.jobs.find((j) => Object.values(j.docIds).includes(docId));
@@ -78,7 +86,7 @@ export default function MyDocuments() {
               <div key={kind} className="space-y-2 rounded-2xl border border-slate-200 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold">{DOC_LABELS[kind]}</p>
-                  {have.length === 0 && <DocUpload kind={kind} label="Upload" onUploaded={(m) => save({ ...r.docs, [m.id]: { ...m, private: true } })} />}
+                  {have.length === 0 && <DocUpload kind={kind} label="Upload" onUploaded={(m) => addDoc({ ...m, private: true })} />}
                 </div>
                 {ID_HINT[kind] && have.length === 0 && <p className="text-xs text-slate-500">{ID_HINT[kind]}</p>}
                 {have.map((m) => (
@@ -99,7 +107,7 @@ export default function MyDocuments() {
             <Card key={kind} className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-bold">📁 {DOC_LABELS[kind]} <span className="text-sm font-normal text-slate-400">({inFolder.length})</span></h2>
-                <DocUpload kind={kind} label="Upload" onUploaded={(m) => save({ ...r.docs, [m.id]: { ...m, private: kind === "payslip" || kind === "form16" } })} />
+                <DocUpload kind={kind} label="Upload" onUploaded={(m) => addDoc({ ...m, private: kind === "payslip" || kind === "form16" })} />
               </div>
               {HINT[kind] && <p className="text-xs text-slate-500">{HINT[kind]}</p>}
               {inFolder.length === 0 && <p className="text-sm text-slate-400">Nothing here yet.</p>}
@@ -166,7 +174,7 @@ function DocRow({ m, today, companies, job, lockPrivate, onPatch, onRemove }: Ro
 /** Past jobs, newest first. Adding a job opens its document slots right away; every slot is optional. */
 function WorkExperience({ r, today, companies, onSave, onPatch, onRemove }: {
   r: Resume; today: string; companies: [string, string][];
-  onSave: (r: Resume) => void; onPatch: (id: string, p: Partial<DocMeta>) => void; onRemove: (id: string) => void;
+  onSave: (next: (cur: Resume) => Resume) => void; onPatch: (id: string, p: Partial<DocMeta>) => void; onRemove: (id: string) => void;
 }) {
   const blank = { company: "", title: "", from: "", to: "" };
   const [draft, setDraft] = useState<typeof blank | null>(null);
@@ -177,12 +185,12 @@ function WorkExperience({ r, today, companies, onSave, onPatch, onRemove }: {
   const addJob = () => {
     if (!draft) return;
     const job: Job = { id: uid("job"), company: draft.company.trim(), title: draft.title.trim(), from: draft.from, to: draft.to, duties: "", docIds: {} };
-    onSave({ ...r, jobs: [...r.jobs, job] });
+    onSave((cur) => ({ ...cur, jobs: [...cur.jobs, job] }));
     setDraft(null);
     setOpen(job.id);
   };
   const attach = (j: Job, kind: (typeof JOB_DOC_KINDS)[number], m: DocMeta) =>
-    onSave({ ...r, docs: { ...r.docs, [m.id]: { ...m, private: kind === "payslip" } }, jobs: r.jobs.map((x) => (x.id === j.id ? { ...x, docIds: { ...x.docIds, [kind]: m.id } } : x)) });
+    onSave((cur) => ({ ...cur, docs: { ...cur.docs, [m.id]: { ...m, private: kind === "payslip" } }, jobs: cur.jobs.map((x) => (x.id === j.id ? { ...x, docIds: { ...x.docIds, [kind]: m.id } } : x)) }));
 
   return (
     <Card className="space-y-4">

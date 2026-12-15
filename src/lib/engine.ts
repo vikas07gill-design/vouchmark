@@ -195,7 +195,9 @@ function cleanSelfPatch(c: Candidate, p: Partial<Candidate>): Partial<Candidate>
     }]));
     const keepVerified = new Set((c.resume?.jobs ?? []).filter((j) => j.verifiedBy).map((j) => j.id));
     const jobs = (p.resume.jobs ?? []).map((j) => (keepVerified.has(j.id) ? { ...j, verifiedBy: c.resume!.jobs.find((o) => o.id === j.id)!.verifiedBy } : { ...j, verifiedBy: undefined }));
-    out.resume = { ...p.resume, docs, jobs };
+    // The profile photo is public, so it may only point at an actual photo (never an ID card).
+    const photoDocId = p.resume.photoDocId && docs[p.resume.photoDocId]?.kind === "photo" ? p.resume.photoDocId : undefined;
+    out.resume = { ...p.resume, docs, jobs, photoDocId };
   }
   return out;
 }
