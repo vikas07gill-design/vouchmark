@@ -115,6 +115,8 @@ export type PlanCoupon = {
   active: boolean;
   note: string;
   createdAt: string;
+  /** Specific code: only this company can use it. Empty = general code for all companies. */
+  companyId?: string;
 };
 export const normCode = (v: unknown) => (typeof v === "string" ? v.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 20) : "");
 /** Rupees off the plan price (never more than the price). */

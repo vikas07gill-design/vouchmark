@@ -21,7 +21,8 @@ export async function POST(req: Request) {
       if (!(value > 0) || (kind === "pct" && value > 100) || (kind === "flat" && value > 1000000)) return fail(`${code}: enter a discount above 0${kind === "pct" ? " and up to 100%" : ""}.`);
       const validTill = typeof c.validTill === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.validTill) ? c.validTill : "";
       const maxUses = Math.max(0, Math.floor(Number(c.maxUses) || 0));
-      next.push({ code, kind, value, validTill, maxUses, active: c.active !== false, note: typeof c.note === "string" ? c.note.trim().slice(0, 120) : "", createdAt: typeof c.createdAt === "string" && c.createdAt ? c.createdAt.slice(0, 10) : todayISO() });
+      const companyId = typeof c.companyId === "string" && c.companyId ? c.companyId.slice(0, 40) : undefined;
+      next.push({ ...(companyId ? { companyId } : {}), code, kind, value, validTill, maxUses: companyId ? 1 : maxUses, active: c.active !== false, note: typeof c.note === "string" ? c.note.trim().slice(0, 120) : "", createdAt: typeof c.createdAt === "string" && c.createdAt ? c.createdAt.slice(0, 10) : todayISO() });
     }
     await setRecord("setting", "plan_coupons", next);
     return json({ ok: true, view: await viewFor(s) });

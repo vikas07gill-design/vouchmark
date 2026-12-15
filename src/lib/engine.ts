@@ -89,7 +89,7 @@ export function checkCoupon(d: DbState, x: Ctx, companyId: string, raw: string):
   const code = normCode(raw);
   if (!x.coupons) deny("Couldn't check the code. Please try again.");
   const c = x.coupons!.find((y) => y.code === code);
-  if (!code || !c || !c.active) deny("This code is not valid.");
+  if (!code || !c || !c.active || (c.companyId && c.companyId !== companyId)) deny("This code is not valid.");
   if (c!.validTill && c!.validTill < x.today) deny("This code has expired.");
   const users = couponUsers(d, c!.code);
   if (users.has(companyId)) deny("You have already used this code.");
