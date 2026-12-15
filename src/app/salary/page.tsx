@@ -95,7 +95,7 @@ export default function SalaryGuide() {
 
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         {tierCounts.map(([t, list]) => {
-          const avg = list.length ? Math.round(list.reduce((a, c) => { const s = SALARY_SLABS.find((x) => x.id === c.evaluation?.slabId)!; return a + (s.min + s.max) / 2; }, 0) / list.length / 1000) : 0;
+          const avg = list.length ? Math.round(list.reduce((a, c) => { const s = SALARY_SLABS.find((x) => x.id === c.evaluation?.slabId)!; return a + (s.id === "s400" ? s.min : (s.min + s.max) / 2); }, 0) / list.length / 1000) : 0;
           return (
             <Card key={t}>
               <TierBadge tier={t} />
