@@ -2,6 +2,7 @@
 // The server runs it with the logged-in user's identity (the browser also runs it first
 // so the screen updates instantly, but only the server's result is kept).
 import type { Candidate, Company, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, JoinClaim, Offer, Payment, Requirement, Role, Seminar, ShortlistEntry } from "./types";
+import { isIdDoc } from "./types";
 import { mailsFor, maskContacts } from "./hiring";
 import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
 import { digits10 } from "./format";
@@ -189,6 +190,7 @@ function cleanSelfPatch(c: Candidate, p: Partial<Candidate>): Partial<Candidate>
     const old = c.resume?.docs ?? {};
     const docs = Object.fromEntries(Object.entries(p.resume.docs ?? {}).map(([k, m]) => [k, {
       ...m, verified: old[k]?.verified ?? false, verifiedAt: old[k]?.verifiedAt,
+      ...(isIdDoc(m.kind) ? { private: true } : {}),
       shares: Array.isArray(m.shares) ? m.shares.slice(0, 20).map((s) => ({ companyId: str(s.companyId, 40), company: str(s.company, 120), until: str(s.until, 10) })) : undefined,
     }]));
     const keepVerified = new Set((c.resume?.jobs ?? []).filter((j) => j.verifiedBy).map((j) => j.id));

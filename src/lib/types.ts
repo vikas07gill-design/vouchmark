@@ -60,7 +60,7 @@ export type Evaluation = {
 // paid to unlock this profile (₹299 verified / ₹99 unverified, open 30 days).
 export type Contact = { fullName: string; phone: string; email: string; currentEmployer: string; resumeFile: string };
 
-export type DocKind = "photo" | "certificate" | "joining" | "relieving" | "experience" | "payslip" | "form16";
+export type DocKind = "photo" | "certificate" | "joining" | "relieving" | "experience" | "payslip" | "form16" | "aadhaar" | "pan" | "idproof";
 export const DOC_LABELS: Record<DocKind, string> = {
   photo: "Profile photo",
   certificate: "Certificate / marksheet",
@@ -69,7 +69,15 @@ export const DOC_LABELS: Record<DocKind, string> = {
   experience: "Experience letter",
   payslip: "Salary slip",
   form16: "Form 16",
+  aadhaar: "Aadhaar card",
+  pan: "PAN card",
+  idproof: "Other ID (passport / voter ID / licence)",
 };
+/** Identity documents: always private, only our team checks them (or a company the job seeker shares one with). */
+export const ID_KINDS: DocKind[] = ["aadhaar", "pan", "idproof"];
+export const isIdDoc = (k: DocKind) => ID_KINDS.includes(k);
+/** Letters and slips that can be attached to one job on the resume. */
+export const JOB_DOC_KINDS = ["joining", "payslip", "experience", "relieving"] as const;
 /** Folders on the My Documents page. */
 export const DOC_FOLDERS: DocKind[] = ["joining", "payslip", "relieving", "form16", "certificate", "experience"];
 export type DocShare = { companyId: string; company: string; until: string };
