@@ -36,7 +36,7 @@ export function renderEmail(m: Mail): string {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.08)">
     <tr><td style="background:#0f172a;background-image:linear-gradient(135deg,#0f172a 0%,#1e293b 60%,#7c2d12 140%);padding:26px 32px">
       <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-        <td style="width:40px;height:40px;background:#f59e0b;background-image:linear-gradient(135deg,#fbbf24,#f97316);border-radius:12px;text-align:center;font:800 20px/40px ${FONT};color:#ffffff">${esc(BRAND[0])}</td>
+        <td style="width:40px;height:40px;background:#111827;border:1px solid #334155;border-radius:12px;text-align:center;font:900 18px/40px ${FONT};color:#ffffff;letter-spacing:-1px">${esc(BRAND[0])}<span style="color:#f97316;font-size:15px">${esc(BRAND[0].toLowerCase())}</span></td>
         <td style="padding-left:12px;font:800 20px ${FONT};color:#ffffff;letter-spacing:-.3px">${esc(BRAND)}</td>
       </tr></table>
       <p style="margin:18px 0 0;font:600 12px ${FONT};letter-spacing:1.5px;text-transform:uppercase;color:#fbbf24">${esc(m.eyebrow ?? "Career ki chinta chhodo")}</p>
