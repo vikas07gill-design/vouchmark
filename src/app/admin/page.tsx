@@ -76,7 +76,7 @@ export default function OwnerDashboard() {
           <Card className="space-y-3 lg:col-span-2">
             <h2 className="text-lg font-bold">Needs your attention</h2>
             {toCheck.map(({ c, m }) => (
-              <Todo key={m.id} tone="violet" text={<>Check <b>{c.contact.fullName}</b>&apos;s {DOC_LABELS[m.kind].toLowerCase()}{m.kind === "payslip" ? " (gives a Salary verified tick)" : ""}</>}>
+              <Todo key={m.id} tone="violet" text={<>Check <b>{c.contact.fullName}</b>&apos;s {DOC_LABELS[m.kind].toLowerCase()}{m.kind === "payslip" ? " (gives a Payslip verified tick)" : ""}</>}>
                 <div className="flex items-center gap-2"><DocChip m={m} /><Button onClick={() => verifyDoc(c.id, m.id)}>Verified</Button></div>
               </Todo>
             ))}

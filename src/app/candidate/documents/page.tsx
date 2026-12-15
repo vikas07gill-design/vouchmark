@@ -22,7 +22,7 @@ const ID_HINT: Partial<Record<DocKind, string>> = {
 };
 const HINT: Partial<Record<DocKind, string>> = {
   joining: "Upload it with I Joined on your dashboard and the company only has to confirm.",
-  payslip: "Once our team checks a salary slip, your profile gets a “Salary verified” tick.",
+  payslip: "Once our team checks a salary slip, your profile gets a “Payslip verified” tick.",
   form16: "Proof of salary and tax for past years.",
 };
 
@@ -68,7 +68,7 @@ export default function MyDocuments() {
           <p className="mt-1">You can also share one document with one company for a set number of days.</p>
         </div>
         <span className={cx("rounded-full px-3 py-1 text-sm font-semibold ring-1", salaryOk ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-slate-50 text-slate-500 ring-slate-200")}>
-          {salaryOk ? "✓ Salary verified" : "Salary not verified yet"}
+          {salaryOk ? "✓ Payslip verified" : "Payslip not verified yet"}
         </span>
       </Card>
 

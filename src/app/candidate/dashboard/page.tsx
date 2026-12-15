@@ -46,7 +46,7 @@ export default function Dashboard() {
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="rounded-[2rem] bg-slate-950 p-10 text-center text-white">
           <h1 className="text-3xl font-extrabold">Your accountant dashboard</h1>
-          <p className="mt-2 text-slate-300">Track your badge, salary slab, interview and job matches in one place.</p>
+          <p className="mt-2 text-slate-300">Track your badge, market salary standard, interview and job matches in one place.</p>
           <Link href="/candidate/onboarding" className="mt-6 inline-flex rounded-full bg-amber-400 px-6 py-3 font-semibold text-slate-950">Create my free profile</Link>
         </div>
         {db.demoMode && <Card>
@@ -73,7 +73,7 @@ export default function Dashboard() {
   const jobs = (db.requirements ?? []).map((r) => {
     const skillHit = r.skills.filter((s) => me.skills.includes(s)).length;
     const tierOk = r.tier === "Any" || (ev && ["Starting", "Mid", "Top"].indexOf(ev.tier) >= ["Starting", "Mid", "Top"].indexOf(r.tier));
-    const slabOk = ev ? r.slabId === ev.slabId : SALARY_SLABS.find((s) => s.id === r.slabId)!.max >= me.expectedSalary;
+    const slabOk = SALARY_SLABS.find((s) => s.id === r.slabId)!.max >= me.expectedSalary;
     const score = Math.round(((skillHit / r.skills.length) * 60) + (tierOk ? 20 : 0) + (slabOk ? 20 : 0));
     return { r, score };
   }).sort((a, b) => b.score - a.score);
@@ -111,7 +111,7 @@ export default function Dashboard() {
           </div>
         </div>
         <div className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat n={slab ? slab.label.replace(" / month", "") : inr(me.expectedSalary)} l={slab ? "Verified salary slab" : "Expected salary"} />
+          <Stat n={inr(me.expectedSalary)} l="Expected in-hand salary" />
           <Stat n={String(activeCards)} l="Active hiring cards" />
           <Stat n={String(shortlists + me.verificationRequests)} l="Employers interested" />
           <Stat n={`${pct}%`} l="Profile strength" />
@@ -193,7 +193,7 @@ export default function Dashboard() {
           ) : (
             <Card>
               <h2 className="text-lg font-bold">Book your live interview</h2>
-              <p className="mb-4 mt-1 text-sm text-slate-600">You&apos;re <b>Untested</b>. Employers can&apos;t see your name or contact yet. Get tested to earn a badge and a verified salary slab.</p>
+              <p className="mb-4 mt-1 text-sm text-slate-600">You&apos;re <b>Untested</b>. Employers can&apos;t see your name or contact yet. Get tested to earn a badge and see the market salary standard for your profile.</p>
               <SlotPicker candidateId={me.id} />
             </Card>
           )}
@@ -226,7 +226,7 @@ export default function Dashboard() {
           {me.gaps.length > 0 && (
             <Card>
               <h2 className="text-lg font-bold">Upgrade your badge</h2>
-              <p className="mt-1 text-sm text-slate-600">Finish these modules, then request a re-test to move up a tier and a salary slab.</p>
+              <p className="mt-1 text-sm text-slate-600">Finish these modules, then request a re-test to move up a tier.</p>
               <div className="mt-4 space-y-3">
                 {me.gaps.map((g) => {
                   const c = courseById(g.courseId);
@@ -313,11 +313,12 @@ export default function Dashboard() {
 
           <Card>
             <h2 className="font-bold">Your salary vs market</h2>
+            <p className="mt-1 text-xs text-slate-500">Market standards are for reference. Your expected in-hand salary is your own figure.</p>
             <div className="mt-4 space-y-2">
               {SALARY_SLABS.map((s, i) => (
-                <div key={s.id} className={cx("flex items-center justify-between rounded-xl px-3 py-2 text-sm", i === mySlabIdx ? "bg-emerald-50 font-semibold text-emerald-900 ring-1 ring-emerald-200" : "text-slate-500")}>
+                <div key={s.id} className={cx("flex items-center justify-between rounded-xl px-3 py-2 text-sm", i === mySlabIdx ? "bg-emerald-50 font-semibold text-emerald-900 ring-1 ring-emerald-200" : me.expectedSalary >= s.min && me.expectedSalary < s.max ? "bg-amber-50 font-semibold text-amber-900 ring-1 ring-amber-200" : "text-slate-500")}>
                   <span>{s.label.replace(" / month", "")}</span>
-                  <span>{i === mySlabIdx ? "You" : me.expectedSalary >= s.min && me.expectedSalary < s.max && mySlabIdx < 0 ? "Your ask" : ""}</span>
+                  <span>{[i === mySlabIdx && "Market standard for you", me.expectedSalary >= s.min && me.expectedSalary < s.max && "Your ask"].filter(Boolean).join(" · ")}</span>
                 </div>
               ))}
             </div>
@@ -372,7 +373,7 @@ function EditProfile({ c, onSave }: { c: Candidate; onSave: (p: Partial<Candidat
         <L label="Role"><select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><RoleOptions current={f.role} /></select></L>
         <L label="City"><input value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></L>
         <L label="Experience (yrs)"><input type="number" value={f.experienceYears} onChange={(e) => setF({ ...f, experienceYears: Number(e.target.value) })} /></L>
-        <L label="Expected salary (₹/mo)"><input type="number" step={1000} value={f.expectedSalary} onChange={(e) => setF({ ...f, expectedSalary: Number(e.target.value) })} /></L>
+        <L label="Expected in-hand salary (₹/mo)"><input type="number" step={1000} value={f.expectedSalary} onChange={(e) => setF({ ...f, expectedSalary: Number(e.target.value) })} /></L>
         <L label="Mobile (private)"><input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></L>
         <L label="Email (private)"><input value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></L>
         <L label="Current employer (private)"><input value={f.currentEmployer} onChange={(e) => setF({ ...f, currentEmployer: e.target.value })} /></L>
@@ -385,7 +386,7 @@ function EditProfile({ c, onSave }: { c: Candidate; onSave: (p: Partial<Candidat
           ))}
         </div>
       </L>
-      {c.status === "Tested" && <p className="text-xs text-slate-500">Your tested skills, badge and salary slab are locked. To change them, request a re-test from your dashboard.</p>}
+      {c.status === "Tested" && <p className="text-xs text-slate-500">Your tested skills and badge are locked. To change them, request a re-test from your dashboard.</p>}
       <div className="flex justify-end">
         <Button onClick={() => { const { phone, email, currentEmployer, ...pub } = f; onSave({ ...pub, ...(c.status === "Tested" ? { skills: c.skills } : {}), contact: { ...c.contact, phone, email, currentEmployer } }); }}>Save changes</Button>
       </div>

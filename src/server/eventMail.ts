@@ -77,7 +77,7 @@ export function eventMails(prev: DbState, next: DbState, name: ActionName, args:
       if (!c?.contact.email) break;
       for (const m of Object.values(c.resume?.docs ?? {}))
         if (m.verified && !was?.resume?.docs[m.id]?.verified)
-          out.push({ to: c.contact.email, subject: `Your ${DOC_LABELS[m.kind].toLowerCase()} is verified`, text: `${hi(c.contact.fullName)}Our team checked "${m.name}" and marked it verified.${m.kind === "payslip" ? ' Companies now see "Salary verified" on your profile.' : ""}\n\n${site}/candidate/documents${sig}` });
+          out.push({ to: c.contact.email, subject: `Your ${DOC_LABELS[m.kind].toLowerCase()} is verified`, text: `${hi(c.contact.fullName)}Our team checked "${m.name}" and marked it verified.${m.kind === "payslip" ? ' Companies now see "Payslip verified" on your profile.' : ""}\n\n${site}/candidate/documents${sig}` });
       break;
     }
     case "buyPlan": {
