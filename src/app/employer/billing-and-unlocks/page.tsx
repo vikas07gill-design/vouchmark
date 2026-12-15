@@ -34,7 +34,7 @@ export default function BillingAndUnlocks() {
         <Card className={cx("lg:col-span-2", companyAccess === "active" ? "border-emerald-200" : "border-amber-300")}>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Browsing plan</p>
           <p className="mt-1 text-3xl font-extrabold">{inr(BROWSE_FEE)} <span className="text-base font-semibold text-slate-500">/ month</span></p>
-          <p className="mt-2 text-sm text-slate-600">See every verified and unverified profile: badge, salary slab, evaluator notes and skills. Mobile number and email stay hidden until you unlock a profile.</p>
+          <p className="mt-2 text-sm text-slate-600">See every verified and unverified profile: badge, expected in-hand salary, evaluator notes and skills. Mobile number and email stay hidden until you unlock a profile.</p>
           <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm">
             {companyAccess === "pending" && <p><b>Awaiting approval.</b> We check your GST details first, usually within one working day. You can buy the plan after that.</p>}
             {companyAccess === "none" && <p><b>No plan yet.</b> Start the plan to browse all profiles.</p>}

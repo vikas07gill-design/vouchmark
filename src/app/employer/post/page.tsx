@@ -26,7 +26,7 @@ export default function PostRequirement() {
   const matches = useMemo(() => db.candidates
     .filter((c) => c.status === "Tested" && c.evaluation)
     .filter((c) => f.tier === "Any" || c.evaluation!.tier === f.tier)
-    .filter((c) => c.evaluation!.slabId === f.slabId)
+    .filter((c) => c.expectedSalary <= SALARY_SLABS.find((s) => s.id === f.slabId)!.max)
     .map((c) => ({ c, score: f.skills.filter((s) => c.skills.includes(s)).length }))
     .filter((x) => x.score >= Math.min(2, f.skills.length))
     .sort((a, b) => b.score - a.score)

@@ -46,7 +46,7 @@ export default function Shortlist() {
                       <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">{expired ? "Unlock ended" : s.status}</span>
                     </div>
                     <h3 className="mt-2 text-lg font-semibold">{p.displayName}</h3>
-                    <p className="text-sm text-slate-500">{p.role} · {p.experienceYears} yrs · {p.city} · {slab ? slab.label : `expects ${inr(p.expectedSalary)}/month`}</p>
+                    <p className="text-sm text-slate-500">{p.role} · {p.experienceYears} yrs · {p.city} · expects {inr(p.expectedSalary)}/month in hand{slab ? ` · market ${slab.label.replace(" / month", "")}` : ""}</p>
                   </div>
                   {(s.status === "Shortlisted" || expired) && (
                     <div className="flex gap-2">

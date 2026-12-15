@@ -32,7 +32,7 @@ export default function Evaluate() {
   return (
     <div>
       <PageHeader eyebrow="Internal · Evaluator console" title="Live observation scorecard"
-        sub="Score the candidate during the interview, assign a badge tier, lock the salary slab, prescribe modules and publish." />
+        sub="Score the candidate during the interview, assign a badge tier, set the market salary standard, prescribe modules and publish." />
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <aside className="space-y-3">
           <Card className="bg-slate-900 text-white">
@@ -183,7 +183,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
               </button>
             ))}
           </div>
-          <h3 className="pt-2 font-semibold">🔒 Freeze salary slab</h3>
+          <h3 className="pt-2 font-semibold">Market standard salary (shown for reference)</h3>
           <select className="w-full" value={slabId} onChange={(e) => setSlabId(e.target.value)}>
             {SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>

@@ -78,8 +78,8 @@ export default function Login() {
           </h1>
           <ul className="mt-8 space-y-4 text-sm text-slate-300">
             {(side === "job"
-              ? ["Free profile and a resume link you can share anywhere", "Skill badge and a verified salary range", "Interviews, offers and joining tracked in one place"]
-              : ["Skill-tested candidates with verified salary ranges", "Contacts stay private until you choose to unlock", "Interviews, offers and joining tracked in one place"]
+              ? ["Free profile and a resume link you can share anywhere", "Skill badge and your market salary standard", "Interviews, offers and joining tracked in one place"]
+              : ["Skill-tested candidates with their expected in-hand salary", "Contacts stay private until you choose to unlock", "Interviews, offers and joining tracked in one place"]
             ).map((t) => (
               <li key={t} className="flex gap-3"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/20 text-xs text-emerald-300">✓</span>{t}</li>
             ))}
