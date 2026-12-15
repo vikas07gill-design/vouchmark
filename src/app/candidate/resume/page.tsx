@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 import { putFile } from "@/lib/files";
-import { todayISO } from "@/lib/format";
+import { inr, todayISO } from "@/lib/format";
 import type { Candidate, DocMeta, Education, Job, Resume } from "@/lib/types";
 import { kb } from "@/lib/files";
 import { Button, Card, PageHeader } from "@/components/ui";
@@ -33,10 +33,10 @@ export default function ResumeBuilder() {
   const { ready, me, updateCandidate } = useStore();
   if (!ready) return null;
   if (!me) return <Card className="text-center">Create your profile first. <Link href="/candidate/onboarding" className="font-semibold underline">Get started</Link></Card>;
-  return <Builder c={me} save={(r) => updateCandidate(me.id, { resume: r })} />;
+  return <Builder c={me} save={(r) => updateCandidate(me.id, { resume: r })} update={(p) => updateCandidate(me.id, p)} />;
 }
 
-function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
+function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void; update: (p: Partial<Candidate>) => void }) {
   const r = c.resume ?? EMPTY;
   const [cropFile, setCropFile] = useState<File>();
   const set = (patch: Partial<Resume>) => save({ ...r, ...patch });
@@ -153,7 +153,13 @@ function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
                   {["Immediate joiner", "15 days", "30 days", "60 days", "90 days"].map((x) => <option key={x}>{x}</option>)}
                 </select>
               </div>
-              <p className="self-end rounded-2xl bg-slate-50 p-3 text-sm text-slate-600">🔒 Your phone and email are never shown on your shared link. Companies reach you through the platform.</p>
+              <div className="space-y-1.5">
+                <label>Expected in-hand salary (₹ / month)</label>
+                <input className="w-full" type="number" inputMode="numeric" step={1000} min={0} placeholder="e.g. 40000"
+                  value={c.expectedSalary || ""} onChange={(e) => update({ expectedSalary: Math.max(0, Number(e.target.value) || 0) })} />
+                <p className="text-xs text-slate-500">{c.expectedSalary > 0 ? `${inr(c.expectedSalary)} a month in hand, shown on your resume.` : "The take-home amount you want each month."}</p>
+              </div>
+              <p className="self-end rounded-2xl bg-slate-50 p-3 text-sm text-slate-600 sm:col-span-2">🔒 Your phone and email are never shown on your shared link. Companies reach you through the platform.</p>
             </Card>
 
             <ResumeImport onApply={fill} compact />
