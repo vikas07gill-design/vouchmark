@@ -17,7 +17,7 @@ async function canRead(id: string, candidateId: string): Promise<boolean> {
   if (s?.role === "candidate" && s.id === candidateId) return true;
   const db = await loadState();
   const c = db.candidates.find((x) => x.id === candidateId);
-  if (c?.resume?.photoDocId === id) return true;
+  if (c?.resume?.photoDocId === id && c.resume.docs[id]?.kind === "photo") return true;
   if (s?.role === "company" && s.id && c) {
     const today = todayISO();
     const m = Object.values(c.resume?.docs ?? {}).find((x) => x.id === id);

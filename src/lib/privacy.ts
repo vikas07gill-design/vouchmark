@@ -1,4 +1,4 @@
-import type { Candidate, Contact, DocMeta } from "./types";
+import { isIdDoc, type Candidate, type Contact, type DocMeta } from "./types";
 
 // What an employer is allowed to see. Contact is null unless this employer has
 // an open unlock (₹299 verified / ₹99 unverified, 30 days) or hired them.
@@ -25,9 +25,10 @@ export function toPublic(c: Candidate, unlocked: boolean): PublicCandidate {
 export const shareOpen = (m: DocMeta, companyId: string, today: string) => !!m.shares?.some((s) => s.companyId === companyId && s.until >= today);
 
 /** Which documents an employer may see: the photo, anything shared with them, and (for an
- * unlocked verified profile) every document the job seeker hasn't marked private. */
+ * unlocked verified profile) every document the job seeker hasn't marked private.
+ * Aadhaar, PAN and other ID proofs are never opened by an unlock: only by an explicit share. */
 export function companyCanSeeDoc(c: Candidate, m: DocMeta, companyId: string, unlocked: boolean, today: string) {
-  return m.id === c.resume?.photoDocId || shareOpen(m, companyId, today) || (unlocked && c.status === "Tested" && !m.private);
+  return (m.kind === "photo" && m.id === c.resume?.photoDocId) || shareOpen(m, companyId, today) || (unlocked && c.status === "Tested" && !m.private && !isIdDoc(m.kind));
 }
 
 /** A salary slip checked by our team. */
