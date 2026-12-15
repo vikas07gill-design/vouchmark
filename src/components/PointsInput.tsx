@@ -1,5 +1,5 @@
 "use client";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toPoints } from "@/lib/format";
 
 /** One input per point, like resume bullet points. Enter or "+ Add point" opens the next line.
@@ -13,6 +13,11 @@ export function PointsInput({ value, onChange, placeholder = "Write one point", 
   const pending = useRef<number | null>(null);
   useLayoutEffect(() => { if (pending.current !== null) { refs.current[pending.current]?.focus(); pending.current = null; } });
   const focus = (i: number) => { pending.current = i; };
+  // Points added from outside (the ready-made duty picker) replace what is shown.
+  useEffect(() => {
+    const now = toPoints(value).join("\n");
+    setLines((cur) => (cur.map((s) => s.trim()).filter(Boolean).join("\n") === now ? cur : now ? now.split("\n") : [""]));
+  }, [value]);
   const commit = (next: string[]) => { setLines(next); onChange(next.map((s) => s.trim()).filter(Boolean).join("\n")); };
   const add = (after: number) => {
     if (lines.length >= max) return;

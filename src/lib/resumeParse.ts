@@ -15,6 +15,9 @@ export type ParsedResume = {
   experienceYears?: number;
   skills: Skill[];
   summary: string;
+  headline: string;
+  openToRelocate: boolean;
+  competencies: string[];
   jobs: ParsedJob[];
   education: ParsedEdu[];
   certifications: string[];
@@ -26,9 +29,9 @@ type Section = "head" | "summary" | "experience" | "education" | "certifications
 const HEADINGS: [Section, RegExp][] = [
   ["summary", /^(professional |career |profile |executive )?(summary|profile|objective|overview)$|^(career|job) objective$|^about( me)?$|^profile summary$/],
   ["experience", /^(work|professional|employment|job|relevant|career|industrial)? ?(experience|history|record|details)( details| summary)?$|^employment$|^experience$|^work history$|^organi[sz]ational experience$/],
-  ["education", /^(education(al)?|academic|academics|scholastic)( qualifications?| details| background| profile| record)?$|^qualifications?$|^educational$|^professional qualifications?$/],
+  ["education", /^(education(al)?|academic|academics|scholastic)( qualifications?| details| background| profile| record| (and|&) (credentials|certifications?|qualifications?))?$|^credentials$|^qualifications?$|^educational$|^professional qualifications?$/],
   ["certifications", /^(certifications?|certificates?|courses?|trainings?|courses? (and|&) certifications?|certifications? (and|&) trainings?|additional qualifications?)( done| attended)?$/],
-  ["skills", /^((key|technical|core|it|computer|software|professional|functional) )?(skills?|competenc(y|ies)|expertise|skill set|strengths)( (and|&) (tools|software|abilities))?$|^software (known|proficiency)$/],
+  ["skills", /^((key|technical|core|it|computer|software|professional|functional|erp|technical (and|&) erp|tools (and|&)) )?(skills?|competenc(y|ies)|expertise|skill set|strengths)( (and|&) (tools|software|abilities))?$|^software (known|proficiency)$/],
   ["languages", /^languages?( known)?$/],
   ["other", /^(personal (details|information|profile|data)|declaration|hobbies|interests|hobbies (and|&) interests|achievements|awards|projects|references?|extra[- ]curricular( activities)?|place|date|contact( details| information)?|internships?)$/],
 ];
@@ -45,7 +48,7 @@ const TITLE_HINT = /\b(accountant|accounts|executive|manager|assistant|officer|a
 const DEGREE = /\b(b\.?\s?com|m\.?\s?com|bba|mba|pgdm|pgdba|b\.?\s?a\.?|m\.?\s?a\.?|b\.?\s?sc|m\.?\s?sc|b\.?\s?tech|m\.?\s?tech|b\.?\s?e\.?|bca|mca|ph\.?\s?d|ca|cma|icwa|cs|acca|cpa|cfa|llb|diploma|graduat(e|ion)|post[- ]graduat(e|ion)|bachelor'?s?|master'?s?|12th|10th|xii|x|class\s+(x|xii|10|12)|hsc|ssc|intermediate|matric(ulation)?|senior secondary|secondary|higher secondary|inter|final|foundation)\b/i;
 const INSTITUTE_HINT = /\b(university|college|institute|school|board|icai|icsi|icmai|cbse|icse|vidyalaya|academy|polytechnic|iit|iim|nit|campus|mahavidyalaya)\b/i;
 const SCORE = /(\d{1,3}(?:\.\d+)?\s?%|\d(?:\.\d+)?\s?(?:\/\s?10\s?)?(?:cgpa|cpi|sgpa|gpa)|(?:cgpa|cpi|gpa)\s*[:-]?\s*\d(?:\.\d+)?|first division|second division|distinction|1st division|2nd division|pass(?:ed)?)/i;
-const BULLET = /^\s*(?:[-–•*·▪●○◦►➢✓✔❖■□>]|\d{1,2}[.)])\s*/;
+const BULLET = /^\s*(?:[-–•*·▪●○◦►➢✓✔❖■□>\uE000-\uF8FF]|\d{1,2}[.)])\s*/;
 const LABEL = /^(company|organi[sz]ation|employer|firm|designation|role|position|title|duration|period|tenure|location|place)\s*(?:name)?\s*[:–-]\s*/i;
 const DUTY_HEADER = /^(key )?(roles?|responsibilit(y|ies)|duties|job profile|work profile|achievements|roles? (and|&) responsibilit(y|ies)|key result areas|kras?)\s*:?$/i;
 
@@ -117,7 +120,7 @@ function joinWrapped(lines: string[]): string[] {
   return out;
 }
 
-const looksLikeDuty = (l: string) => isBullet(l) || (l.length > 70 && !RANGE.test(l)) || /^(handl|prepar|maintain|manag|filing|filed|file |responsib|record|process|reconcil|coordinat|ensur|assisted |assisting |worked |working |look|check|verif|generat|monitor|review|supervis|oversee|calculat|compil|support|deal|liais|led |lead |trained|conduct|making|make |pass)/i.test(l);
+const looksLikeDuty = (l: string) => isBullet(l) || (l.length > 70 && !RANGE.test(l)) || /^(handl|prepar|maintain|manag(?:e|ed|es|ing)\b|filing|filed|file |responsib|record|process|reconcil|coordinat|ensur|assisted |assisting |worked |working |look|check|verif|generat|monitor|review|supervis(?!or)|oversee|calculat|compil|support|deal|liais|led |lead |trained|conduct|making|make |pass)/i.test(l);
 
 function parseJobs(lines: string[]): ParsedJob[] {
   const jobs: { head: string[]; duties: string[] }[] = [];
@@ -158,7 +161,7 @@ function parseJobs(lines: string[]): ParsedJob[] {
         }
         line = line.replace(/\(\s*\|?\s*\)/g, " ");
         for (const f of line.split(/\s*[|,•]\s*|\s+[–—-]\s+|\s+at\s+|\s+@\s+/i)) {
-          const c = clean(f.replace(/[()]/g, ""));
+          const c = clean(f.replace(/[()]/g, " "));
           if (c.length < 2 || /^\d+\s*(years?|yrs?|months?)/i.test(c) || /^(present|current)$/i.test(c)) continue;
           frags.push(c);
         }
@@ -168,8 +171,12 @@ function parseJobs(lines: string[]): ParsedJob[] {
         if (!company && COMPANY_HINT.test(f) && !(title === "" && TITLE_HINT.test(f) && !COMPANY_HINT.test(f))) { company = f; continue; }
         if (!title && TITLE_HINT.test(f) && !COMPANY_HINT.test(f)) { title = f; continue; }
       }
+      // "Assistant Manager – Accounts & Finance": keep the department that follows the title.
+      const ti = rest.indexOf(title);
+      const dept = ti >= 0 ? rest[ti + 1] : undefined;
+      if (dept && dept !== company && !COMPANY_HINT.test(dept) && /\b(accounts?|finance|f\s*&\s*a|tax(ation)?|audit|treasury|costing|mis)\b/i.test(dept) && dept.length < 40) title = `${title} – ${dept}`;
       for (const f of rest) {
-        if (f === company || f === title) continue;
+        if (f === company || title.includes(f)) continue;
         if (!company) company = f;
         else if (!title) title = f;
       }
@@ -184,7 +191,10 @@ function parseEducation(lines: string[]): ParsedEdu[] {
     const t = stripBullet(l);
     const hasDegree = DEGREE.test(t) && !/^(from|at|in)\b/i.test(t);
     const last = groups[groups.length - 1];
-    if (hasDegree || !last) groups.push([t]);
+    if (hasDegree || !last) { groups.push([t]); continue; }
+    // "B.Com — The Institute of Chartered | 2018" then "Accountants of India": the name wrapped before a right-aligned year.
+    const prev = last[last.length - 1].match(/^(.*?)\s*\|\s*((?:19|20)\d\d)\s*$/);
+    if (prev && !/\|/.test(t) && !/\b(19|20)\d\d\b/.test(t)) last[last.length - 1] = `${prev[1]} ${t} | ${prev[2]}`;
     else last.push(t);
   }
   return groups
@@ -215,6 +225,49 @@ function listOf(lines: string[], max = 15): string[] {
   return [...new Set(items)].slice(0, max);
 }
 
+const ROLE_ALIASES: [RegExp, string][] = [
+  [/\bcfo\b|chief financial/, "CFO"],
+  [/finance head|head\W+finance|head of (finance|accounts)/, "Head of Finance"],
+  [/financ(e|ial) controller/, "Financial Controller"],
+  [/\bgm\b.*financ|general manager.*financ/, "General Manager – Finance"],
+  [/manager.*(f\s*&\s*a|finance)/, "Finance Manager"],
+  [/manager.*account|account.*manager/, "Accounts Manager"],
+  [/accounts? executive|executive.*accounts/, "Accounts Executive"],
+];
+
+/** Split on commas that are not inside brackets: "SAP (S/4HANA, ECC), Tally" -> ["SAP (S/4HANA, ECC)", "Tally"]. */
+function topLevelSplit(s: string): string[] {
+  const out: string[] = []; let depth = 0, cur = "";
+  for (const ch of s) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth = Math.max(0, depth - 1);
+    if ((ch === "," || ch === ";" || ch === "|" || ch === "•") && depth === 0) { out.push(cur); cur = ""; } else cur += ch;
+  }
+  return [...out, cur];
+}
+
+/** Key skills from the skills / competencies part: "Label: a, b" lines give the label, or the items for software/tools lists. */
+function parseCompetencies(lines: string[]): string[] {
+  const bulleted = lines.some(isBullet);
+  const joined: string[] = [];
+  for (const l of lines) {
+    if (bulleted && !isBullet(l) && joined.length) joined[joined.length - 1] += ` ${l}`;
+    else joined.push(stripBullet(l));
+  }
+  const items: string[] = [];
+  for (const l of joined.map((x) => stripBullet(x))) {
+    const m = l.match(/^([^:]{3,50}):\s*(.+)$/);
+    if (m && !/\b(erp|software|tools?|systems?|technical|it|computer|applications?)\b/i.test(m[1])) items.push(m[1]);
+    else items.push(...topLevelSplit(m ? m[2] : l));
+  }
+  const seen = new Set<string>();
+  return items.map((x) => clean(x).replace(/\.$/, "")).filter((x) => {
+    const k = x.toLowerCase();
+    if (x.length < 2 || x.length > 40 || seen.has(k)) return false;
+    seen.add(k); return true;
+  }).slice(0, 15);
+}
+
 function monthsBetween(from: string, to: string, today: string) {
   const [fy, fm] = from.split("-").map(Number);
   const [ty, tm] = (to || today.slice(0, 7)).split("-").map(Number);
@@ -235,7 +288,11 @@ export function parseResumeText(lines: string[], today = new Date().toISOString(
     const t = l.replace(/^(name|curriculum vitae|resume|cv)\s*[:–-]?\s*/i, "").trim();
     return /^[A-Za-z][A-Za-z .']{2,40}$/.test(t) && t.split(" ").length <= 5 && !headingOf(t) && !TITLE_HINT.test(t) && !COMPANY_HINT.test(t) && !/^(curriculum vitae|resume|cv|bio ?data)$/i.test(t);
   });
-  const fullName = nameLine ? clean(nameLine.replace(/^(name)\s*[:–-]?\s*/i, "")).replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b([A-Z])([A-Z]+)\b/g, (_, a, b) => a + b.toLowerCase()) : "";
+  const fullName = nameLine ? clean(nameLine.replace(/^(name)\s*[:–-]?\s*/i, "")).replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b([A-Z])([A-Z]+)\b/g, (_, a, b) => a + b.toLowerCase()).replace(/^(Ca|Cs|Cma|Cpa|Acca|Cfa)\b/, (m) => m.toUpperCase()) : "";
+
+  // Headline: the "Role | Strength | Strength" line near the name.
+  const headline = clean(sec.head.slice(0, 6).find((l) => l !== nameLine && (l.match(/\|/g) ?? []).length >= 2 && !/@|\d{5}/.test(l)) ?? "").slice(0, 120);
+  const openToRelocate = /\b(open|willing|ready) to (re-?locat|relocation)/i.test(text);
 
   const cityFrom = (ls: string[]) => ls.map((l) => l.match(CITY_RE)?.[1]).find(Boolean);
   const addr = all.find((l) => /^(address|location|city|current location|residence)\s*[:–-]/i.test(l));
@@ -268,9 +325,11 @@ export function parseResumeText(lines: string[], today = new Date().toISOString(
   }
 
   const latestTitle = (jobs[0]?.title ?? "").toLowerCase();
-  const role = [...ROLES].sort((a, b) => b.length - a.length).find((r) => latestTitle && latestTitle.includes(r.toLowerCase().replace(/ – /g, " - "))) ?? "";
+  const role = [...ROLES].sort((a, b) => b.length - a.length).find((r) => latestTitle && latestTitle.includes(r.toLowerCase().replace(/ – /g, " - ")))
+    ?? ROLE_ALIASES.find(([re]) => re.test(latestTitle))?.[1] ?? "";
 
-  return { fullName, email, phone, city, role, experienceYears, skills, summary, jobs, education, certifications, languages };
+  const competencies = parseCompetencies(sec.skills);
+  return { fullName, email, phone, city, role, experienceYears, skills, summary, headline, openToRelocate, competencies, jobs, education, certifications, languages };
 }
 
 /** Puts what was read from the PDF into the resume. Never overwrites what the person already wrote:
@@ -289,6 +348,9 @@ export function mergeIntoResume(r: Resume, p: ParsedResume, uid: (prefix: string
   return {
     ...r,
     summary: r.summary.trim() ? r.summary : p.summary,
+    headline: r.headline?.trim() ? r.headline : p.headline || r.headline,
+    openToRelocate: r.openToRelocate || p.openToRelocate || undefined,
+    competencies: union(r.competencies ?? [], p.competencies),
     jobs: [...r.jobs, ...jobs],
     education: [...r.education, ...education],
     certifications: union(r.certifications, p.certifications),
@@ -354,10 +416,10 @@ function rowText(row: TextPiece[]): string {
     const p = row[i];
     if (i > 0) {
       const gap = p.x - (row[i - 1].x + row[i - 1].w);
-      const afterBullet = /^\s*[-–•*·▪●○◦►➢✓✔❖■□>]\s*$/.test(row[i - 1].str);
+      const afterBullet = /^\s*[-–•*·▪●○◦►➢✓✔❖■□>\uE000-\uF8FF]\s*$/.test(row[i - 1].str);
       s += gap > 9 && !afterBullet ? " | " : gap > 1 && !s.endsWith(" ") && !p.str.startsWith(" ") ? " " : "";
     }
-    s += p.str;
+    s += p.str.replace(/[\uE000-\uF8FF]/g, "•"); // Wingdings/Symbol bullets come through as private-use characters
   }
   return s.replace(/\s+/g, " ").trim();
 }
