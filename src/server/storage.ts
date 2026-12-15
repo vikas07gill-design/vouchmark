@@ -288,6 +288,15 @@ export async function moneyOffers(): Promise<MoneyOffer[]> {
   const saved = (await getRecord<MoneyOffer[]>("setting", "money_offers")) ?? [];
   return DEFAULT_MONEY_OFFERS.map((o) => ({ ...o, ...(saved.find((x) => x.id === o.id) ?? {}), id: o.id }));
 }
+/** Add one click to an offer's counter, inside the storage lock so two clicks at once both count. */
+export async function countOfferClick(id: string) {
+  const b = await backend();
+  await b.lock(async () => {
+    const v = await b.get("setting", "offer_clicks");
+    const clicks = v ? (JSON.parse(v) as Record<string, number>) : {};
+    await b.put([{ kind: "setting", id: "offer_clicks", data: JSON.stringify({ ...clicks, [id]: (clicks[id] ?? 0) + 1 }) }]);
+  });
+}
 export async function offerClicks(): Promise<Record<string, number>> {
   return (await getRecord<Record<string, number>>("setting", "offer_clicks")) ?? {};
 }
