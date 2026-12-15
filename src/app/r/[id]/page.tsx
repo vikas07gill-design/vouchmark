@@ -18,7 +18,7 @@ export default function PublicResume() {
   useEffect(() => {
     fetch(`/api/public/resume/${encodeURIComponent(code)}`).then((r) => r.json()).then((j) => setC(j.ok ? j.candidate : null)).catch(() => setC(null));
   }, [code]);
-  if (c === undefined) return null;
+  if (c === undefined) return <p className="py-20 text-center text-sm text-slate-500">Loading resume…</p>;
   if (!c) {
     return (
       <Card className="mx-auto max-w-lg space-y-2 text-center">
