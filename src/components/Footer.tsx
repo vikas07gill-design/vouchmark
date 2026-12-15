@@ -1,11 +1,24 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { DOMAIN } from "@/lib/config";
 import { useStore } from "@/lib/store";
 import { Logo } from "./Nav";
 
 export function Footer() {
   const { reset, role, db } = useStore();
+  const path = usePathname();
+  // Shared resume link: keep only the copyright and legal links.
+  if (path.startsWith("/r/")) {
+    return (
+      <footer className="mt-16 border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500">
+          <p>© 2026 {DOMAIN}</p>
+          <p className="flex gap-3"><Link href="/privacy" className="hover:text-slate-800">Privacy Policy</Link><Link href="/terms" className="hover:text-slate-800">Terms of Use</Link></p>
+        </div>
+      </footer>
+    );
+  }
   return (
     <footer className="mt-24 border-t border-slate-200 bg-white">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
