@@ -33,7 +33,7 @@ export default function ResumeBuilder() {
   const { ready, me, updateCandidate } = useStore();
   if (!ready) return null;
   if (!me) return <Card className="text-center">Create your profile first. <Link href="/candidate/onboarding" className="font-semibold underline">Get started</Link></Card>;
-  return <Builder c={me} save={(r) => updateCandidate(me.id, { resume: r })} update={(p) => updateCandidate(me.id, p)} />;
+  return <Builder c={me} save={(r) => updateCandidate(me.id, { resume: { ...r, updatedAt: todayISO() } })} update={(p) => updateCandidate(me.id, p)} />;
 }
 
 function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void; update: (p: Partial<Candidate>) => void }) {
@@ -55,7 +55,8 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
     if (p) { fill(p); setFromSignup(true); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [step, setStep] = useState(0);
+  // A resume that is already prepared opens on its preview, with edit buttons for each part.
+  const [step, setStep] = useState(() => (r.jobs.length > 0 || r.summary.trim() || r.education.length > 0 ? STEPS.length - 1 : 0));
   const go = (n: number) => { setStep(Math.max(0, Math.min(STEPS.length - 1, n))); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const [undoSummary, setUndoSummary] = useState<string>();
   const strength = resumeStrength(c, r);
@@ -258,6 +259,21 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
           </>}
 
           {step === 4 && <>
+            <Card className="space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-base font-bold">✓ Your resume is ready</p>
+                {r.updatedAt && <p className="text-xs text-slate-500">Last updated {new Date(r.updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>}
+              </div>
+              <p className="text-sm text-slate-600">Changed job, got a new course or a raise? Edit any part below. Your share link updates by itself, so companies always see the latest.</p>
+              <div className="grid grid-cols-2 gap-2">
+                {STEPS.slice(0, -1).map((s, i) => (
+                  <button key={s.title} type="button" onClick={() => go(i)}
+                    className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-left text-sm font-semibold text-slate-800 ring-1 ring-slate-200 hover:ring-amber-400">
+                    ✏️ <span>Edit {s.short.toLowerCase()}</span>
+                  </button>
+                ))}
+              </div>
+            </Card>
             {strength.items.some((i) => !i.done) && (
               <Card className="space-y-2">
                 <p className="text-sm font-semibold">Make it stronger</p>
@@ -284,7 +300,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
             <Button variant="secondary" className="flex-1 xl:flex-none" disabled={step === 0} onClick={() => go(step - 1)}>← Back</Button>
             {step < STEPS.length - 1
               ? <Button className="flex-1 xl:flex-none" onClick={() => go(step + 1)}>Next: {STEPS[step + 1].short} →</Button>
-              : <Button variant="gold" className="flex-1 xl:flex-none" onClick={() => go(0)}>✓ Done · edit again</Button>}
+              : <Button variant="gold" className="flex-1 xl:flex-none" onClick={() => go(0)}>✏️ Edit resume</Button>}
           </div>
           <p className="text-xs text-slate-500">Saved automatically as you type.</p>
         </div>
