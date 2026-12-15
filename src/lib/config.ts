@@ -76,3 +76,24 @@ export const LEGAL = {
 };
 /** GST is charged and shown only once SELLER.gstin is filled in. */
 export const gstRegistered = () => !!SELLER.gstin;
+
+// ---------- Money offers for job seekers (bank, card, insurance partners) ----------
+/** Each offer stays "Coming soon" until the owner signs an agreement with the partner and turns it live. */
+export type MoneyOfferId = "account" | "card" | "health";
+export type MoneyOffer = {
+  id: MoneyOfferId;
+  title: string;
+  /** Bank or insurer name, shown once known. */
+  partner: string;
+  blurb: string;
+  /** Partner or affiliate link (https). Never sent to job seekers directly: they go through /api/offer/<id>. */
+  link: string;
+  live: boolean;
+  liveAt?: string;
+};
+export const DEFAULT_MONEY_OFFERS: MoneyOffer[] = [
+  { id: "account", title: "Salary bank account", partner: "", blurb: "A zero-balance salary account to receive your pay from day one of your new job.", link: "", live: false },
+  { id: "card", title: "Credit card", partner: "", blurb: "Lifetime-free and cashback credit cards for salaried people.", link: "", live: false },
+  { id: "health", title: "Health insurance", partner: "", blurb: "Health cover for you and your family, on top of what your employer gives.", link: "", live: false },
+];
+export const MONEY_OFFER_IDS = DEFAULT_MONEY_OFFERS.map((o) => o.id);

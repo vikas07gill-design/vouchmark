@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Seminar } from "./types";
 import type { Candidate, Company, CourseId, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Requirement, Role, ShortlistEntry } from "./types";
 import { applyAction, companyAccess, Denied, makeCtx, unlockActive, unlockEnd, type Access, type ActionName, type Actions } from "./engine";
-import { DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, type JoiningFee } from "./config";
+import { DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, type JoiningFee, type MoneyOffer } from "./config";
 import { todayISO } from "./format";
 import type { View } from "./view";
 
@@ -52,6 +52,7 @@ type Store = {
   reportJoined: (hid: string, info: Actions["reportJoined"][1]) => void;
   rejectJoinClaim: (hid: string, note: string) => void;
   setJoiningFee: (f: JoiningFee) => Promise<string | undefined>;
+  setMoneyOffers: (offers: MoneyOffer[]) => Promise<string | undefined>;
   /** Last day the unlock for this candidate stays open, if unlocked. */
   unlockUntil: (id: string) => string | undefined;
   markHired: (id: string) => void;
@@ -84,7 +85,7 @@ const Ctx = createContext<Store | null>(null);
 
 const EMPTY: View = {
   version: 0, requirements: [], candidates: [], shortlist: [], hirings: [], companies: [], payments: [], seminars: [], enrollments: [],
-  demoMode: false, demoAccounts: [], market: [], slotsBooked: [], storage: "file", joiningFee: DEFAULT_JOINING_FEE,
+  demoMode: false, demoAccounts: [], market: [], slotsBooked: [], storage: "file", joiningFee: DEFAULT_JOINING_FEE, moneyOffers: DEFAULT_MONEY_OFFERS,
 };
 const nonce = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join("") + Date.now().toString(36).slice(-4);
 const post = async (url: string, body?: unknown) => {
@@ -186,6 +187,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       buyPlan: () => { run("buyPlan"); },
       reportJoined: (hid, info) => { run("reportJoined", hid, info); },
       rejectJoinClaim: (hid, note) => { run("rejectJoinClaim", hid, note); },
+      setMoneyOffers: async (offers) => { const r = await withView(post("/api/admin/settings", { moneyOffers: offers })); return r.ok ? undefined : r.error; },
       setJoiningFee: async (f) => { const r = await withView(post("/api/admin/settings", { joiningFee: f })); return r.ok ? undefined : r.error; },
       unlockUntil: (id) => { const e = entry(id); return e && e.status === "Unlocked" ? unlockEnd(e) : undefined; },
       markHired: (id) => { run("markHired", id); },

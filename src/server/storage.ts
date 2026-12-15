@@ -1,4 +1,4 @@
-import { DEFAULT_JOINING_FEE, type JoiningFee } from "@/lib/config";
+import { DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, type JoiningFee, type MoneyOffer } from "@/lib/config";
 // Storage for the platform. Uses MySQL when DB_NAME/DB_USER/DB_PASSWORD are set
 // (Hostinger → Databases), otherwise a local folder (for development only).
 import { promises as fs } from "fs";
@@ -282,5 +282,13 @@ export async function demoMode(): Promise<boolean> {
 export async function joiningFeeRule(): Promise<JoiningFee> {
   const v = await getRecord<JoiningFee>("setting", "joining_fee");
   return v && (v.mode === "pct" || v.mode === "fixed") ? { ...DEFAULT_JOINING_FEE, ...v } : DEFAULT_JOINING_FEE;
+}
+/** Money offers: the defaults, with whatever the owner has saved on top. */
+export async function moneyOffers(): Promise<MoneyOffer[]> {
+  const saved = (await getRecord<MoneyOffer[]>("setting", "money_offers")) ?? [];
+  return DEFAULT_MONEY_OFFERS.map((o) => ({ ...o, ...(saved.find((x) => x.id === o.id) ?? {}), id: o.id }));
+}
+export async function offerClicks(): Promise<Record<string, number>> {
+  return (await getRecord<Record<string, number>>("setting", "offer_clicks")) ?? {};
 }
 export const storageName = async () => (await backend()).name;

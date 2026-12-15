@@ -133,6 +133,8 @@ export type Candidate = {
   verificationRequests: number; // employers asking us to test this profile
   /** Set by the server for employers: a salary slip was checked by our team. */
   salaryVerified?: boolean;
+  /** Money offers this job seeker asked to hear about when they go live. Private: never sent to companies. */
+  moneyNotify?: ("account" | "card" | "health")[];
   createdAt: string;
 };
 

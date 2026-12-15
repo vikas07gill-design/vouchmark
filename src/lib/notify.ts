@@ -46,6 +46,9 @@ export function notificationsFor(v: View, today: string): Note[] {
   if (role === "candidate") {
     const me = v.candidates[0];
     if (!me) return [];
+    for (const o of v.moneyOffers ?? [])
+      if (o.live && me.moneyNotify?.includes(o.id) && recent(o.liveAt, today, 30))
+        out.push({ id: `offer-${o.id}-${o.liveAt}`, at: o.liveAt!, text: `${o.title} with ${o.partner} is now live. Take a look.`, href: "/candidate/offers" });
     if (me.slot) out.push({ id: `slot-${me.slot.date}-${me.slot.time}`, at: today, text: `Your skill interview is booked for ${me.slot.date} at ${me.slot.time}.`, href: "/candidate/dashboard" });
     if (me.evaluation && recent(me.evaluation.date, today, 30)) out.push({ id: `badge-${me.evaluation.date}`, at: me.evaluation.date, text: `You earned the ${me.evaluation.tier} badge.`, href: "/candidate/dashboard" });
     for (const m of Object.values(me.resume?.docs ?? {}))

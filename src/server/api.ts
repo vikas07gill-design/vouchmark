@@ -5,7 +5,7 @@ import { demoAccountsOf, marketOf, scopeFor, type View } from "@/lib/view";
 import { todayISO } from "@/lib/format";
 import { currentSession, emailReady, type SessionRec } from "./auth";
 import { emailLog } from "./reminders";
-import { demoMode, joiningFeeRule, loadState, storageName } from "./storage";
+import { demoMode, joiningFeeRule, loadState, moneyOffers, offerClicks, storageName } from "./storage";
 
 export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<View> {
   const db = d ?? (await loadState());
@@ -21,6 +21,9 @@ export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<V
     storage: await storageName(),
     emailReady: s?.role === "owner" ? emailReady() : undefined,
     joiningFee: await joiningFeeRule(),
+    // Partner links stay on the server for everyone but the owner; job seekers click through /api/offer/<id>.
+    moneyOffers: (await moneyOffers()).map((o) => (s?.role === "owner" ? o : { ...o, link: "" })),
+    offerClicks: s?.role === "owner" ? await offerClicks() : undefined,
     emailLog: s?.role === "owner" ? await emailLog() : undefined,
   };
 }
