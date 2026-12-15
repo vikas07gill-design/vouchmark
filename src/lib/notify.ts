@@ -2,11 +2,16 @@
 import type { View } from "./view";
 import { companyAccess, overdueDays, unlockEnd, OVERDUE_PAUSE_DAYS } from "./engine";
 import { DOC_LABELS } from "./types";
+import { BRAND } from "./config";
 
 export type Note = { id: string; at: string; text: string; href: string; urgent?: boolean };
 
 const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
 const recent = (at: string | undefined, today: string, n = 14) => !!at && days(at.slice(0, 10), today) <= n;
+
+/** Messages from the owner stay in the bell for 30 days (all of them are on /messages). */
+const noticeNotes = (list: { id: string; at: string; subject: string }[] | undefined, today: string): Note[] =>
+  (list ?? []).filter((n) => recent(n.at, today, 30)).map((n) => ({ id: `notice-${n.id}`, at: n.at.slice(0, 10), text: `Message from ${BRAND}: ${n.subject}`, href: "/messages", urgent: true }));
 
 export function notificationsFor(v: View, today: string): Note[] {
   const role = v.session?.role;
@@ -16,6 +21,7 @@ export function notificationsFor(v: View, today: string): Note[] {
   if (role === "company") {
     const co = v.companies[0];
     if (!co) return [];
+    out.push(...noticeNotes(co.notices, today));
     const sub = co.subscription;
     const access = companyAccess(co, today);
     if (sub && access === "active" && days(today, sub.end) <= 7)
@@ -49,6 +55,7 @@ export function notificationsFor(v: View, today: string): Note[] {
     for (const o of v.moneyOffers ?? [])
       if (o.live && me.moneyNotify?.includes(o.id) && recent(o.liveAt, today, 30))
         out.push({ id: `offer-${o.id}-${o.liveAt}`, at: o.liveAt!, text: `${o.title} with ${o.partner} is now live. Take a look.`, href: "/candidate/offers" });
+    out.push(...noticeNotes(me.notices, today));
     if (me.slot) out.push({ id: `slot-${me.slot.date}-${me.slot.time}`, at: today, text: `Your skill interview is booked for ${me.slot.date} at ${me.slot.time}.`, href: "/candidate/dashboard" });
     if (me.evaluation && recent(me.evaluation.date, today, 30)) out.push({ id: `badge-${me.evaluation.date}`, at: me.evaluation.date, text: `You earned the ${me.evaluation.tier} badge.`, href: "/candidate/dashboard" });
     for (const m of Object.values(me.resume?.docs ?? {}))

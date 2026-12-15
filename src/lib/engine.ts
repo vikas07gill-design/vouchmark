@@ -5,6 +5,7 @@ import type { Candidate, Company, CourseId, DbState, Evaluation, GapItem, Hiring
 import { mailsFor, maskContacts } from "./hiring";
 import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
 import { digits10 } from "./format";
+import { candidateIssues, companyIssues, fillTemplate, type Target } from "./profileCheck";
 
 export type Ctx = {
   role?: Role;
@@ -67,6 +68,10 @@ export type Actions = {
   lessonDone: [courseId: CourseId];
   toggleSeminar: [seminarId: string];
   addSeminar: [s: Omit<Seminar, "id" | "registered">];
+  /** Owner: message one or many job seekers / companies (bell + email). {name}, {missing}, {link} are filled per person. */
+  sendNotice: [targets: Target[], subject: string, text: string];
+  /** Company (own) or owner: edit company details. */
+  updateCompany: [cid: string, patch: Partial<Pick<Company, "name" | "city" | "address" | "gst" | "contactName">>];
 };
 export type ActionName = keyof Actions;
 export type Result = { db: DbState; value?: unknown };
@@ -595,6 +600,44 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const sm: Seminar = { ...s, title: str(s.title, 120), about: str(s.about, 1000), id: x.uid("sm"), registered: [] };
       return { db: { ...d, seminars: [...d.seminars, sm].sort((p, q) => (p.date + p.time).localeCompare(q.date + q.time)) } };
     }
+    case "sendNotice": {
+      needOwner();
+      const [targets, subject0, text0] = a as Actions["sendNotice"];
+      const subject = str(subject0, 150).trim(), text = str(text0, 3000).trim();
+      if (!subject || !text) deny("Write a subject and a message.");
+      if (!Array.isArray(targets) || !targets.length) deny("Pick at least one person.");
+      if (targets.length > 500) deny("Send to at most 500 people at a time.");
+      const cand = new Set(targets.filter((t) => t?.kind === "candidate").map((t) => String(t.id)));
+      const comp = new Set(targets.filter((t) => t?.kind === "company").map((t) => String(t.id)));
+      const keep = <T,>(list: T[] | undefined, n: T) => [...(list ?? []), n].slice(-30);
+      let sent = 0;
+      const candidates = d.candidates.map((c) => {
+        if (!cand.has(c.id)) return c;
+        sent++;
+        const fill = (t: string) => fillTemplate(t, "candidate", c.contact.fullName, candidateIssues(c));
+        return { ...c, notices: keep(c.notices, { id: x.uid("nt"), at: x.now, subject: fill(subject), text: fill(text) }) };
+      });
+      const companies = d.companies.map((co) => {
+        if (!comp.has(co.id)) return co;
+        sent++;
+        const fill = (t: string) => fillTemplate(t, "company", co.contactName || co.name, companyIssues(co, d, x.today));
+        return { ...co, notices: keep(co.notices, { id: x.uid("nt"), at: x.now, subject: fill(subject), text: fill(text) }) };
+      });
+      return { db: { ...d, candidates, companies }, value: sent };
+    }
+    case "updateCompany": {
+      const [cid, p] = a as Actions["updateCompany"];
+      if (!w.owner && w.co?.id !== cid) deny();
+      const co = d.companies.find((c) => c.id === cid) ?? deny("Company not found.");
+      const patch: Partial<Company> = {};
+      if (p?.name !== undefined) patch.name = str(p.name, 120).trim() || co.name;
+      if (p?.city !== undefined) patch.city = str(p.city, 80);
+      if (p?.address !== undefined) patch.address = str(p.address, 300);
+      if (p?.gst !== undefined) patch.gst = str(p.gst, 20).toUpperCase().trim();
+      if (p?.contactName !== undefined) patch.contactName = str(p.contactName, 80);
+      if (patch.gst && !/^[0-9A-Z]{15}$/.test(patch.gst)) deny("GST number should be 15 letters and digits.");
+      return { db: { ...d, companies: d.companies.map((c) => (c.id === cid ? { ...c, ...patch } : c)) } };
+    }
   }
   return deny("Unknown action.");
 }
@@ -603,5 +646,5 @@ export const ACTION_NAMES: ActionName[] = [
   "createCandidate", "createCompany", "updateCandidate", "bookSlot", "requestVerification", "publishEvaluation", "setGapMode", "requestRetest",
   "toggleShortlist", "unlock", "buyPlan", "reportJoined", "rejectJoinClaim", "markHired", "addRequirement", "applyToJob", "acceptApplication", "declineApplication", "markPaid", "remind",
   "approveCompany", "proposeSlots", "pickSlot", "askOtherTime", "markResult", "sendOffer", "answerOffer", "shareDocs", "confirmJoined",
-  "sendMessage", "enroll", "lessonDone", "toggleSeminar", "addSeminar",
+  "sendMessage", "enroll", "lessonDone", "toggleSeminar", "addSeminar", "sendNotice", "updateCompany",
 ];

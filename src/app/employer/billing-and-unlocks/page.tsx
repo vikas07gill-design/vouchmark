@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { BROWSE_DAYS, BROWSE_FEE, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
 import { unlockEnd } from "@/lib/engine";
@@ -120,7 +121,43 @@ export default function BillingAndUnlocks() {
         )}
         <p className="mt-3 text-xs text-slate-500">To settle a joining fee, pay by bank transfer to the account on your invoice. Our team marks it as received.</p>
       </Card>
+      <CompanyDetails />
     </div>
+  );
+}
+
+// Company details the employer can correct themselves (shown on invoices).
+function CompanyDetails() {
+  const { company, updateCompany } = useStore();
+  const [f, setF] = useState({ name: company?.name ?? "", contactName: company?.contactName ?? "", city: company?.city ?? "", address: company?.address ?? "", gst: company?.gst ?? "" });
+  const [msg, setMsg] = useState("");
+  if (!company) return null;
+  const field = (k: keyof typeof f, label: string, wide = false) => (
+    <label className={cx("block text-sm", wide && "sm:col-span-2")}>
+      <span className="font-semibold">{label}</span>
+      <input className="mt-1 w-full" value={f[k]} onChange={(e) => { setF({ ...f, [k]: e.target.value }); setMsg(""); }} />
+    </label>
+  );
+  return (
+    <Card>
+      <h2 id="company-details" className="text-lg font-bold">Company details</h2>
+      <p className="text-sm text-slate-500">Used on your invoices. Phone and email are your login, so write to us to change them.</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {field("name", "Company name")}
+        {field("contactName", "Contact person")}
+        {field("city", "City")}
+        {field("gst", "GST number (15 characters)")}
+        {field("address", "Office address", true)}
+      </div>
+      <div className="mt-4 flex items-center gap-3">
+        <Button onClick={() => {
+          const gst = f.gst.trim().toUpperCase();
+          if (gst && !/^[0-9A-Z]{15}$/.test(gst)) { setMsg("GST number should be 15 letters and digits."); return; }
+          updateCompany(company.id, { ...f, gst }); setMsg("Saved.");
+        }}>Save details</Button>
+        {msg && <span className={cx("text-sm", msg === "Saved." ? "text-emerald-700" : "text-rose-600")}>{msg}</span>}
+      </div>
+    </Card>
   );
 }
 

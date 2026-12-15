@@ -26,6 +26,16 @@ interface Backend {
   getFile(id: string): Promise<StoredFile | undefined>;
   delFile(id: string): Promise<void>;
   delAllFiles(): Promise<void>;
+  /** Every stored record, for backups. */
+  everyDoc(): Promise<{ kind: string; id: string; data: string }[]>;
+  fileList(): Promise<{ id: string; size: number }[]>;
+  /** Space used by the database in bytes (MySQL only). */
+  usedBytes(): Promise<number | undefined>;
+  /** Restore staging: documents are written aside first and only swapped in by commitRestore. */
+  clearStage(): Promise<void>;
+  stageFile(f: StoredFile): Promise<void>;
+  /** Swap every record (except the kinds in `keep`) and every document for the staged backup, as one step. */
+  commitRestore(rows: { kind: string; id: string; data: string }[], keep: string[]): Promise<void>;
 }
 
 // In-process queue so two requests in the same server never interleave a write.
@@ -102,6 +112,46 @@ function mysqlBackend(): Backend {
     async delAllFiles() {
       await pool.query("DELETE FROM files");
     },
+    async everyDoc() {
+      const [rows] = await pool.query("SELECT kind, id, data FROM docs");
+      return rows as { kind: string; id: string; data: string }[];
+    },
+    async fileList() {
+      const [rows] = await pool.query("SELECT id, size FROM files");
+      return rows as { id: string; size: number }[];
+    },
+    async usedBytes() {
+      const [rows] = await pool.query("SELECT SUM(data_length + index_length) AS n FROM information_schema.tables WHERE table_schema = DATABASE()");
+      // MySQL caches table sizes for up to a day, so also count the stored bytes directly.
+      const [own] = await pool.query("SELECT (SELECT COALESCE(SUM(LENGTH(data)), 0) FROM docs) + (SELECT COALESCE(SUM(size), 0) FROM files) AS n");
+      const n = Math.max(Number((rows as { n: number | string | null }[])[0]?.n ?? 0), Number((own as { n: number | string }[])[0]?.n ?? 0));
+      return Number.isFinite(n) ? n : undefined;
+    },
+    async clearStage() {
+      await pool.query("CREATE TABLE IF NOT EXISTS files_restore LIKE files");
+      await pool.query("DELETE FROM files_restore");
+    },
+    async stageFile(f) {
+      await pool.query("REPLACE INTO files_restore (id, candidate_id, mime, size, data) VALUES (?, ?, ?, ?, ?)", [f.id, f.candidateId, f.mime, f.size, f.data]);
+    },
+    async commitRestore(rows, keep) {
+      const conn = await pool.getConnection();
+      try {
+        await conn.beginTransaction();
+        await conn.query("DELETE FROM docs WHERE kind NOT IN (?)", [keep]);
+        for (let i = 0; i < rows.length; i += 200) {
+          const part = rows.slice(i, i + 200);
+          await conn.query("INSERT INTO docs (kind, id, data) VALUES ? ON DUPLICATE KEY UPDATE data = VALUES(data)", [part.map((r) => [r.kind, r.id, r.data])]);
+        }
+        await conn.query("DELETE FROM files");
+        await conn.query("INSERT INTO files (id, candidate_id, mime, size, data, created_at) SELECT id, candidate_id, mime, size, data, created_at FROM files_restore");
+        await conn.commit();
+      } catch (e) {
+        await conn.rollback().catch(() => {});
+        throw e;
+      } finally { conn.release(); }
+      await pool.query("DELETE FROM files_restore");
+    },
   };
 }
 
@@ -122,6 +172,7 @@ function fileBackend(): Backend {
     await fs.rename(tmp, docsPath);
   };
   const safe = (id: string) => id.replace(/[^\w-]/g, "_");
+  let stage: Record<string, string> = {};
   return {
     name: "file",
     async init() { await fs.mkdir(path.join(dir, "files"), { recursive: true }); },
@@ -156,13 +207,51 @@ function fileBackend(): Backend {
       await fs.mkdir(path.join(dir, "files"), { recursive: true });
       await this.del((await this.all(["file"])).map((r) => ({ kind: r.kind, id: r.id })));
     },
+    async everyDoc() {
+      const c = await load();
+      return Object.entries(c).flatMap(([k, data]) => {
+        const i = k.indexOf("|");
+        const kind = k.slice(0, i);
+        return kind === "file" ? [] : [{ kind, id: k.slice(i + 1), data }];
+      });
+    },
+    async fileList() {
+      return (await this.all(["file"])).map((r) => ({ id: r.id, size: Number(JSON.parse(r.data).size) || 0 }));
+    },
+    async usedBytes() { return undefined; },
+    async clearStage() {
+      await fs.rm(path.join(dir, "restore"), { recursive: true, force: true });
+      await fs.mkdir(path.join(dir, "restore"), { recursive: true });
+      stage = {};
+    },
+    async stageFile(f) {
+      await fs.writeFile(path.join(dir, "restore", safe(f.id)), f.data);
+      stage[f.id] = JSON.stringify({ candidateId: f.candidateId, mime: f.mime, size: f.size });
+    },
+    async commitRestore(rows, keep) {
+      const c = await load();
+      for (const k of Object.keys(c)) { const kind = k.slice(0, k.indexOf("|")); if (!keep.includes(kind)) delete c[k]; }
+      for (const r of rows) c[`${r.kind}|${r.id}`] = r.data;
+      for (const [id, meta] of Object.entries(stage)) c[`file|${id}`] = meta;
+      await fs.rm(path.join(dir, "files"), { recursive: true, force: true });
+      await fs.rename(path.join(dir, "restore"), path.join(dir, "files"));
+      await flush();
+      stage = {};
+    },
   };
 }
 
 const g = globalThis as unknown as { __gfBackend?: Promise<Backend> };
 export function backend(): Promise<Backend> {
   if (!g.__gfBackend) {
-    const b = process.env.DB_NAME && process.env.DB_USER && process.env.DB_PASSWORD ? mysqlBackend() : fileBackend();
+    const hasDb = !!(process.env.DB_NAME && process.env.DB_USER && process.env.DB_PASSWORD);
+    // On the live server, never quietly fall back to a temporary folder: if the database
+    // settings go missing (e.g. while editing environment variables), sign-ups would land
+    // in a folder that the next deploy wipes. Fail loudly instead; /api/health shows it.
+    if (!hasDb && process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== "phase-production-build" && process.env.ALLOW_FILE_STORAGE !== "1") {
+      return Promise.reject(Object.assign(new Error("Database settings (DB_NAME, DB_USER, DB_PASSWORD) are missing."), { code: "NO_DATABASE" }));
+    }
+    const b = hasDb ? mysqlBackend() : fileBackend();
     g.__gfBackend = b.init().then(() => b);
     g.__gfBackend.catch(() => { g.__gfBackend = undefined; });
   }

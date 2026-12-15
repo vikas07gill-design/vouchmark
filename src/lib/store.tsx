@@ -37,6 +37,9 @@ type Store = {
   markPaid: (pid: string) => void;
   remind: (pid: string) => void;
   approveCompany: (cid: string) => void;
+  /** Owner: message people (bell + email). Returns how many got it. */
+  sendNotice: (...a: Actions["sendNotice"]) => number | undefined;
+  updateCompany: (...a: Actions["updateCompany"]) => void;
   slotsUsed: (date: string) => number;
   slotTaken: (date: string, time: string) => boolean;
   createCandidate: (c: Actions["createCandidate"][0]) => string | undefined;
@@ -205,6 +208,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       markPaid: (pid) => { run("markPaid", pid); },
       remind: (pid) => { run("remind", pid); },
       approveCompany: (cid) => { run("approveCompany", cid); },
+      sendNotice: (targets, subject, text) => run("sendNotice", targets, subject, text) as number | undefined,
+      updateCompany: (cid, patch) => { run("updateCompany", cid, patch); },
       hiringFor: (cid) => db.hirings.find((h) => h.candidateId === cid && (role === "owner" || h.companyId === co?.id)),
       proposeSlots: (hid, slots) => { run("proposeSlots", hid, slots); },
       pickSlot: (hid, slotId) => { run("pickSlot", hid, slotId); },

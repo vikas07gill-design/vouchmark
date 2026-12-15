@@ -135,6 +135,8 @@ export type Candidate = {
   salaryVerified?: boolean;
   /** Money offers this job seeker asked to hear about when they go live. Private: never sent to companies. */
   moneyNotify?: ("account" | "card" | "health")[];
+  /** Messages from the owner (profile update requests etc.), newest last. Shown in the bell and on /messages. */
+  notices?: Notice[];
   createdAt: string;
 };
 
@@ -281,7 +283,11 @@ export type Company = {
   joinedAt: string;
   lastLogin?: string;
   subscription?: Subscription;
+  /** Messages from the owner, newest last. */
+  notices?: Notice[];
 };
+/** A message the owner sent to one job seeker or company (also emailed). */
+export type Notice = { id: string; at: string; subject: string; text: string };
 export type PaymentKind = "Subscription" | "Unlock" | "Joining fee" | "Placement fee" | "Course fee" | "Seminar fee";
 export type Payment = {
   id: string;
