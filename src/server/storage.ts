@@ -31,8 +31,11 @@ interface Backend {
   fileList(): Promise<{ id: string; size: number }[]>;
   /** Space used by the database in bytes (MySQL only). */
   usedBytes(): Promise<number | undefined>;
-  /** Swap every record except the kinds in `keep` for `rows`, as one step. */
-  replaceDocs(rows: { kind: string; id: string; data: string }[], keep: string[]): Promise<void>;
+  /** Restore staging: documents are written aside first and only swapped in by commitRestore. */
+  clearStage(): Promise<void>;
+  stageFile(f: StoredFile): Promise<void>;
+  /** Swap every record (except the kinds in `keep`) and every document for the staged backup, as one step. */
+  commitRestore(rows: { kind: string; id: string; data: string }[], keep: string[]): Promise<void>;
 }
 
 // In-process queue so two requests in the same server never interleave a write.
@@ -124,7 +127,14 @@ function mysqlBackend(): Backend {
       const n = Math.max(Number((rows as { n: number | string | null }[])[0]?.n ?? 0), Number((own as { n: number | string }[])[0]?.n ?? 0));
       return Number.isFinite(n) ? n : undefined;
     },
-    async replaceDocs(rows, keep) {
+    async clearStage() {
+      await pool.query("CREATE TABLE IF NOT EXISTS files_restore LIKE files");
+      await pool.query("DELETE FROM files_restore");
+    },
+    async stageFile(f) {
+      await pool.query("REPLACE INTO files_restore (id, candidate_id, mime, size, data) VALUES (?, ?, ?, ?, ?)", [f.id, f.candidateId, f.mime, f.size, f.data]);
+    },
+    async commitRestore(rows, keep) {
       const conn = await pool.getConnection();
       try {
         await conn.beginTransaction();
@@ -133,11 +143,14 @@ function mysqlBackend(): Backend {
           const part = rows.slice(i, i + 200);
           await conn.query("INSERT INTO docs (kind, id, data) VALUES ? ON DUPLICATE KEY UPDATE data = VALUES(data)", [part.map((r) => [r.kind, r.id, r.data])]);
         }
+        await conn.query("DELETE FROM files");
+        await conn.query("INSERT INTO files (id, candidate_id, mime, size, data, created_at) SELECT id, candidate_id, mime, size, data, created_at FROM files_restore");
         await conn.commit();
       } catch (e) {
         await conn.rollback().catch(() => {});
         throw e;
       } finally { conn.release(); }
+      await pool.query("DELETE FROM files_restore");
     },
   };
 }
@@ -159,6 +172,7 @@ function fileBackend(): Backend {
     await fs.rename(tmp, docsPath);
   };
   const safe = (id: string) => id.replace(/[^\w-]/g, "_");
+  let stage: Record<string, string> = {};
   return {
     name: "file",
     async init() { await fs.mkdir(path.join(dir, "files"), { recursive: true }); },
@@ -205,11 +219,24 @@ function fileBackend(): Backend {
       return (await this.all(["file"])).map((r) => ({ id: r.id, size: Number(JSON.parse(r.data).size) || 0 }));
     },
     async usedBytes() { return undefined; },
-    async replaceDocs(rows, keep) {
+    async clearStage() {
+      await fs.rm(path.join(dir, "restore"), { recursive: true, force: true });
+      await fs.mkdir(path.join(dir, "restore"), { recursive: true });
+      stage = {};
+    },
+    async stageFile(f) {
+      await fs.writeFile(path.join(dir, "restore", safe(f.id)), f.data);
+      stage[f.id] = JSON.stringify({ candidateId: f.candidateId, mime: f.mime, size: f.size });
+    },
+    async commitRestore(rows, keep) {
       const c = await load();
-      for (const k of Object.keys(c)) { const kind = k.slice(0, k.indexOf("|")); if (kind !== "file" && !keep.includes(kind)) delete c[k]; }
+      for (const k of Object.keys(c)) { const kind = k.slice(0, k.indexOf("|")); if (!keep.includes(kind)) delete c[k]; }
       for (const r of rows) c[`${r.kind}|${r.id}`] = r.data;
+      for (const [id, meta] of Object.entries(stage)) c[`file|${id}`] = meta;
+      await fs.rm(path.join(dir, "files"), { recursive: true, force: true });
+      await fs.rename(path.join(dir, "restore"), path.join(dir, "files"));
       await flush();
+      stage = {};
     },
   };
 }
