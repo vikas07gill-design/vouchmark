@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import { DOC_LABELS, HIRING_FLOW, type HiringStage, type Payment } from "@/lib/types";
 import { DocChip } from "@/components/Docs";
@@ -68,6 +68,7 @@ export default function OwnerDashboard() {
       </div>
 
       <PlatformPanel />
+      <BackupPanel />
 
       {tab === "Overview" && (
         <div className="grid gap-6 lg:grid-cols-3">
@@ -394,6 +395,50 @@ function JoiningFeeSetting() {
       <button onClick={save} className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Save</button>
       <span className="text-xs text-slate-500">Each candidate gets a {inr(COUPON_VALUE)} movie or food coupon out of it once the fee is settled.</span>
       {msg && <span className="text-xs text-slate-600">{msg}</span>}
+    </div>
+  );
+}
+
+// Backups: download everything (records + uploaded documents) and put a backup back.
+type BackupStatus = { storage: "mysql" | "file"; usedBytes?: number; docs: number; files: number; fileBytes: number; lastBackupAt?: string; lastRestoreAt?: string };
+const mb = (n: number) => (n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(2)} GB` : `${(n / 1024 ** 2).toFixed(1)} MB`);
+const DB_LIMIT = 3 * 1024 ** 3; // Hostinger web hosting: 3 GB per database
+
+function BackupPanel() {
+  const [st, setSt] = useState<BackupStatus>();
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const load = () => fetch("/api/admin/backup/status", { cache: "no-store" }).then((r) => r.json()).then((j) => j.ok && setSt(j.status)).catch(() => {});
+  useEffect(() => { load(); }, []);
+  const ago = st?.lastBackupAt ? Math.floor((Date.now() - new Date(st.lastBackupAt).getTime()) / 86400000) : undefined;
+  const stale = ago === undefined || ago >= 7;
+  const restore = async (f: File) => {
+    if (window.prompt(`Restore "${f.name}"? All current records and documents are replaced by the ones in this backup. Anything added after the backup was made is lost. Download a fresh backup first if unsure. Type RESTORE to continue.`) !== "RESTORE") return;
+    setBusy(true); setMsg("Restoring… keep this page open.");
+    const r = await fetch("/api/admin/restore", { method: "POST", headers: { "x-confirm": "RESTORE", "content-type": "application/x-ndjson" }, body: f }).then((x) => x.json()).catch(() => ({ ok: false, error: "Upload failed. Check your connection and try again." }));
+    setBusy(false);
+    if (r.ok) { setMsg(`Restored ${r.docs} records and ${r.files} documents. Reloading…`); setTimeout(() => window.location.reload(), 1200); }
+    else setMsg(r.error ?? "Restore failed.");
+  };
+  return (
+    <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
+      <b>Backups</b>
+      <span className={cx("rounded-full px-3 py-1 text-xs font-bold", stale ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800")}>
+        {ago === undefined ? "No backup downloaded yet" : ago === 0 ? "Last backup: today" : `Last backup: ${ago} day${ago === 1 ? "" : "s"} ago`}
+      </span>
+      <a href="/api/admin/backup" download onClick={() => setTimeout(load, 4000)} className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Download full backup</a>
+      <label className={cx("cursor-pointer text-xs font-semibold text-slate-600 underline", busy && "pointer-events-none opacity-50")}>
+        Restore from a backup
+        <input type="file" accept=".ccbackup,application/x-ndjson" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) restore(f); }} />
+      </label>
+      {msg && <span className="text-xs text-slate-600">{msg}</span>}
+      {st && (
+        <span className="w-full text-xs text-slate-500">
+          {st.docs} records, {st.files} uploaded documents ({mb(st.fileBytes)}).
+          {st.usedBytes !== undefined && <> Database uses {mb(st.usedBytes)} of about 3 GB{st.usedBytes > DB_LIMIT * 0.6 && <b className="text-rose-700"> (over 60%: time to move documents to file storage)</b>}.</>}
+          {" "}Download a backup every week and keep it somewhere safe (Google Drive or your computer). It holds personal data, so don&apos;t share it.
+        </span>
+      )}
     </div>
   );
 }
