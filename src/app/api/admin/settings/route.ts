@@ -1,6 +1,6 @@
 import { currentSession, fail, json, viewFor } from "@/server/api";
 import { moneyOffers as savedOffers, setRecord } from "@/server/storage";
-import { MONEY_OFFER_IDS, type MoneyOffer } from "@/lib/config";
+import { MONEY_OFFER_IDS, normCode, type MoneyOffer, type PlanCoupon } from "@/lib/config";
 import { todayISO } from "@/lib/format";
 import { passcodeSet } from "@/lib/ownerAuth";
 import { emailReady, smsReady } from "@/server/auth";
@@ -8,7 +8,24 @@ import { emailReady, smsReady } from "@/server/auth";
 export async function POST(req: Request) {
   const s = await currentSession();
   if (s?.role !== "owner") return fail("Owner only.", 403);
-  const { demoMode, joiningFee, moneyOffers } = (await req.json().catch(() => ({}))) as { demoMode?: boolean; joiningFee?: { mode?: string; pct?: number; fixed?: number }; moneyOffers?: Partial<MoneyOffer>[] };
+  const { demoMode, joiningFee, moneyOffers, planCoupons } = (await req.json().catch(() => ({}))) as { demoMode?: boolean; joiningFee?: { mode?: string; pct?: number; fixed?: number }; moneyOffers?: Partial<MoneyOffer>[]; planCoupons?: Partial<PlanCoupon>[] };
+  if (Array.isArray(planCoupons)) {
+    if (planCoupons.length > 200) return fail("Too many codes.");
+    const next: PlanCoupon[] = [];
+    for (const c of planCoupons) {
+      const code = normCode(c?.code);
+      if (code.length < 3) return fail("Each code needs at least 3 letters or digits.");
+      if (next.some((y) => y.code === code)) return fail(`The code ${code} is listed twice.`);
+      const kind = c.kind === "flat" ? "flat" : "pct";
+      const value = Math.round(Number(c.value) * 100) / 100;
+      if (!(value > 0) || (kind === "pct" && value > 100) || (kind === "flat" && value > 1000000)) return fail(`${code}: enter a discount above 0${kind === "pct" ? " and up to 100%" : ""}.`);
+      const validTill = typeof c.validTill === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.validTill) ? c.validTill : "";
+      const maxUses = Math.max(0, Math.floor(Number(c.maxUses) || 0));
+      next.push({ code, kind, value, validTill, maxUses, active: c.active !== false, note: typeof c.note === "string" ? c.note.trim().slice(0, 120) : "", createdAt: typeof c.createdAt === "string" && c.createdAt ? c.createdAt.slice(0, 10) : todayISO() });
+    }
+    await setRecord("setting", "plan_coupons", next);
+    return json({ ok: true, view: await viewFor(s) });
+  }
   if (Array.isArray(moneyOffers)) {
     const old = await savedOffers();
     const txt = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");

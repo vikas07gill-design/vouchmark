@@ -10,7 +10,7 @@ import { Button, Card, PageHeader, cx } from "@/components/ui";
 const daysLeft = (end: string, today: string) => Math.round((Date.parse(end) - Date.parse(today)) / 86400000) + 1;
 
 export default function BillingAndUnlocks() {
-  const { ready, db, company, companyAccess, myShortlist, buyPlan } = useStore();
+  const { ready, db, company, companyAccess, myShortlist } = useStore();
   if (!ready || !company) return null;
   const today = todayISO();
   const sub = company.subscription;
@@ -41,11 +41,7 @@ export default function BillingAndUnlocks() {
             {companyAccess === "expired" && sub && <p><b>Your {sub.plan} ended on {fmtDate(sub.end)}.</b> Your shortlist and hiring cards are safe. Renew to browse and unlock again.</p>}
             {companyAccess === "active" && sub && <p><b>Active</b> · {sub.plan} · runs until <b>{fmtDate(sub.end)}</b> ({daysLeft(sub.end, today)} days left)</p>}
           </div>
-          {companyAccess !== "pending" && (
-            <Button variant="gold" className="mt-4" onClick={buyPlan}>
-              {companyAccess === "active" ? `Add ${BROWSE_DAYS} more days · ${inr(BROWSE_FEE)}` : `Pay ${inr(BROWSE_FEE)} and start browsing`}
-            </Button>
-          )}
+          {companyAccess !== "pending" && <BuyPlan renew={companyAccess === "active"} />}
           <p className="mt-2 text-xs text-slate-500">Online payment (Razorpay) is not switched on yet, so payments are recorded without a charge.</p>
         </Card>
         <Card>
@@ -109,7 +105,7 @@ export default function BillingAndUnlocks() {
               return (
                 <tr key={p.id} className="border-t border-slate-100">
                   <td className="py-2 pr-3">{p.kind}: {p.note}</td>
-                  <td className="py-2 pr-3 font-semibold">{inr(p.amount)}</td>
+                  <td className="py-2 pr-3 font-semibold">{inr(p.amount)}{p.couponCode && <span className="block text-xs font-normal text-emerald-700">{inr(p.discount ?? 0)} off with {p.couponCode}</span>}</td>
                   <td className="py-2 pr-3">{fmtDate(p.raisedAt)}</td>
                   <td className="py-2 pr-3">{fmtDate(p.dueDate)}</td>
                   <td className="py-2 pr-3">{p.paidAt ? <span className="text-emerald-700">Paid {fmtDate(p.paidAt)}</span> : late > 0 ? <span className="font-semibold text-rose-700">{late} days overdue</span> : <span className="text-amber-700">Due</span>}</td>
@@ -122,6 +118,54 @@ export default function BillingAndUnlocks() {
         <p className="mt-3 text-xs text-slate-500">To settle a joining fee, pay by bank transfer to the account on your invoice. Our team marks it as received.</p>
       </Card>
       <CompanyDetails />
+    </div>
+  );
+}
+
+// Buy or extend the plan, with an optional discount code.
+function BuyPlan({ renew }: { renew: boolean }) {
+  const { buyPlan, checkCoupon } = useStore();
+  const [open, setOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [ok, setOk] = useState<{ code: string; label: string; discount: number; amount: number }>();
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const price = ok ? ok.amount : BROWSE_FEE;
+  const apply = async () => {
+    if (!code.trim()) return;
+    setBusy(true); setMsg("");
+    const r = await checkCoupon(code);
+    setBusy(false);
+    if (r.ok && r.code) setOk({ code: r.code, label: r.label ?? "", discount: r.discount ?? 0, amount: r.amount ?? BROWSE_FEE });
+    else { setOk(undefined); setMsg(r.error ?? "This code is not valid."); }
+  };
+  const buy = async () => {
+    setBusy(true); setMsg("");
+    const err = await buyPlan(ok?.code);
+    setBusy(false);
+    if (err) { setMsg(err); setOk(undefined); return; }
+    setOk(undefined); setCode(""); setOpen(false);
+    setMsg(renew ? `Plan extended by ${BROWSE_DAYS} days.` : "Plan started. You can now browse profiles and post jobs.");
+  };
+  const label = price === 0 ? (renew ? `Add ${BROWSE_DAYS} more days free` : "Start plan free") : renew ? `Add ${BROWSE_DAYS} more days · ${inr(price)}` : `Pay ${inr(price)} and start browsing`;
+  return (
+    <div className="mt-4 space-y-3">
+      {ok ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
+          <span>Code <b>{ok.code}</b> applied ({ok.label}): <s className="text-slate-500">{inr(BROWSE_FEE)}</s> <b>{inr(ok.amount)}</b>, you save {inr(ok.discount)}.</span>
+          <button className="text-xs font-semibold underline" onClick={() => { setOk(undefined); setCode(""); }}>Remove</button>
+        </div>
+      ) : open ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <input aria-label="Coupon code" placeholder="Enter coupon code" className="w-48 uppercase placeholder:normal-case" value={code} maxLength={20}
+            onChange={(e) => { setCode(e.target.value.toUpperCase()); setMsg(""); }} onKeyDown={(e) => { if (e.key === "Enter") apply(); }} />
+          <Button variant="secondary" disabled={busy || !code.trim()} onClick={apply}>Apply</Button>
+        </div>
+      ) : (
+        <button className="text-sm font-semibold text-amber-700 underline" onClick={() => setOpen(true)}>Have a coupon code?</button>
+      )}
+      <Button variant="gold" disabled={busy} onClick={buy}>{label}</Button>
+      {msg && <p className={cx("text-sm", msg.startsWith("Plan") ? "text-emerald-700" : "text-rose-600")}>{msg}</p>}
     </div>
   );
 }

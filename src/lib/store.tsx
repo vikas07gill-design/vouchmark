@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Seminar } from "./types";
 import type { Candidate, Company, CourseId, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Requirement, Role, ShortlistEntry } from "./types";
 import { applyAction, companyAccess, Denied, makeCtx, unlockActive, unlockEnd, type Access, type ActionName, type Actions } from "./engine";
-import { DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, type JoiningFee, type MoneyOffer } from "./config";
+import { DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, type JoiningFee, type MoneyOffer, type PlanCoupon } from "./config";
 import { todayISO } from "./format";
 import type { View } from "./view";
 
@@ -51,7 +51,11 @@ type Store = {
   requestRetest: (id: string) => void;
   toggleShortlist: (id: string) => void;
   unlock: (id: string) => void;
-  buyPlan: () => void;
+  /** Buy (or extend) the browsing plan, optionally with a discount code. Returns an error message, if any. */
+  buyPlan: (coupon?: string) => Promise<string | undefined>;
+  /** Check a discount code before buying. */
+  checkCoupon: (code: string) => Promise<{ ok: boolean; error?: string; code?: string; label?: string; discount?: number; price?: number; amount?: number }>;
+  setPlanCoupons: (list: PlanCoupon[]) => Promise<string | undefined>;
   reportJoined: (hid: string, info: Actions["reportJoined"][1]) => void;
   rejectJoinClaim: (hid: string, note: string) => void;
   setJoiningFee: (f: JoiningFee) => Promise<string | undefined>;
@@ -187,7 +191,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       requestRetest: (id) => { run("requestRetest", id); },
       toggleShortlist: (id) => { run("toggleShortlist", id); },
       unlock: (id) => { run("unlock", id); },
-      buyPlan: () => { run("buyPlan"); },
+      buyPlan: async (coupon) => {
+        // With a code only the server knows the price, so wait for its answer instead of updating the screen first.
+        if (!coupon) { run("buyPlan"); return undefined; }
+        const r = await withView(post("/api/act", { name: "buyPlan", args: [coupon], nonce: nonce() }));
+        return r.ok ? undefined : r.error ?? "Something went wrong.";
+      },
+      checkCoupon: async (code) => (await post("/api/coupon/check", { code })) as Awaited<ReturnType<Store["checkCoupon"]>>,
+      setPlanCoupons: async (list) => { const r = await withView(post("/api/admin/settings", { planCoupons: list })); return r.ok ? undefined : r.error; },
       reportJoined: (hid, info) => { run("reportJoined", hid, info); },
       rejectJoinClaim: (hid, note) => { run("rejectJoinClaim", hid, note); },
       setMoneyOffers: async (offers) => { const r = await withView(post("/api/admin/settings", { moneyOffers: offers })); return r.ok ? undefined : r.error; },

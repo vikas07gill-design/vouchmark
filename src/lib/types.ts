@@ -284,6 +284,8 @@ export type Subscription = {
   start: string;
   end: string;
   autoRenew: boolean;
+  /** Discount code used for the latest purchase, if any. */
+  coupon?: string;
 };
 export type Company = {
   id: string;
@@ -315,6 +317,10 @@ export type Payment = {
   dueDate: string;
   paidAt?: string;
   reminders: number;
+  /** Browsing plan bought with a discount code: the plan's full price, the code and the rupees taken off. amount is what was charged. */
+  listPrice?: number;
+  couponCode?: string;
+  discount?: number;
 };
 
 // ---------- Training ----------

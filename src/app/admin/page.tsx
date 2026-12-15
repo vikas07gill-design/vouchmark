@@ -9,9 +9,10 @@ import { STAGE_STYLE } from "@/lib/hiring";
 import { Button, Card, TierBadge, StatusPill, cx } from "@/components/ui";
 import { StagePill } from "@/components/HiringRoom";
 import { OwnerProfiles } from "@/components/OwnerProfiles";
+import { OwnerCoupons } from "@/components/OwnerCoupons";
 import { COUPON_VALUE, type JoiningFee } from "@/lib/config";
 
-const TABS = ["Overview", "Profiles", "Payments", "Subscriptions", "Hiring", "Companies", "Accountants"] as const;
+const TABS = ["Overview", "Profiles", "Payments", "Subscriptions", "Coupons", "Hiring", "Companies", "Accountants"] as const;
 type Tab = (typeof TABS)[number];
 
 const days = (from: string, to: string) => Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86400000);
@@ -142,6 +143,8 @@ export default function OwnerDashboard() {
 
       {tab === "Profiles" && <OwnerProfiles />}
 
+      {tab === "Coupons" && <OwnerCoupons />}
+
       {tab === "Payments" && (
         <div className="space-y-6">
           <Card className="overflow-x-auto">
@@ -201,7 +204,7 @@ export default function OwnerDashboard() {
                 <tr key={c.id}>
                   <Td b>{c.name}</Td>
                   <Td>{sub?.plan ?? (c.approved ? "No plan" : "Awaiting approval")}</Td>
-                  <Td>{sub ? inr(sub.amount) : "—"}</Td>
+                  <Td>{sub ? inr(sub.amount) : "—"}{sub?.coupon && <span className="block text-xs text-emerald-700">code {sub.coupon}</span>}</Td>
                   <Td>{sub ? fmtDate(sub.start) : "—"}</Td>
                   <Td>{sub ? fmtDate(sub.end) : "—"}</Td>
                   <Td>

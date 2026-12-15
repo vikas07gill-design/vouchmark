@@ -18,6 +18,8 @@ export default function Invoice() {
   const taxable = gstOn ? Math.round((p.amount * 100) / (100 + GST_RATE)) : p.amount;
   const gst = p.amount - taxable;
   const interstate = !!SELLER.state && !co.gst.startsWith(SELLER.state);
+  const desc = p.note.toLowerCase().startsWith(p.kind.toLowerCase().split(" ")[0]) ? p.note : `${p.kind}: ${p.note}`;
+  const disc = !!p.couponCode && !!p.discount && !!p.listPrice;
   const no = `INV-${(p.raisedAt || "").slice(0, 7).replace("-", "")}-${p.id.toUpperCase().slice(-6)}`;
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -49,7 +51,15 @@ export default function Invoice() {
         <table className="w-full text-sm">
           <thead><tr className="border-b text-left text-xs uppercase text-slate-500"><th className="py-2">Description</th><th className="py-2 text-right">Amount</th></tr></thead>
           <tbody>
-            <tr className="border-b"><td className="py-3">{p.note.toLowerCase().startsWith(p.kind.toLowerCase().split(" ")[0]) ? p.note : `${p.kind}: ${p.note}`}<br /><span className="text-xs text-slate-500">SAC 998512 (recruitment services)</span></td><td className="py-3 text-right">{inr(taxable)}</td></tr>
+            {disc ? (
+              <>
+                <tr className="border-b"><td className="py-3">{desc}<br /><span className="text-xs text-slate-500">SAC 998512 (recruitment services){gstOn && " · price includes GST"}</span></td><td className="py-3 text-right">{inr(p.listPrice!)}</td></tr>
+                <tr className="border-b text-emerald-700"><td className="py-2">Less: discount, coupon code {p.couponCode}</td><td className="py-2 text-right">− {inr(p.discount!)}</td></tr>
+                <tr><td className="py-2 text-right text-slate-500">{gstOn ? "Taxable value (after discount)" : "Amount after discount"}</td><td className="py-2 text-right">{inr(taxable)}</td></tr>
+              </>
+            ) : (
+              <tr className="border-b"><td className="py-3">{desc}<br /><span className="text-xs text-slate-500">SAC 998512 (recruitment services)</span></td><td className="py-3 text-right">{inr(taxable)}</td></tr>
+            )}
             {gstOn && (interstate
               ? <tr><td className="py-1 text-right text-slate-500">IGST {GST_RATE}%</td><td className="py-1 text-right">{inr(gst)}</td></tr>
               : <>
