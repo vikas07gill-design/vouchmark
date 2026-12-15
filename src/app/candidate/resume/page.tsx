@@ -1,4 +1,5 @@
 "use client";
+import { PointsInput } from "@/components/PointsInput";
 import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
@@ -102,7 +103,7 @@ function Builder({ c, save }: { c: Candidate; save: (r: Resume) => void }) {
                   <div className="flex flex-col gap-1"><label className="text-xs">Joined</label><input type="month" value={j.from} onChange={(e) => setJob(j.id, { from: e.target.value })} /></div>
                   <div className="flex flex-col gap-1"><label className="text-xs">Relieved (empty = current)</label><input type="month" value={j.to ?? ""} onChange={(e) => setJob(j.id, { to: e.target.value })} /></div>
                 </div>
-                <textarea rows={2} className="w-full" placeholder="Key work: GST returns for 40 parties, TDS 26Q, bank recon, month-end closing…" value={j.duties} onChange={(e) => setJob(j.id, { duties: e.target.value })} />
+                <PointsInput placeholder="e.g. Filed GSTR-1 and 3B for 40 parties every month" value={j.duties} onChange={(v) => setJob(j.id, { duties: v })} />
                 <div className="flex flex-wrap gap-2">
                   {(["joining", "experience", "relieving", "payslip"] as const).map((k) => {
                     const id = j.docIds[k];

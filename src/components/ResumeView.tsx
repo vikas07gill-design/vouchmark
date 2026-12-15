@@ -3,7 +3,7 @@ import { sharePath } from "@/lib/format";
 import type { Candidate, DocMeta, Skill } from "@/lib/types";
 import { DOC_LABELS, SCORE_LABELS, type ScoreKey } from "@/lib/types";
 import { slabById, BRAND, DOMAIN } from "@/lib/config";
-import { inr } from "@/lib/format";
+import { inr, toPoints } from "@/lib/format";
 import { DocChip, useDocUrl } from "./Docs";
 import { TierBadge, cx } from "./ui";
 
@@ -47,7 +47,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
   };
 
   return (
-    <article className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
+    <article className="overflow-hidden break-words rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
       {/* Header */}
       <header className="flex flex-col gap-6 bg-slate-950 p-6 text-white sm:flex-row sm:items-center sm:p-8">
         <div className="h-32 w-24 shrink-0 overflow-hidden rounded-xl bg-white ring-4 ring-white/10">
@@ -58,7 +58,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
           )}
         </div>
         <div className="flex-1">
-          <h2 className="text-3xl font-extrabold tracking-tight">{c.contact.fullName}</h2>
+          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{c.contact.fullName}</h2>
           <p className="mt-1 text-lg text-amber-300">{c.role}</p>
           <p className="text-sm text-slate-400">{c.city} · {c.experienceYears} years experience</p>
           {showContact ? (
@@ -107,8 +107,8 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
             <div className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
               {(Object.keys(SCORE_LABELS) as ScoreKey[]).map((k) => (
                 <div key={k} className="flex items-center gap-3 text-sm">
-                  <span className="w-44 shrink-0 text-slate-600">{SCORE_LABELS[k]}</span>
-                  <span className="flex gap-0.5">{[1, 2, 3, 4, 5].map((i) => <span key={i} className={cx("h-2.5 w-5 rounded-sm", i <= ev.scores[k] ? "bg-emerald-500" : "bg-slate-200")} />)}</span>
+                  <span className="min-w-0 flex-1 text-slate-600 sm:w-44 sm:flex-none">{SCORE_LABELS[k]}</span>
+                  <span className="flex shrink-0 gap-0.5">{[1, 2, 3, 4, 5].map((i) => <span key={i} className={cx("h-2.5 w-5 rounded-sm", i <= ev.scores[k] ? "bg-emerald-500" : "bg-slate-200")} />)}</span>
                 </div>
               ))}
               <p className="text-xs text-slate-400 sm:col-span-2">Scores from a live {BRAND} observation test on {new Date(ev.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.</p>
@@ -128,7 +128,11 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
                   </div>
                   <p className="text-sm font-medium text-slate-600">{j.company}</p>
                   {j.verifiedBy && <p className="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">✓ Employment verified · {j.verifiedBy}</p>}
-                  {j.duties && <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">{j.duties}</p>}
+                  {toPoints(j.duties).length > 0 && (
+                    <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600 marker:text-amber-500">
+                      {toPoints(j.duties).map((p, i) => <li key={i}>{p}</li>)}
+                    </ul>
+                  )}
                   <div className="mt-2 flex flex-wrap gap-2">{(["joining", "experience", "relieving", "payslip"] as const).map((k) => docLine(j.docIds[k]))}</div>
                 </li>
               ))}
@@ -138,7 +142,18 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
 
         {r && r.education.length > 0 && (
           <Section n={5} title="Education">
-            <div className="overflow-hidden rounded-2xl ring-1 ring-slate-200">
+            {/* Phone: one card per qualification, so nothing is cut off. */}
+            <div className="space-y-3 sm:hidden">
+              {r.education.map((e) => (
+                <div key={e.id} className="rounded-2xl bg-slate-50 p-4 text-sm">
+                  <p className="font-semibold text-slate-900">{e.degree}</p>
+                  <p className="text-slate-600">{e.institute}</p>
+                  <p className="mt-1 text-xs text-slate-500">{[e.year, e.score].filter(Boolean).join(" · ")}</p>
+                  {e.certDocId && <div className="mt-2">{docLine(e.certDocId)}</div>}
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto rounded-2xl ring-1 ring-slate-200 sm:block">
               <table className="w-full text-sm">
                 <thead className="bg-slate-50 text-left text-xs text-slate-500">
                   <tr><th className="p-3">Qualification</th><th className="p-3">Institute</th><th className="p-3">Year</th><th className="p-3">Result</th><th className="p-3">Certificate</th></tr>
@@ -176,7 +191,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 p-4 text-sm ring-1 ring-amber-200">
           <p><b>{BRAND} verified profile.</b> {docs.length > 0 ? `${verified} of ${docs.length} documents checked by our team.` : "Documents not yet uploaded."}</p>
-          <p className="text-xs text-slate-500">{DOMAIN}{sharePath(c)}</p>
+          <p className="break-all text-xs text-slate-500">{DOMAIN}{sharePath(c)}</p>
         </div>
       </div>
     </article>
