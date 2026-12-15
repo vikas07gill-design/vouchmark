@@ -128,6 +128,19 @@ export function eventMails(prev: DbState, next: DbState, name: ActionName, args:
       if (h && c?.contact.email) out.push({ to: c.contact.email, subject: `Your ${h.joinClaim!.coupon?.toLowerCase()} coupon is ready`, text: `${hi(c.contact.fullName)}Congratulations on your new job at ${h.company}! Your ${h.joinClaim!.coupon?.toLowerCase()} coupon worth ${inr(h.joinClaim!.couponValue ?? COUPON_VALUE)}: ${h.joinClaim!.couponCode}\n\n${site}/candidate/dashboard${sig}` });
       break;
     }
+    case "sendNotice": {
+      // Owner messages: email every person who got a new one.
+      const fresh = <T extends { notices?: { id: string; subject: string; text: string }[] }>(list: T[], old: T[], id: (t: T) => string) =>
+        list.flatMap((t) => {
+          const was = new Set((old.find((o) => id(o) === id(t))?.notices ?? []).map((n) => n.id));
+          return (t.notices ?? []).filter((n) => !was.has(n.id)).map((n) => ({ t, n }));
+        });
+      for (const { t, n } of fresh(next.candidates, prev.candidates, (c) => c.id))
+        if (t.contact.email) out.push({ to: t.contact.email, subject: n.subject, text: n.text });
+      for (const { t, n } of fresh(next.companies, prev.companies, (c) => c.id))
+        if (t.email) out.push({ to: t.email, subject: n.subject, text: n.text });
+      break;
+    }
     case "enroll":
     case "toggleSeminar": {
       for (const p of next.payments.filter((x) => !prev.payments.some((y) => y.id === x.id) && x.candidateId)) {
