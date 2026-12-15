@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import { RoleOptions } from "@/components/RoleOptions";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { SKILLS, type Skill } from "@/lib/types";
 import { Button, Card, Lock, PageHeader, cx } from "@/components/ui";
 import { SlotPicker } from "@/components/SlotPicker";
 
-const ROLES = ["Accounts Executive", "Accountant", "Senior Accountant", "Accounts Manager"];
 
 export default function Onboarding() {
   const router = useRouter();
@@ -64,7 +64,7 @@ export default function Onboarding() {
           <fieldset className="space-y-3">
             <legend className="mb-2 font-semibold">Public profile (visible to employers)</legend>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select></Field>
+              <Field label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}><RoleOptions current={f.role} /></select></Field>
               <Field label="City"><input value={f.city} onChange={(e) => set("city", e.target.value)} /></Field>
               <Field label="Years of experience"><input type="number" min={0} max={40} value={f.experienceYears} onChange={(e) => set("experienceYears", Number(e.target.value))} /></Field>
               <Field label="Expected salary (₹ / month)"><input type="number" step={1000} min={10000} value={f.expectedSalary} onChange={(e) => set("expectedSalary", Number(e.target.value))} /></Field>
