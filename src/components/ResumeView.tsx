@@ -3,7 +3,8 @@ import { sharePath } from "@/lib/format";
 import type { Candidate, DocMeta, Skill } from "@/lib/types";
 import { DOC_LABELS, SCORE_LABELS, type ScoreKey } from "@/lib/types";
 import { slabById, BRAND, DOMAIN } from "@/lib/config";
-import { inr, toPoints } from "@/lib/format";
+import { inr } from "@/lib/format";
+import { splitSummary } from "@/lib/resumeStrength";
 import { DocChip, useDocUrl } from "./Docs";
 import { TierBadge, cx } from "./ui";
 
@@ -86,11 +87,20 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
           </dl>
         </Section>
 
-        {r?.summary && (
-          <Section n={2} title="Professional summary">
-            <p className="leading-relaxed text-slate-700">{r.summary}</p>
-          </Section>
-        )}
+        {r?.summary?.trim() && (() => {
+          const { points } = splitSummary(r.summary);
+          const intro = splitSummary(r.summary).intro.trim();
+          return (
+            <Section n={2} title="Professional summary">
+              {intro && <p className="leading-relaxed text-slate-700">{intro}</p>}
+              {points.length > 0 && (
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 marker:text-amber-500">
+                  {points.map((p, i) => <li key={i}><Point text={p} /></li>)}
+                </ul>
+              )}
+            </Section>
+          );
+        })()}
 
         <Section n={3} title="Skills">
           {r?.competencies && r.competencies.length > 0 && (
@@ -134,11 +144,6 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
                     <p className="text-xs font-medium text-slate-500">{ym(j.from)} – {ym(j.to)} · {duration(j.from, j.to)}</p>
                   </div>
                   {j.verifiedBy && <p className="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">✓ Employment verified · {j.verifiedBy}</p>}
-                  {toPoints(j.duties).length > 0 && (
-                    <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-600 marker:text-amber-500">
-                      {toPoints(j.duties).map((p, i) => <li key={i}><Point text={p} /></li>)}
-                    </ul>
-                  )}
                   <div className="mt-2 flex flex-wrap gap-2">{(["joining", "experience", "relieving", "payslip"] as const).map((k) => docLine(j.docIds[k]))}</div>
                 </li>
               ))}
