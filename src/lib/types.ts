@@ -321,7 +321,32 @@ export type Payment = {
   listPrice?: number;
   couponCode?: string;
   discount?: number;
+  /** Paid by UPI to the owner's own UPI ID and found in the bank statement (or approved by the owner). */
+  paidVia?: { method: "UPI"; utr: string; requestId: string };
 };
+
+/** Something a customer is paying for by UPI. Access opens once the money is found in the owner's bank statement. */
+export type PayRequest = {
+  id: string;
+  /** Short code put in the UPI payment note, e.g. CC7K2M9Q. */
+  ref: string;
+  name: "buyPlan" | "unlock" | "enroll" | "payInvoice";
+  args: unknown[];
+  role: "company" | "candidate";
+  accountId: string;
+  who: string;
+  amount: number;
+  description: string;
+  createdAt: string;
+  status: "awaiting" | "submitted" | "approved" | "rejected" | "failed";
+  /** UPI reference number (UTR) the customer typed after paying. */
+  utr?: string;
+  submittedAt?: string;
+  decidedAt?: string;
+  decidedBy?: "statement" | "owner";
+  note?: string;
+};
+export type UpiSetting = { upiId: string; payee: string; on: boolean };
 
 // ---------- Training ----------
 export type Seminar = {

@@ -10,6 +10,7 @@ import { Button, Card, TierBadge, StatusPill, cx } from "@/components/ui";
 import { StagePill } from "@/components/HiringRoom";
 import { OwnerProfiles } from "@/components/OwnerProfiles";
 import { OwnerCoupons } from "@/components/OwnerCoupons";
+import { OwnerUpiPayments } from "@/components/OwnerUpiPayments";
 import { COUPON_VALUE, type JoiningFee } from "@/lib/config";
 
 const TABS = ["Overview", "Profiles", "Payments", "Subscriptions", "Coupons", "Hiring", "Companies", "Accountants"] as const;
@@ -21,6 +22,7 @@ export default function OwnerDashboard() {
   const s = useStore();
   const { ready, db } = s;
   const [tab, setTab] = useState<Tab>("Overview");
+  const upiToCheck = (s.db.payRequests ?? []).filter((r) => r.status === "submitted").length;
   if (!ready) return null;
 
   const today = todayISO();
@@ -106,12 +108,17 @@ export default function OwnerDashboard() {
                 <a href={`tel:${c.phone}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Call</a>
               </Todo>
             ))}
+            {upiToCheck > 0 && (
+              <Todo tone="amber" text={<>{upiToCheck} UPI payment{upiToCheck > 1 ? "s" : ""} to check. Upload your bank statement to open them.</>}>
+                <button onClick={() => setTab("Payments")} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Check</button>
+              </Todo>
+            )}
             {toEvaluate.length > 0 && (
               <Todo tone="violet" text={<>{toEvaluate.length} accountant interview{toEvaluate.length > 1 ? "s" : ""} waiting for evaluation</>}>
                 <Link href="/admin/evaluate" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
               </Todo>
             )}
-            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !stuck.length && !expired.length && !toCheck.length && <p className="text-sm text-slate-500">All clear.</p>}
+            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !upiToCheck && !stuck.length && !expired.length && !toCheck.length && <p className="text-sm text-slate-500">All clear.</p>}
           </Card>
           <Card>
             <h2 className="text-lg font-bold">Income by type</h2>
@@ -147,6 +154,7 @@ export default function OwnerDashboard() {
 
       {tab === "Payments" && (
         <div className="space-y-6">
+          <OwnerUpiPayments />
           <Card className="overflow-x-auto">
             <h2 className="text-lg font-bold">Pending payments · {inr(pendingSum)}</h2>
             <Table head={["Company", "Type", "Details", "Amount", "Due", "Status", "Reminders", ""]}>
@@ -168,7 +176,7 @@ export default function OwnerDashboard() {
             <h2 className="text-lg font-bold">Received · {inr(allTime)}</h2>
             <Table head={["Paid on", "From", "Type", "Details", "Amount", ""]}>
               {[...paid].sort((a, b) => b.paidAt!.localeCompare(a.paidAt!)).map((p) => (
-                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td><Td>{p.companyId && <Link href={`/invoice/${p.id}`} className="font-semibold underline">Invoice</Link>}</Td></tr>
+                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}{p.paidVia && <span className="block text-xs font-normal text-slate-500">UPI · {p.paidVia.utr || "approved by you"}</span>}</Td><Td>{p.companyId && <Link href={`/invoice/${p.id}`} className="font-semibold underline">Invoice</Link>}</Td></tr>
               ))}
             </Table>
           </Card>

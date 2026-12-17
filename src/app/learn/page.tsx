@@ -5,6 +5,7 @@ import type { Course, Seminar } from "@/lib/types";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { to12 } from "@/lib/hiring";
 import { Button, Card, PageHeader, cx } from "@/components/ui";
+import { MyPayRequests } from "@/components/MyPayRequests";
 
 export default function Learn() {
   const { ready, me, db, enroll, lessonDone, toggleSeminar } = useStore();
@@ -20,6 +21,8 @@ export default function Learn() {
     <div className="space-y-8">
       <PageHeader eyebrow="Learn & grow" title="Training and live classes"
         sub="Short practical courses and live seminars by working CAs. Close your skill gaps, earn a certificate on your resume, then re-test for a higher badge." />
+
+      <MyPayRequests />
 
       {/* My learning */}
       {(mine.length > 0 || myRegs.length > 0) && (

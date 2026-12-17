@@ -34,7 +34,7 @@ export function UnlockDialog({ c, onClose }: { c: Who; onClose: () => void }) {
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
             <Button variant="gold" disabled={!agree} onClick={() => { unlock(c.id); onClose(); }}>Pay {inr(fee)}</Button>
           </div>
-          <p className="text-xs text-slate-500">Online payment (Razorpay) is not switched on yet, so this unlock is recorded without a charge. See all unlocks in <Link href="/employer/billing-and-unlocks" className="underline">Plan &amp; unlocks</Link>.</p>
+          <p className="text-xs text-slate-500">{db.upiPay ? "You pay by UPI. Contacts open as soon as we see the payment." : "Online payment is not switched on yet, so this unlock is recorded without a charge."} See all unlocks in <Link href="/employer/billing-and-unlocks" className="underline">Plan &amp; unlocks</Link>.</p>
         </div>
       </Card>
     </div>

@@ -4,11 +4,20 @@ import { MONEY_OFFER_IDS, normCode, type MoneyOffer, type PlanCoupon } from "@/l
 import { todayISO } from "@/lib/format";
 import { passcodeSet } from "@/lib/ownerAuth";
 import { emailReady, smsReady } from "@/server/auth";
+import type { UpiSetting } from "@/lib/types";
 
 export async function POST(req: Request) {
   const s = await currentSession();
   if (s?.role !== "owner") return fail("Owner only.", 403);
-  const { demoMode, joiningFee, moneyOffers, planCoupons } = (await req.json().catch(() => ({}))) as { demoMode?: boolean; joiningFee?: { mode?: string; pct?: number; fixed?: number }; moneyOffers?: Partial<MoneyOffer>[]; planCoupons?: Partial<PlanCoupon>[] };
+  const { demoMode, joiningFee, moneyOffers, planCoupons, upiPay } = (await req.json().catch(() => ({}))) as { upiPay?: Partial<UpiSetting>; demoMode?: boolean; joiningFee?: { mode?: string; pct?: number; fixed?: number }; moneyOffers?: Partial<MoneyOffer>[]; planCoupons?: Partial<PlanCoupon>[] };
+  if (upiPay) {
+    const upiId = typeof upiPay.upiId === "string" ? upiPay.upiId.trim().slice(0, 80) : "";
+    const payee = typeof upiPay.payee === "string" ? upiPay.payee.trim().slice(0, 60) : "";
+    if (upiId && !/^[a-zA-Z0-9.\-_]{2,64}@[a-zA-Z][a-zA-Z0-9.]{1,40}$/.test(upiId)) return fail("Enter a UPI ID like yourname@okhdfcbank.");
+    if (upiPay.on && (!upiId || !payee)) return fail("Add your UPI ID and the account holder name before switching UPI payments on.");
+    await setRecord("setting", "upi_pay", { upiId, payee, on: upiPay.on === true });
+    return json({ ok: true, view: await viewFor(s) });
+  }
   if (Array.isArray(planCoupons)) {
     if (planCoupons.length > 200) return fail("Too many codes.");
     const next: PlanCoupon[] = [];

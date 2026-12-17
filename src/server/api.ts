@@ -5,6 +5,7 @@ import { demoAccountsOf, marketOf, scopeFor, type View } from "@/lib/view";
 import { todayISO } from "@/lib/format";
 import { currentSession, emailReady, smsReady, type SessionRec } from "./auth";
 import { emailLog } from "./reminders";
+import { allRequests, upiSetting } from "./payments";
 import { demoMode, joiningFeeRule, loadState, moneyOffers, offerClicks, planCoupons, storageName } from "./storage";
 
 export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<View> {
@@ -27,6 +28,19 @@ export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<V
     offerClicks: s?.role === "owner" ? await offerClicks() : undefined,
     emailLog: s?.role === "owner" ? await emailLog() : undefined,
     planCoupons: s?.role === "owner" ? await planCoupons() : undefined,
+    ...(await upiView(s)),
+  };
+}
+
+async function upiView(s: SessionRec | undefined) {
+  const u = await upiSetting();
+  const on = u.on && !!u.upiId;
+  const owner = s?.role === "owner";
+  const mine = owner || s?.id ? (await allRequests()).filter((r) => owner || (r.accountId === s!.id && r.role === s!.role)) : [];
+  return {
+    upiPay: on ? { upiId: u.upiId, payee: u.payee } : undefined,
+    upiSetting: owner ? u : undefined,
+    payRequests: owner ? mine.slice(0, 300) : mine.filter((r) => r.status !== "approved" || Date.now() - Date.parse(r.decidedAt ?? r.createdAt) < 7 * 86400000).slice(0, 30),
   };
 }
 
