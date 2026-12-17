@@ -43,7 +43,7 @@ export default function BillingAndUnlocks() {
             {companyAccess === "active" && sub && <p><b>Active</b> · {sub.plan} · runs until <b>{fmtDate(sub.end)}</b> ({daysLeft(sub.end, today)} days left)</p>}
           </div>
           {companyAccess !== "pending" && <BuyPlan renew={companyAccess === "active"} />}
-          <p className="mt-2 text-xs text-slate-500">{db.upiPay ? "Pay by UPI (Google Pay, PhonePe, Paytm or any bank app). Your plan starts as soon as we see the payment." : "Online payment is not switched on yet, so payments are recorded without a charge."}</p>
+          <p className="mt-2 text-xs text-slate-500">{db.upiPay ? "Pay by UPI (Google Pay, PhonePe, Paytm or any bank app). Your plan starts as soon as we see the payment." : "Payments are not open yet, so the plan can only be started with a 100% discount code from us. Please write to support@careerchinta.com."}</p>
         </Card>
         <Card>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Prices</p>

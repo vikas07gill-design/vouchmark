@@ -32,9 +32,9 @@ export function UnlockDialog({ c, onClose }: { c: Who; onClose: () => void }) {
           </label>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button variant="gold" disabled={!agree} onClick={() => { unlock(c.id); onClose(); }}>Pay {inr(fee)}</Button>
+            <Button variant="gold" disabled={!agree || !db.upiPay} onClick={() => { unlock(c.id); onClose(); }}>Pay {inr(fee)}</Button>
           </div>
-          <p className="text-xs text-slate-500">{db.upiPay ? "You pay by UPI. Contacts open as soon as we see the payment." : "Online payment is not switched on yet, so this unlock is recorded without a charge."} See all unlocks in <Link href="/employer/billing-and-unlocks" className="underline">Plan &amp; unlocks</Link>.</p>
+          <p className="text-xs text-slate-500">{db.upiPay ? "You pay by UPI. Contacts open as soon as we see the payment." : "Payments are not open yet, so unlocks can't be bought right now. Please write to support@careerchinta.com."} See all unlocks in <Link href="/employer/billing-and-unlocks" className="underline">Plan &amp; unlocks</Link>.</p>
         </div>
       </Card>
     </div>

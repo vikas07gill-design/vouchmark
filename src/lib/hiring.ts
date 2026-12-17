@@ -5,7 +5,7 @@ import { inr } from "./format";
 /** Hide phone numbers and emails typed before a contact is unlocked. */
 export const maskContacts = (t: string) =>
   t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email hidden until unlock]")
-   .replace(/(\+?\d[\d\s-]{8,}\d)/g, (m) => (m.replace(/\D/g, "").length >= 10 ? "[number hidden until unlock]" : m));
+   .replace(/(\+?\(?\d[\d\s().-]{8,}\d)/g, (m) => (m.replace(/\D/g, "").length >= 10 ? "[number hidden until unlock]" : m));
 
 export const nowISO = () => new Date().toISOString();
 export const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
