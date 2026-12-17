@@ -95,9 +95,15 @@ type Store = {
   sendMessage: (hid: string, from: "company" | "candidate", text: string) => void;
   // training
   enroll: (courseId: CourseId) => void;
-  lessonDone: (courseId: CourseId) => void;
+  lessonDone: (courseId: CourseId, lesson?: number) => void;
   toggleSeminar: (seminarId: string) => void;
-  addSeminar: (s: Omit<Seminar, "id" | "registered">) => void;
+  addSeminar: (s: Omit<Seminar, "id" | "registered" | "attended">) => void;
+  /** Counts attendance and returns the meeting link (or an error message in error). */
+  joinSeminar: (seminarId: string) => Promise<{ link?: string; error?: string }>;
+  updateSeminar: (...a: Actions["updateSeminar"]) => void;
+  setAttendance: (...a: Actions["setAttendance"]) => void;
+  /** Owner: YouTube links for each lesson of a course. */
+  setCourseVideos: (courseId: CourseId, links: string[]) => Promise<string | undefined>;
   reset: () => Promise<void>;
   clearAll: () => Promise<string | undefined>;
 };
@@ -106,7 +112,7 @@ const Ctx = createContext<Store | null>(null);
 
 const EMPTY: View = {
   version: 0, requirements: [], candidates: [], shortlist: [], hirings: [], companies: [], payments: [], seminars: [], enrollments: [],
-  demoMode: false, demoAccounts: [], market: [], slotsBooked: [], storage: "file", joiningFee: DEFAULT_JOINING_FEE, moneyOffers: DEFAULT_MONEY_OFFERS,
+  demoMode: false, demoAccounts: [], market: [], slotsBooked: [], storage: "file", joiningFee: DEFAULT_JOINING_FEE, moneyOffers: DEFAULT_MONEY_OFFERS, courseMedia: {},
 };
 const nonce = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join("") + Date.now().toString(36).slice(-4);
 const post = async (url: string, body?: unknown) => {
@@ -157,7 +163,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return value;
   }, []);
 
-  const withView = useCallback(async (p: Promise<{ ok: boolean; error?: string; view?: View }>) => {
+  const withView = useCallback(async (p: Promise<{ ok: boolean; error?: string; view?: View; value?: unknown }>) => {
     const res = await p;
     if (res.view) { latest.current = res.view; setDb(res.view); }
     return res;
@@ -271,7 +277,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       confirmJoined: (hid, ref, by) => { run("confirmJoined", hid, ref, by); },
       sendMessage: (hid, from, text) => { run("sendMessage", hid, from, text); },
       enroll: (courseId) => { void pay("enroll", [courseId], () => run("enroll", courseId)); },
-      lessonDone: (courseId) => { run("lessonDone", courseId); },
+      lessonDone: (courseId, lesson) => { run("lessonDone", courseId, lesson); },
+      joinSeminar: async (sid) => {
+        const r = await withView(post("/api/act", { name: "joinSeminar", args: [sid], nonce: nonce() }));
+        if (r.ok && typeof r.value === "string") return { link: r.value };
+        setError(r.error ?? "Something went wrong.");
+        return { error: r.error ?? "Something went wrong." };
+      },
+      updateSeminar: (...a) => { run("updateSeminar", ...a); },
+      setAttendance: (...a) => { run("setAttendance", ...a); },
+      setCourseVideos: async (courseId, links) => { const r = await withView(post("/api/admin/settings", { courseVideos: { courseId, links } })); return r.ok ? undefined : r.error; },
       toggleSeminar: (sid) => { void pay("toggleSeminar", [sid], () => run("toggleSeminar", sid)); },
       addSeminar: (sm) => { run("addSeminar", sm); },
       clearAll: async () => { const r = await withView(post("/api/admin/clear", { confirm: "CLEAR" })); return r.ok ? undefined : r.error ?? "Couldn't clear data."; },

@@ -1,7 +1,7 @@
 // The platform's rules in one place. Every change to the data goes through applyAction.
 // The server runs it with the logged-in user's identity (the browser also runs it first
 // so the screen updates instantly, but only the server's result is kept).
-import type { Candidate, Company, CourseId, DbState, Evaluation, GapItem, Hiring, InterviewSlot, JoinClaim, Offer, Payment, Requirement, Role, Seminar, ShortlistEntry } from "./types";
+import type { Candidate, Company, CourseId, DbState, Enrollment, Evaluation, GapItem, Hiring, InterviewSlot, JoinClaim, Offer, Payment, Requirement, Role, Seminar, ShortlistEntry } from "./types";
 import { isIdDoc } from "./types";
 import { mailsFor, maskContacts } from "./hiring";
 import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, couponDiscount, couponLabel, normCode, type PlanCoupon, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
@@ -69,9 +69,16 @@ export type Actions = {
   confirmJoined: [hid: string, ref: string, by?: "company" | "candidate"];
   sendMessage: [hid: string, from: "company" | "candidate", text: string];
   enroll: [courseId: CourseId];
-  lessonDone: [courseId: CourseId];
+  /** A lesson's video was watched (about 90%). Without a lesson number, the next unfinished lesson. */
+  lessonDone: [courseId: CourseId, lesson?: number];
   toggleSeminar: [seminarId: string];
-  addSeminar: [s: Omit<Seminar, "id" | "registered">];
+  addSeminar: [s: Omit<Seminar, "id" | "registered" | "attended">];
+  /** Job seeker pressed Join on a live session: counts as attendance. */
+  joinSeminar: [seminarId: string];
+  /** Owner: change a session's meeting link, recording, linked lesson. */
+  updateSeminar: [seminarId: string, patch: Partial<Pick<Seminar, "link" | "recording" | "lesson" | "courseId">>];
+  /** Owner: tick or untick a job seeker's attendance. */
+  setAttendance: [seminarId: string, candidateId: string, attended: boolean];
   /** Owner: message one or many job seekers / companies (bell + email). {name}, {missing}, {link} are filled per person. */
   sendNotice: [targets: Target[], subject: string, text: string];
   /** Company (own) or owner: edit company details. */
@@ -585,28 +592,47 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     }
     case "lessonDone": {
       const me = needMe();
-      const courseId = a[0] as CourseId;
-      const course = courseById(courseId);
-      if (!course) deny("Course not found.");
-      let finished = false;
-      const enrollments = d.enrollments.map((e) => {
-        if (e.candidateId !== me.id || e.courseId !== courseId || e.completedAt) return e;
-        const done = Math.min(course.lessons.length, e.done + 1);
-        finished = done === course.lessons.length;
-        return { ...e, done, completedAt: finished ? x.today : undefined };
-      });
-      if (!finished) return { db: { ...d, enrollments } };
-      const cert = `${BRAND} certificate: ${course.title}`;
-      return {
-        db: {
-          ...d, enrollments,
-          candidates: d.candidates.map((c) => {
-            if (c.id !== me.id) return c;
-            const r = c.resume;
-            return { ...c, gaps: c.gaps.map((g) => (g.courseId === courseId ? { ...g, mode: "completed" } : g)), resume: r && !r.certifications.includes(cert) ? { ...r, certifications: [...r.certifications, cert] } : r };
-          }),
-        },
+      const [courseId, lesson] = a as Actions["lessonDone"];
+      const course = courseById(courseId) ?? deny("Course not found.");
+      let en = d.enrollments.find((e) => e.candidateId === me.id && e.courseId === courseId);
+      if (!en && course.price > 0) deny("Enrol in this course first.");
+      if (!en) en = { candidateId: me.id, courseId, enrolledAt: x.today, done: 0 };
+      return { db: finishLesson(d, x, me.id, courseId, en, typeof lesson === "number" ? lesson : undefined) };
+    }
+    case "joinSeminar": {
+      const me = needMe();
+      const sm = d.seminars.find((s) => s.id === a[0]) ?? deny("Session not found.");
+      const isIn = sm.registered.includes(me.id);
+      if (!isIn && sm.price > 0) deny("Register for this session first.");
+      if (!isIn && sm.registered.length >= sm.seats) deny("This session is full.");
+      if (!sm.link) deny("The joining link isn't added yet. Please check again shortly.");
+      let nd: DbState = {
+        ...d,
+        seminars: d.seminars.map((s) => (s.id === sm.id ? { ...s, registered: isIn ? s.registered : [...s.registered, me.id], attended: (s.attended ?? []).includes(me.id) ? s.attended : [...(s.attended ?? []), me.id] } : s)),
       };
+      nd = attendLesson(nd, x, me.id, sm);
+      return { db: nd, value: sm.link };
+    }
+    case "updateSeminar": {
+      needOwner();
+      const [sid, p] = a as Actions["updateSeminar"];
+      const sm = d.seminars.find((s) => s.id === sid) ?? deny("Session not found.");
+      const patch: Partial<Seminar> = {};
+      if (p?.link !== undefined) patch.link = meetLink(p.link);
+      if (p?.recording !== undefined) patch.recording = youtubeId(str(p.recording, 300)) || undefined;
+      if (p?.courseId !== undefined) patch.courseId = p.courseId && courseById(p.courseId) ? p.courseId : undefined;
+      if (p?.lesson !== undefined) patch.lesson = typeof p.lesson === "number" && p.lesson >= 0 ? Math.floor(p.lesson) : undefined;
+      return { db: { ...d, seminars: d.seminars.map((s) => (s.id === sm.id ? { ...s, ...patch } : s)) } };
+    }
+    case "setAttendance": {
+      needOwner();
+      const [sid, cid, on] = a as Actions["setAttendance"];
+      const sm = d.seminars.find((s) => s.id === sid) ?? deny("Session not found.");
+      const list = (sm.attended ?? []).filter((y) => y !== cid);
+      const next = { ...sm, attended: on ? [...list, String(cid)] : list };
+      let nd: DbState = { ...d, seminars: d.seminars.map((s) => (s.id === sid ? next : s)) };
+      if (on) nd = attendLesson(nd, x, String(cid), next);
+      return { db: nd };
     }
     case "toggleSeminar": {
       const me = needMe();
@@ -624,7 +650,11 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     case "addSeminar": {
       needOwner();
       const s = a[0] as Actions["addSeminar"][0];
-      const sm: Seminar = { ...s, title: str(s.title, 120), about: str(s.about, 1000), id: x.uid("sm"), registered: [] };
+      const sm: Seminar = {
+        ...s, title: str(s.title, 120), about: str(s.about, 1000), id: x.uid("sm"), registered: [], attended: [],
+        link: meetLink(s.link), recording: youtubeId(str(s.recording, 300)) || undefined,
+        lesson: s.courseId && typeof s.lesson === "number" && s.lesson >= 0 ? Math.floor(s.lesson) : undefined,
+      };
       return { db: { ...d, seminars: [...d.seminars, sm].sort((p, q) => (p.date + p.time).localeCompare(q.date + q.time)) } };
     }
     case "sendNotice": {
@@ -674,4 +704,59 @@ export const ACTION_NAMES: ActionName[] = [
   "toggleShortlist", "unlock", "buyPlan", "reportJoined", "rejectJoinClaim", "markHired", "addRequirement", "applyToJob", "acceptApplication", "declineApplication", "markPaid", "remind",
   "approveCompany", "proposeSlots", "pickSlot", "askOtherTime", "markResult", "sendOffer", "answerOffer", "shareDocs", "confirmJoined",
   "sendMessage", "enroll", "lessonDone", "toggleSeminar", "addSeminar", "sendNotice", "updateCompany",
+  "joinSeminar", "updateSeminar", "setAttendance",
 ];
+
+// ---------- courses ----------
+/** Lessons finished in an enrollment. Older records only have a count: the first N lessons. */
+export const doneLessonsOf = (e: Enrollment) => e.doneLessons ?? Array.from({ length: e.done }, (_, i) => i);
+
+/** Mark one lesson finished; when all are finished, the course is complete and the certificate goes on the resume. */
+function finishLesson(d: DbState, x: Ctx, candidateId: string, courseId: CourseId, en: Enrollment, lesson?: number): DbState {
+  const course = courseById(courseId);
+  const n = course.lessons.length;
+  const have = doneLessonsOf(en);
+  const idx = lesson ?? Array.from({ length: n }, (_, i) => i).find((i) => !have.includes(i));
+  if (idx === undefined || idx < 0 || idx >= n || en.completedAt) return d;
+  const doneLessons = have.includes(idx) ? have : [...have, idx].sort((p, q) => p - q);
+  const finished = doneLessons.length >= n;
+  const next: Enrollment = { ...en, doneLessons, done: doneLessons.length, completedAt: finished ? x.today : undefined };
+  const exists = d.enrollments.some((e) => e.candidateId === candidateId && e.courseId === courseId);
+  const enrollments = exists ? d.enrollments.map((e) => (e.candidateId === candidateId && e.courseId === courseId ? next : e)) : [...d.enrollments, next];
+  const cert = `${BRAND} certificate: ${course.title}`;
+  return {
+    ...d, enrollments,
+    candidates: d.candidates.map((c) => {
+      if (c.id !== candidateId) return c;
+      const gaps = c.gaps.map((g) => (g.courseId === courseId && g.mode !== "completed" ? { ...g, mode: finished ? ("completed" as const) : ("enrolled" as const) } : g));
+      const r = c.resume;
+      return { ...c, gaps, resume: finished && r && !r.certifications.includes(cert) ? { ...r, certifications: [...r.certifications, cert] } : r };
+    }),
+  };
+}
+
+/** Attending a live session that teaches a course lesson finishes that lesson (free course, or already enrolled). */
+function attendLesson(d: DbState, x: Ctx, candidateId: string, sm: Seminar): DbState {
+  if (!sm.courseId || typeof sm.lesson !== "number") return d;
+  const course = courseById(sm.courseId);
+  if (!course) return d;
+  const en = d.enrollments.find((e) => e.candidateId === candidateId && e.courseId === sm.courseId)
+    ?? (course.price > 0 ? undefined : { candidateId, courseId: sm.courseId, enrolledAt: x.today, done: 0 });
+  return en ? finishLesson(d, x, candidateId, sm.courseId, en, sm.lesson) : d;
+}
+
+/** A meeting link must be a plain https address. */
+function meetLink(v: unknown): string | undefined {
+  const s = str(v, 500).trim();
+  if (!s) return undefined;
+  if (!/^https:\/\/[^\s]+$/i.test(s)) deny("The meeting link must start with https://");
+  return s;
+}
+
+/** The 11-letter YouTube video id from any YouTube link (watch, youtu.be, shorts, live, embed) or the id itself. */
+export function youtubeId(raw: string): string {
+  const s = (raw ?? "").trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/i);
+  return m ? m[1] : "";
+}
