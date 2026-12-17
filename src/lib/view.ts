@@ -1,7 +1,7 @@
 // What each logged-in person is allowed to receive from the server.
 import type { Candidate, Company, DbState, PayRequest, Role, UpiSetting } from "./types";
 import { companyAccess, unlockActive } from "./engine";
-import { companyCanSeeDoc, salaryVerifiedOf } from "./privacy";
+import { companyCanSeeDoc, maskResumeText, salaryVerifiedOf } from "./privacy";
 import type { JoiningFee, MoneyOffer, PlanCoupon } from "./config";
 
 export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
@@ -111,7 +111,7 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
         return {
           ...base,
           contact: { ...blankContact(applied.has(c.id) ? c.contact.fullName : ""), currentEmployer: "" },
-          resume: r && { ...r, showContact: false },
+          resume: r && maskResumeText({ ...r, showContact: false }),
         };
       });
     return {
@@ -138,6 +138,6 @@ export function publicResume(d: DbState, code: string): Candidate | undefined {
     contact: { ...blankContact(c.contact.fullName), currentEmployer: c.contact.currentEmployer },
     slot: undefined, prepDone: undefined, gaps: [], verificationRequests: 0, retestRequested: false, moneyNotify: undefined, notices: undefined,
     
-    resume: r && { ...r, showContact: false, docs: Object.fromEntries(Object.entries(r.docs).filter(([k]) => k === r.photoDocId)) },
+    resume: r && maskResumeText({ ...r, showContact: false, docs: Object.fromEntries(Object.entries(r.docs).filter(([k]) => k === r.photoDocId)) }),
   };
 }

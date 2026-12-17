@@ -11,8 +11,11 @@ import { getRecord, listRecords, loadState, mutate, setRecord, withLock } from "
 // owner uploads a bank statement that shows that UTR (or presses Approve).
 
 /** Actions that cost money. "payInvoice" settles an invoice that is already raised (e.g. a joining fee). */
-export const PAYABLE = ["buyPlan", "unlock", "enroll", "toggleSeminar", "payInvoice"] as const;
+export const PAYABLE = ["buyPlan", "unlock", "acceptApplication", "enroll", "toggleSeminar", "payInvoice"] as const;
 export type PayableName = (typeof PAYABLE)[number];
+
+/** Said when someone tries to buy while UPI payments are switched off: nothing paid opens without payment. */
+export const NOT_OPEN = "Payments are not open yet, so this can't be bought right now. Please write to support@careerchinta.com and we'll help you.";
 
 const NO_UPI: UpiSetting = { upiId: "", payee: "", on: false };
 export const upiSetting = async () => ({ ...NO_UPI, ...(await getRecord<UpiSetting>("setting", "upi_pay")) });

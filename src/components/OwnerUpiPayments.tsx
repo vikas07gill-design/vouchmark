@@ -78,7 +78,7 @@ export function OwnerUpiPayments() {
             <input className="mt-1 w-full" placeholder="As your UPI app shows it" value={f.payee} onChange={(e) => { setF({ ...f, payee: e.target.value }); setMsg(""); }} /></label>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <span className={cx("rounded-full px-3 py-1 text-xs font-semibold", u.on ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600")}>{u.on ? "On" : "Off: payments are recorded without a charge"}</span>
+          <span className={cx("rounded-full px-3 py-1 text-xs font-semibold", u.on ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600")}>{u.on ? "On" : "Off: nothing paid can be bought (only 100% codes)"}</span>
           {u.on ? <><Button variant="secondary" onClick={() => save(true)}>Save</Button><Button variant="ghost" onClick={() => save(false)}>Switch off</Button></>
             : <><Button variant="secondary" onClick={() => save(false)}>Save</Button><Button variant="gold" onClick={() => save(true)}>Switch UPI payments on</Button></>}
           {msg && <p className={cx("text-sm", msg.includes("on.") || msg === "Saved." ? "text-emerald-700" : "text-rose-600")}>{msg}</p>}

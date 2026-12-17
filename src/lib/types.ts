@@ -330,7 +330,7 @@ export type PayRequest = {
   id: string;
   /** Short code put in the UPI payment note, e.g. CC7K2M9Q. */
   ref: string;
-  name: "buyPlan" | "unlock" | "enroll" | "toggleSeminar" | "payInvoice";
+  name: "buyPlan" | "unlock" | "acceptApplication" | "enroll" | "toggleSeminar" | "payInvoice";
   args: unknown[];
   role: "company" | "candidate";
   accountId: string;

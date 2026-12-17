@@ -253,7 +253,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       signInAs: (id) => demoLogin("candidate", id),
       addRequirement: (r) => { run("addRequirement", r); },
       applyToJob: (reqId) => run("applyToJob", reqId) as string | undefined,
-      acceptApplication: (hid) => { run("acceptApplication", hid); },
+      acceptApplication: (hid) => { void pay("acceptApplication", [hid], () => run("acceptApplication", hid)); },
       declineApplication: (hid) => { run("declineApplication", hid); },
       markPaid: (pid) => { run("markPaid", pid); },
       remind: (pid) => { run("remind", pid); },
