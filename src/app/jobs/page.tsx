@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { SALARY_SLABS, BRAND } from "@/lib/config";
-import { fmtDate } from "@/lib/format";
-import { Button, Card, PageHeader, SkillTag, cx } from "@/components/ui";
+import { Button, Card, PageHeader, PostedAgo, SkillTag, cx } from "@/components/ui";
 import { StagePill } from "@/components/HiringRoom";
 
 export default function Jobs() {
@@ -56,7 +55,8 @@ export default function Jobs() {
                 <div>
                   <p className="text-sm font-semibold text-slate-500">{r.company} <span className="text-emerald-600" title="Verified company">✓</span></p>
                   <h2 className="text-xl font-bold">{r.role}</h2>
-                  <p className="text-sm text-slate-500">{r.city} · {r.openings} opening{r.openings > 1 ? "s" : ""} · posted {fmtDate(r.createdAt)}</p>
+                  <p className="text-sm text-slate-500">{r.city} · {r.openings} opening{r.openings > 1 ? "s" : ""}</p>
+                  <PostedAgo date={r.createdAt} className="mt-1.5" />
                 </div>
                 <span className={cx("rounded-full px-3 py-1 text-sm font-bold", score >= 80 ? "bg-emerald-100 text-emerald-800" : score >= 50 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600")}>{score}% match</span>
               </div>
