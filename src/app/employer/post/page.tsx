@@ -6,8 +6,7 @@ import { useStore } from "@/lib/store";
 import { toPublic } from "@/lib/privacy";
 import { SALARY_SLABS } from "@/lib/config";
 import { BADGE_TIERS, type BadgeTier, type Requirement, type Skill } from "@/lib/types";
-import { fmtDate } from "@/lib/format";
-import { Button, Card, PageHeader, cx } from "@/components/ui";
+import { Button, Card, PageHeader, PostedAgo, cx } from "@/components/ui";
 import { CandidateCard } from "@/components/CandidateCard";
 
 const SKILLS: Skill[] = ["Tally", "Busy", "GST", "TDS", "Book Closing", "Reconciliation", "Excel"];
@@ -85,7 +84,7 @@ export default function PostRequirement() {
                   const apps = db.hirings.filter((h) => h.requirementId === r.id).length;
                   return (
                     <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2">
-                      <span>{r.openings}× {r.role} · {r.city} · {SALARY_SLABS.find((s) => s.id === r.slabId)?.label} · {fmtDate(r.createdAt)}</span>
+                      <span>{r.openings}× {r.role} · {r.city} · {SALARY_SLABS.find((s) => s.id === r.slabId)?.label} <PostedAgo date={r.createdAt} className="ml-1" /></span>
                       <Link href="/employer/hiring" className="shrink-0 font-semibold text-slate-900 underline">{apps} applicant{apps === 1 ? "" : "s"}</Link>
                     </li>
                   );

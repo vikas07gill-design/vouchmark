@@ -1,4 +1,5 @@
 import type { BadgeTier, ProfileStatus } from "@/lib/types";
+import { daysSince, fmtDate, postedAgo } from "@/lib/format";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -84,5 +85,15 @@ export function Lock() {
     <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden>
       <path fillRule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V8H5a2 2 0 00-2 2v7a2 2 0 002 2h10a2 2 0 002-2v-7a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 7V5.5a3 3 0 10-6 0V8h6z" clipRule="evenodd" />
     </svg>
+  );
+}
+
+/** Small pill that says how old a job post is; hover shows the exact date. */
+export function PostedAgo({ date, className }: { date: string; className?: string }) {
+  const d = daysSince(date);
+  return (
+    <span title={`Posted on ${fmtDate(date)}`} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", d <= 3 ? "bg-emerald-50 text-emerald-700" : d < 30 ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700", className)}>
+      🕒 {postedAgo(date)}
+    </span>
   );
 }

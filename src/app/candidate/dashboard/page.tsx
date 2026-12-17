@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store";
 import { SALARY_SLABS, courseById, slabById, BRAND } from "@/lib/config";
 import { SCORE_LABELS, SKILLS, type Candidate, type ScoreKey, type Skill } from "@/lib/types";
 import { fmtDate, inr, sharePath } from "@/lib/format";
-import { Button, Card, ScoreBar, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
+import { Button, Card, PostedAgo, ScoreBar, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
 import { SlotPicker } from "@/components/SlotPicker";
 import { StagePill } from "@/components/HiringRoom";
 import { IJoinedCard } from "@/components/JoinTracker";
@@ -271,7 +271,7 @@ export default function Dashboard() {
               {jobs.slice(0, 3).map(({ r, score }) => (
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 p-4">
                   <div>
-                    <p className="font-semibold">{r.role} · {r.company}</p>
+                    <p className="flex flex-wrap items-center gap-2 font-semibold">{r.role} · {r.company} <PostedAgo date={r.createdAt} /></p>
                     <p className="text-sm text-slate-500">{r.city} · {SALARY_SLABS.find((s) => s.id === r.slabId)?.label} · {r.openings} opening{r.openings > 1 ? "s" : ""} · {r.urgency}</p>
                     <div className="mt-2 flex flex-wrap gap-1">{r.skills.map((s) => <SkillTag key={s} on={me.skills.includes(s)}>{s}</SkillTag>)}</div>
                   </div>
