@@ -361,6 +361,10 @@ export async function getRecord<T>(kind: string, id: string): Promise<T | undefi
 export async function setRecord(kind: string, id: string, value: unknown) {
   await (await backend()).put([{ kind, id, data: JSON.stringify(value) }]);
 }
+/** Run a short check-then-write step while nobody else changes data. Don't call mutate inside. */
+export async function withLock<T>(fn: () => Promise<T>): Promise<T> {
+  return (await backend()).lock(fn);
+}
 export async function listRecords<T>(kind: string): Promise<T[]> {
   return (await (await backend()).all([kind])).map((r) => JSON.parse(r.data) as T);
 }

@@ -269,7 +269,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       sendMessage: (hid, from, text) => { run("sendMessage", hid, from, text); },
       enroll: (courseId) => { void pay("enroll", [courseId], () => run("enroll", courseId)); },
       lessonDone: (courseId) => { run("lessonDone", courseId); },
-      toggleSeminar: (sid) => { run("toggleSeminar", sid); },
+      toggleSeminar: (sid) => { void pay("toggleSeminar", [sid], () => run("toggleSeminar", sid)); },
       addSeminar: (sm) => { run("addSeminar", sm); },
       clearAll: async () => { const r = await withView(post("/api/admin/clear", { confirm: "CLEAR" })); return r.ok ? undefined : r.error ?? "Couldn't clear data."; },
       reset: async () => { const r = await withView(post("/api/admin/reset")); if (!r.ok) setError(r.error ?? "Couldn't reset."); },

@@ -4,14 +4,14 @@ import type { DbState, PayRequest, Payment, UpiSetting } from "@/lib/types";
 import { sendMail, type SessionRec } from "./auth";
 import { ctxFor } from "./api";
 import { deliver, eventMails, ownerEmail } from "./eventMail";
-import { getRecord, listRecords, loadState, mutate, setRecord } from "./storage";
+import { getRecord, listRecords, loadState, mutate, setRecord, withLock } from "./storage";
 
 // Payments go straight to the owner's own UPI ID (no gateway, no fee).
 // The customer pays, types the UPI reference number (UTR), and access opens once the
 // owner uploads a bank statement that shows that UTR (or presses Approve).
 
 /** Actions that cost money. "payInvoice" settles an invoice that is already raised (e.g. a joining fee). */
-export const PAYABLE = ["buyPlan", "unlock", "enroll", "payInvoice"] as const;
+export const PAYABLE = ["buyPlan", "unlock", "enroll", "toggleSeminar", "payInvoice"] as const;
 export type PayableName = (typeof PAYABLE)[number];
 
 const NO_UPI: UpiSetting = { upiId: "", payee: "", on: false };
@@ -81,14 +81,19 @@ export const normUtr = (v: unknown) => (typeof v === "string" ? v.toUpperCase().
 export async function submitUtr(s: SessionRec, id: string, raw: unknown): Promise<PayRequest> {
   const utr = normUtr(raw);
   if (!/^[0-9A-Z]{10,22}$/.test(utr)) throw new Denied("Enter the UPI reference number (UTR) from your payment app. It is usually 12 digits.");
-  const all = await allRequests();
-  const r = all.find((x) => x.id === id && x.accountId === s.id && x.role === s.role);
-  if (!r) throw new Denied("Payment not found.");
-  if (r.status === "approved") return r;
-  if (r.status === "rejected" || r.status === "failed") throw new Denied("This payment request is closed. Please start again.");
-  if (all.some((x) => x.id !== id && x.utr === utr && x.status !== "rejected")) throw new Denied("This UPI reference number is already used for another payment.");
-  const next: PayRequest = { ...r, utr, status: "submitted", submittedAt: nowISO() };
-  await save(next);
+  // Check and claim the UTR as one step, so one transfer can never be claimed for two requests.
+  const { r, next } = await withLock(async () => {
+    const all = await allRequests();
+    const r = all.find((x) => x.id === id && x.accountId === s.id && x.role === s.role);
+    if (!r) throw new Denied("Payment not found.");
+    if (r.status === "approved") return { r, next: r };
+    if (r.status === "rejected" || r.status === "failed") throw new Denied("This payment request is closed. Please start again.");
+    if (all.some((x) => x.id !== id && x.utr === utr && x.status !== "rejected")) throw new Denied("This UPI reference number is already used for another payment.");
+    const next: PayRequest = { ...r, utr, status: "submitted", submittedAt: nowISO() };
+    await save(next);
+    return { r, next };
+  });
+  if (next === r) return r;
   void sendMail(ownerEmail(), `UPI payment to check: ₹${r.amount} from ${r.who}`,
     `${r.who} says they paid ₹${r.amount} by UPI for: ${r.description}\nUTR: ${utr}  ·  Note code: ${r.ref}\n\nUpload your bank statement on the owner dashboard (Payments tab) and it opens automatically, or press Approve once you see the money.`, BRAND).catch(() => undefined);
   return next;
@@ -164,19 +169,20 @@ export type StatementResult = {
  * Found with the right amount nearby: approved at once. Found without the amount: left for the owner.
  */
 export async function matchStatement(text: string): Promise<StatementResult> {
-  const flat = text.toUpperCase().replace(/\s+/g, " ");
-  const squeezed = flat.replace(/ /g, "");
+  // One transaction per line: CSV rows, or PDF table rows (same height on the page).
+  const lines = text.toUpperCase().split(/\r?\n/).map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const squeezed = lines.map((l) => l.replace(/ /g, ""));
   const out: StatementResult = { approved: [], needsLook: [], waiting: 0 };
   for (const r of await allRequests()) {
     if (r.status !== "submitted" && r.status !== "awaiting") continue;
-    const key = r.utr && squeezed.includes(r.utr) ? r.utr : squeezed.includes(r.ref) ? r.ref : "";
-    if (!key) { out.waiting++; continue; }
-    // Check the amount near where the reference shows up (same statement line, roughly).
-    const at = flat.indexOf(key) >= 0 ? flat.indexOf(key) : flat.replace(/ /g, "").indexOf(key);
-    const near = flat.slice(Math.max(0, at - 250), at + 250);
-    const amountOk = amountForms(r.amount).some((f) => new RegExp(`(^|[^0-9.,])${f.replace(/[.,]/g, "\\$&")}([^0-9]|$)`).test(near));
+    const keys = [r.utr, r.ref].filter((k): k is string => !!k);
+    const rows = lines.filter((_, i) => keys.some((k) => squeezed[i].includes(k)));
+    if (!rows.length) { out.waiting++; continue; }
+    const key = keys.find((k) => rows.some((l) => l.replace(/ /g, "").includes(k)))!;
+    // The amount must be on the same transaction row as the reference.
+    const amountOk = rows.some((row) => amountForms(r.amount).some((f) => new RegExp(`(^|[^0-9.,])${f.replace(/[.,]/g, "\\$&")}([^0-9]|$)`).test(row)));
     const utr = r.utr ?? key;
-    if (!amountOk) { out.needsLook.push({ id: r.id, who: r.who, amount: r.amount, utr, why: "Reference found, but not next to the amount" }); continue; }
+    if (!amountOk) { out.needsLook.push({ id: r.id, who: r.who, amount: r.amount, utr, why: "Reference found, but the amount on that row is different" }); continue; }
     if (!r.utr) await save({ ...r, utr: key, status: "submitted", submittedAt: nowISO() });
     const res = await approveRequest(r.id, "statement");
     if (res.ok) out.approved.push({ id: r.id, who: r.who, amount: r.amount, utr });
