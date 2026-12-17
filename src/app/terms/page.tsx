@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LEGAL, gstRegistered, BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_VALUE, DEFAULT_JOINING_FEE, DOMAIN, GST_RATE, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
+import { LEGAL, BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_VALUE, DEFAULT_JOINING_FEE, DOMAIN, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
 import { OVERDUE_PAUSE_DAYS } from "@/lib/engine";
 import { inr } from "@/lib/format";
 import { LegalPage, L, S, UL } from "@/components/Legal";
@@ -42,9 +42,7 @@ export default function Terms() {
           <><b>Contact unlock:</b> {inr(UNLOCK_FEE_VERIFIED)} per Tested &amp; Verified profile or {inr(UNLOCK_FEE_UNVERIFIED)} per Unverified profile. An unlock shows that person&apos;s mobile number and email for {UNLOCK_DAYS} days and can be renewed.</>,
           <><b>Joining fee:</b> when a job seeker you found or contacted through {BRAND} joins your company, you pay a joining fee of {joiningFeeLabel(DEFAULT_JOINING_FEE)} (about one month&apos;s salary) unless a different fee is shown on your dashboard or agreed in writing before the hire. The fee also applies if you hire that person outside {BRAND} within 12 months of first contacting them through {BRAND}, including for a different role or through a related company.</>,
           <><b>Replacement:</b> if a Tested &amp; Verified hire leaves or is let go within {REPLACEMENT_DAYS} days of joining, we help you find a replacement without a second joining fee, provided the joining fee was paid in full and on time.</>,
-          gstRegistered()
-            ? <>All prices are in Indian Rupees and include GST at {GST_RATE}% unless stated otherwise. We issue a GST invoice for every payment.</>
-            : <>All prices are in Indian Rupees. We are not yet registered under GST, so no GST is charged; we issue an invoice for every payment. Once we register, GST will apply to new payments and we will tell you before it does.</>,
+          <>All prices are in Indian Rupees and are charged in whole rupees. Until we are registered under GST, no GST is charged and we issue a plain invoice. Once we register, GST is added on top of company prices (plan, unlocks, joining fee), while course and live session prices for job seekers already include GST; every invoice then shows the GST charged. Discount codes are taken off before GST.</>,
           <>Unpaid invoices: if a joining fee or other amount is unpaid for more than {OVERDUE_PAUSE_DAYS} days after it falls due, your unlocks and browsing are paused until it is paid.</>,
           "We may change prices for future periods. Changes are shown on the site and do not affect a period you have already paid for.",
         ]} />

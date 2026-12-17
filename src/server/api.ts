@@ -7,7 +7,7 @@ import { todayISO } from "@/lib/format";
 import { currentSession, emailReady, smsReady, type SessionRec } from "./auth";
 import { emailLog } from "./reminders";
 import { allRequests, upiSetting } from "./payments";
-import { courseMedia, demoMode, joiningFeeRule, loadState, moneyOffers, offerClicks, planCoupons, storageName } from "./storage";
+import { courseMedia, demoMode, joiningFeeRule, loadState, moneyOffers, offerClicks, planCoupons, storageName, taxSetting } from "./storage";
 
 export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<View> {
   const db = d ?? (await loadState());
@@ -29,6 +29,7 @@ export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<V
     offerClicks: s?.role === "owner" ? await offerClicks() : undefined,
     emailLog: s?.role === "owner" ? await emailLog() : undefined,
     planCoupons: s?.role === "owner" ? await planCoupons() : undefined,
+    ...(await taxView(s)),
     courseMedia: mediaFor(await courseMedia(), db, s),
     ...(await upiView(s)),
   };
@@ -39,6 +40,14 @@ function mediaFor(all: CourseMedia, db: DbState, s: SessionRec | undefined): Cou
   if (s?.role === "owner") return all;
   const mine = new Set(s?.role === "candidate" ? db.enrollments.filter((e) => e.candidateId === s.id).map((e) => e.courseId) : []);
   return Object.fromEntries(Object.entries(all).filter(([id]) => (courseById(id)?.price ?? 0) === 0 || mine.has(id as CourseId))) as CourseMedia;
+}
+
+async function taxView(s: SessionRec | undefined) {
+  const t = await taxSetting();
+  return {
+    gst: t.on && t.gstin ? { rate: t.rate, company: t.company, candidate: t.candidate } : undefined,
+    taxSetting: s?.role === "owner" ? t : undefined,
+  };
 }
 
 async function upiView(s: SessionRec | undefined) {
@@ -54,7 +63,7 @@ async function upiView(s: SessionRec | undefined) {
 }
 
 export async function ctxFor(s: SessionRec | undefined, nonce: string) {
-  return makeCtx({ role: s?.id || s?.role === "owner" ? s.role : undefined, id: s?.id, phone: s?.phone, email: s?.email, demo: await demoMode(), joiningFee: await joiningFeeRule(), coupons: await planCoupons() }, nonce);
+  return makeCtx({ role: s?.id || s?.role === "owner" ? s.role : undefined, id: s?.id, phone: s?.phone, email: s?.email, demo: await demoMode(), joiningFee: await joiningFeeRule(), coupons: await planCoupons(), tax: await taxSetting() }, nonce);
 }
 
 export const json = (v: unknown, status = 200) => NextResponse.json(v, { status, headers: { "cache-control": "no-store" } });

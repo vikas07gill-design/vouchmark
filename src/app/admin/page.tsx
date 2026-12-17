@@ -11,6 +11,7 @@ import { StagePill } from "@/components/HiringRoom";
 import { OwnerProfiles } from "@/components/OwnerProfiles";
 import { OwnerCoupons } from "@/components/OwnerCoupons";
 import { OwnerUpiPayments } from "@/components/OwnerUpiPayments";
+import { OwnerTax } from "@/components/OwnerTax";
 import { COUPON_VALUE, type JoiningFee } from "@/lib/config";
 
 const TABS = ["Overview", "Profiles", "Payments", "Subscriptions", "Coupons", "Hiring", "Companies", "Accountants"] as const;
@@ -155,6 +156,7 @@ export default function OwnerDashboard() {
       {tab === "Payments" && (
         <div className="space-y-6">
           <OwnerUpiPayments />
+          <OwnerTax />
           <Card className="overflow-x-auto">
             <h2 className="text-lg font-bold">Pending payments · {inr(pendingSum)}</h2>
             <Table head={["Company", "Type", "Details", "Amount", "Due", "Status", "Reminders", ""]}>
@@ -183,7 +185,7 @@ export default function OwnerDashboard() {
             <h2 className="text-lg font-bold">Received · {inr(allTime)}</h2>
             <Table head={["Paid on", "From", "Type", "Details", "Amount", ""]}>
               {[...paid].sort((a, b) => b.paidAt!.localeCompare(a.paidAt!)).map((p) => (
-                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}{p.paidVia && <span className="block text-xs font-normal text-slate-500">UPI · {p.paidVia.utr || "approved by you"}</span>}</Td><Td>{p.companyId && <Link href={`/invoice/${p.id}`} className="font-semibold underline">Invoice</Link>}</Td></tr>
+                <tr key={p.id}><Td>{fmtDate(p.paidAt!)}</Td><Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}{p.paidVia && <span className="block text-xs font-normal text-slate-500">UPI · {p.paidVia.utr || "approved by you"}</span>}</Td><Td><Link href={`/invoice/${p.id}`} className="font-semibold underline">Invoice</Link></Td></tr>
               ))}
             </Table>
           </Card>

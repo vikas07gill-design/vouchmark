@@ -1,3 +1,4 @@
+import type { TaxLine } from "./config";
 // Core domain types. Chapters (departments) are an enum so new ones can be
 // added later without changing components.
 export type Chapter = "finance" | "sales" | "operations" | "hr" | "tech";
@@ -317,10 +318,12 @@ export type Payment = {
   dueDate: string;
   paidAt?: string;
   reminders: number;
-  /** Browsing plan bought with a discount code: the plan's full price, the code and the rupees taken off. amount is what was charged. */
+  /** Price before any discount and GST. Set when a code or GST changed it. amount is what was charged (whole rupees). */
   listPrice?: number;
   couponCode?: string;
   discount?: number;
+  /** GST on this invoice, as it was on the day it was billed. Missing = no GST charged. */
+  tax?: TaxLine;
   /** Paid by UPI to the owner's own UPI ID and found in the bank statement (or approved by the owner). */
   paidVia?: { method: "UPI"; utr: string; requestId: string };
 };

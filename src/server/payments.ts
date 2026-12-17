@@ -55,17 +55,8 @@ const emailOf = (d: DbState, r: PayRequest) =>
 export async function startUpiPayment(s: SessionRec, name: PayableName, args: unknown[]): Promise<{ free: true } | { free: false; request: PayRequest }> {
   if (!s.id || (s.role !== "company" && s.role !== "candidate")) throw new Denied("Please log in first.");
   const d = await loadState();
-  let amount: number, description: string;
-  if (name === "payInvoice") {
-    const p = ownInvoice(d, s, args[0]);
-    amount = p.amount;
-    description = `${p.kind}: ${p.note}`;
-  } else {
-    const r = applyAction(d, await ctxFor(s, rnd(8, "abcdefghijkmnpqrstuvwxyz23456789")), name, args as Actions[typeof name]);
-    amount = chargeOf(d, r.db);
-    const old = new Set(d.payments.map((p) => p.id));
-    description = r.db.payments.filter((p) => !old.has(p.id)).map((p) => p.note).join("; ") || name;
-  }
+  const q = await quoteOn(d, s, name, args);
+  const { amount, description } = q;
   if (amount <= 0) return { free: true };
   const same = (await allRequests()).find((r) => r.accountId === s.id && r.role === s.role && r.name === name && JSON.stringify(r.args) === JSON.stringify(args) && (r.status === "awaiting" || r.status === "submitted"));
   if (same && same.amount === amount) return { free: false, request: same };
@@ -76,6 +67,49 @@ export async function startUpiPayment(s: SessionRec, name: PayableName, args: un
   if (same) await save({ ...same, status: "rejected", decidedAt: nowISO(), note: "Price changed; a new payment request replaced this one." });
   await save(request);
   return { free: false, request };
+}
+
+/** What a purchase will cost, line by line, exactly as the server will charge it. Nothing is saved. */
+export type Quote = {
+  /** False: this step costs nothing (e.g. already unlocked, leaving a session). */
+  charge: boolean;
+  amount: number;
+  description: string;
+  listPrice: number;
+  discount: number;
+  couponCode?: string;
+  tax?: Payment["tax"];
+};
+
+async function quoteOn(d: DbState, s: SessionRec, name: PayableName, args: unknown[]): Promise<Quote> {
+  let fresh: Payment[];
+  if (name === "payInvoice") {
+    const p = ownInvoice(d, s, args[0]);
+    // The owner's "invoice paid" step, run on a copy: it checks the code against the invoice's own company / job seeker.
+    const r = applyAction(d, await ctxFor({ role: "owner", exp: 0 }, rnd(8, "abcdefghijkmnpqrstuvwxyz23456789")), "markPaid", [p.id, args[1] as string | undefined]);
+    fresh = r.db.payments.filter((y) => y.id === p.id).map((y) => ({ ...y, note: `${p.kind}: ${y.note}` }));
+  } else {
+    const r = applyAction(d, await ctxFor(s, rnd(8, "abcdefghijkmnpqrstuvwxyz23456789")), name, args as Actions[typeof name]);
+    const old = new Set(d.payments.map((p) => p.id));
+    fresh = r.db.payments.filter((p) => !old.has(p.id) && p.paidAt);
+  }
+  const amount = fresh.reduce((n, p) => n + p.amount, 0);
+  const one = fresh.length === 1 ? fresh[0] : undefined;
+  return {
+    charge: fresh.length > 0,
+    amount,
+    description: fresh.map((p) => p.note).join("; ") || name,
+    listPrice: one ? one.listPrice ?? one.amount : amount,
+    discount: one?.discount ?? 0,
+    couponCode: one?.couponCode,
+    tax: one?.tax,
+  };
+}
+
+/** Price a purchase for the checkout screen. A bad code or a step that isn't allowed is refused with its reason. */
+export async function quotePurchase(s: SessionRec, name: PayableName, args: unknown[]): Promise<Quote> {
+  if (!s.id || (s.role !== "company" && s.role !== "candidate")) throw new Denied("Please log in first.");
+  return quoteOn(await loadState(), s, name, args);
 }
 
 /** UPI reference numbers are 12 digits; bank transfers (IMPS/NEFT) can have letters too. */
@@ -143,8 +177,9 @@ export async function approveRequest(id: string, by: "statement" | "owner"): Pro
   if (r.status === "rejected") return { ok: false, error: "This payment was rejected." };
   const invoice = r.name === "payInvoice";
   const name = (invoice ? "markPaid" : r.name) as ActionName;
-  const args = invoice ? [r.args[0]] : r.args;
+  const args = invoice ? [r.args[0], r.args[1]] : r.args;
   const ctx = await ctxFor(invoice ? { role: "owner", exp: 0 } : { role: r.role, id: r.accountId, exp: 0 }, rnd(8, "abcdefghijkmnpqrstuvwxyz23456789"));
+  ctx.couponAsOf = r.createdAt.slice(0, 10); // a code that was valid when they paid still counts
   const via = { method: "UPI" as const, utr: r.utr ?? "", requestId: r.id };
   let failed = "";
   let prev: DbState | undefined;

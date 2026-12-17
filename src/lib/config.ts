@@ -58,9 +58,47 @@ export const courseById = (id: string) => COURSES.find((c) => c.id === id)!;
 
 export const OWNER = { name: "Owner", title: `${BRAND} admin` };
 
-/** Seller details printed on invoices. Fill in once the business is registered for GST. */
-export const SELLER = { legalName: "", gstin: "", address: "", state: "" };
-export const GST_RATE = 18; // %, prices shown include GST
+// ---------- GST ----------
+/** Default GST rate (%) for recruitment and training services. The owner sets the real rate in Payments → GST. */
+export const GST_RATE = 18;
+/**
+ * The owner's GST setting. Off until the business is registered.
+ * Once on, every new invoice charges GST: companies' prices are before GST (exclusive) and
+ * job seekers' course / session prices include GST (inclusive), unless the owner changes that.
+ */
+export type TaxSetting = {
+  on: boolean;
+  gstin: string;
+  legalName: string;
+  address: string;
+  rate: number;
+  /** How the listed price is read for company purchases (plan, unlock, joining fee). */
+  company: "exclusive" | "inclusive";
+  /** How the listed price is read for job seekers' purchases (courses, live sessions). */
+  candidate: "exclusive" | "inclusive";
+};
+export const DEFAULT_TAX: TaxSetting = { on: false, gstin: "", legalName: "", address: "", rate: GST_RATE, company: "exclusive", candidate: "inclusive" };
+/** What a payment's GST looked like on the day it was billed (kept on the invoice, so later setting changes never alter it). */
+export type TaxLine = { rate: number; inclusive: boolean; taxable: number; gst: number; gstin: string; legalName: string; address: string };
+export const GSTIN_RE = /^[0-3][0-9][A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+/**
+ * Price after any discount -> what the customer pays, in whole rupees.
+ * Exclusive: GST is added on top. Inclusive: the price already holds the GST, split out for the invoice.
+ */
+export function withTax(net: number, rule: Pick<TaxLine, "rate" | "inclusive" | "gstin" | "legalName" | "address"> | undefined): { total: number; tax?: TaxLine } {
+  const amount = Math.max(0, Math.round(net));
+  if (!rule || !(rule.rate > 0) || amount === 0) return { total: amount };
+  if (rule.inclusive) {
+    const taxable = Math.round((amount * 100) / (100 + rule.rate));
+    return { total: amount, tax: { ...pickRule(rule), taxable, gst: amount - taxable } };
+  }
+  const gst = Math.round((amount * rule.rate) / 100);
+  return { total: amount + gst, tax: { ...pickRule(rule), taxable: amount, gst } };
+}
+const pickRule = (r: Pick<TaxLine, "rate" | "inclusive" | "gstin" | "legalName" | "address">) => ({ rate: r.rate, inclusive: r.inclusive, gstin: r.gstin, legalName: r.legalName, address: r.address });
+/** The rule for a new invoice today, or undefined while GST is off. */
+export const taxRuleFor = (t: TaxSetting | undefined, who: "company" | "candidate") =>
+  t?.on && t.gstin ? { rate: t.rate, inclusive: t[who] === "inclusive", gstin: t.gstin, legalName: t.legalName, address: t.address } : undefined;
 
 /**
  * Business details shown on the legal pages (Privacy, Terms, Refund, Contact).
@@ -78,8 +116,6 @@ export const LEGAL = {
   hours: "Monday to Saturday, 10:00 AM to 6:00 PM IST",
   effectiveDate: "14 December 2026",
 };
-/** GST is charged and shown only once SELLER.gstin is filled in. */
-export const gstRegistered = () => !!SELLER.gstin;
 
 // ---------- Money offers for job seekers (bank, card, insurance partners) ----------
 /** Each offer stays "Coming soon" until the owner signs an agreement with the partner and turns it live. */
@@ -102,8 +138,19 @@ export const DEFAULT_MONEY_OFFERS: MoneyOffer[] = [
 ];
 export const MONEY_OFFER_IDS = DEFAULT_MONEY_OFFERS.map((o) => o.id);
 
-// ---------- Discount codes for the company browsing plan ----------
-/** A discount code the owner creates. It works only on the browsing plan (the plan companies need to post jobs and browse). */
+// ---------- Discount codes ----------
+/** What a code can be used on. Joining fee codes are always made for one company. */
+export type CouponFor = "plan" | "unlock" | "joining" | "course" | "seminar";
+export const COUPON_FOR: { id: CouponFor; label: string; who: "company" | "candidate" }[] = [
+  { id: "plan", label: "Browsing plan", who: "company" },
+  { id: "unlock", label: "Contact unlock", who: "company" },
+  { id: "joining", label: "Joining fee", who: "company" },
+  { id: "course", label: "Courses", who: "candidate" },
+  { id: "seminar", label: "Live sessions", who: "candidate" },
+];
+/** Codes made before this setting existed work on the browsing plan only. */
+export const couponFor = (c: Pick<PlanCoupon, "appliesTo">): CouponFor[] => (c.appliesTo?.length ? c.appliesTo : ["plan"]);
+/** A discount code the owner creates, for the purchases it lists in appliesTo. */
 export type PlanCoupon = {
   code: string; // capital letters and digits, e.g. LAUNCH50
   kind: "pct" | "flat"; // % off, or flat ₹ off
@@ -117,9 +164,13 @@ export type PlanCoupon = {
   createdAt: string;
   /** Specific code: only this company can use it. Empty = general code for all companies. */
   companyId?: string;
+  /** Specific code for one job seeker (courses / live sessions). */
+  candidateId?: string;
+  /** What it works on. Empty = browsing plan only (older codes). */
+  appliesTo?: CouponFor[];
 };
 export const normCode = (v: unknown) => (typeof v === "string" ? v.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 20) : "");
-/** Rupees off the plan price (never more than the price). */
+/** Rupees off a price (never more than the price). Defaults to the plan price. */
 export const couponDiscount = (c: Pick<PlanCoupon, "kind" | "value">, price = BROWSE_FEE) =>
   Math.min(price, Math.max(0, Math.round(c.kind === "pct" ? (price * Math.min(100, c.value)) / 100 : c.value)));
 export const couponLabel = (c: Pick<PlanCoupon, "kind" | "value">) => (c.kind === "pct" ? `${c.value}% off` : `₹${c.value.toLocaleString("en-IN")} off`);

@@ -4,7 +4,7 @@
 import type { Candidate, Company, CourseId, DbState, Enrollment, Evaluation, GapItem, Hiring, InterviewSlot, JoinClaim, Offer, Payment, Requirement, Role, Seminar, ShortlistEntry } from "./types";
 import { isIdDoc } from "./types";
 import { mailsFor, maskContacts } from "./hiring";
-import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, couponDiscount, couponLabel, normCode, type PlanCoupon, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
+import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, couponDiscount, couponFor, couponLabel, normCode, taxRuleFor, withTax, type CouponFor, type PlanCoupon, type TaxSetting, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
 import { digits10 } from "./format";
 import { candidateIssues, companyIssues, fillTemplate, type Target } from "./profileCheck";
 
@@ -18,8 +18,12 @@ export type Ctx = {
   demo: boolean;
   /** Company joining fee rule set by the owner. */
   joiningFee?: JoiningFee;
-  /** Owner's discount codes for the browsing plan. Only the server knows them. */
+  /** Owner's discount codes. Only the server knows them. */
   coupons?: PlanCoupon[];
+  /** Owner's GST setting. Missing = no GST. */
+  tax?: TaxSetting;
+  /** Check a code's last date against this day instead of today (a payment approved after the customer paid). */
+  couponAsOf?: string;
   now: string;
   today: string;
   uid: (prefix: string) => string;
@@ -46,17 +50,18 @@ export type Actions = {
   setGapMode: [id: string, courseId: CourseId, mode: GapItem["mode"]];
   requestRetest: [id: string];
   toggleShortlist: [id: string];
-  unlock: [id: string];
-  /** Optional discount code. */
+  /** Paid actions take an optional discount code as the last argument. */
+  unlock: [id: string, coupon?: string];
   buyPlan: [coupon?: string];
   reportJoined: [hid: string, info: { joiningDate: string; monthlySalary: number; designation: string; coupon: "Movie" | "Food"; letterDocId?: string }];
   rejectJoinClaim: [hid: string, note: string];
   markHired: [id: string];
   addRequirement: [r: Omit<Requirement, "id" | "createdAt">];
   applyToJob: [reqId: string];
-  acceptApplication: [hid: string];
+  acceptApplication: [hid: string, coupon?: string];
   declineApplication: [hid: string];
-  markPaid: [pid: string];
+  /** Owner (or a received UPI payment): invoice paid. With a code, the code's discount is taken off first. */
+  markPaid: [pid: string, coupon?: string];
   remind: [pid: string];
   approveCompany: [cid: string];
   proposeSlots: [hid: string, slots: Omit<InterviewSlot, "id" | "round" | "status">[]];
@@ -68,10 +73,10 @@ export type Actions = {
   shareDocs: [hid: string];
   confirmJoined: [hid: string, ref: string, by?: "company" | "candidate"];
   sendMessage: [hid: string, from: "company" | "candidate", text: string];
-  enroll: [courseId: CourseId];
+  enroll: [courseId: CourseId, coupon?: string];
   /** A lesson's video was watched (about 90%). Without a lesson number, the next unfinished lesson. */
   lessonDone: [courseId: CourseId, lesson?: number];
-  toggleSeminar: [seminarId: string];
+  toggleSeminar: [seminarId: string, coupon?: string];
   addSeminar: [s: Omit<Seminar, "id" | "registered" | "attended">];
   /** Job seeker pressed Join on a live session: counts as attendance. */
   joinSeminar: [seminarId: string];
@@ -88,21 +93,45 @@ export type ActionName = keyof Actions;
 export type Result = { db: DbState; value?: unknown };
 
 // ---------- helpers ----------
-/** Companies that have used a discount code (one use per company). */
-export const couponUsers = (d: DbState, code: string) => new Set(d.payments.filter((p) => p.couponCode === code).map((p) => p.companyId));
+/** Accounts (companies and job seekers) that have used a discount code. Each account can use a code once. */
+export const couponUsers = (d: DbState, code: string) => new Set(d.payments.filter((p) => p.couponCode === code).map((p) => p.candidateId || p.companyId));
 
-/** The owner's code if this company may use it today, otherwise a clear refusal. */
-export function checkCoupon(d: DbState, x: Ctx, companyId: string, raw: string): PlanCoupon {
+export type Buyer = { companyId?: string; candidateId?: string };
+const COUPON_WHAT: Record<CouponFor, string> = { plan: "the browsing plan", unlock: "contact unlocks", joining: "joining fees", course: "courses", seminar: "live sessions" };
+
+/** The owner's code if this buyer may use it on this purchase today, otherwise a clear refusal. */
+export function checkCoupon(d: DbState, x: Ctx, buyer: Buyer, raw: string, use: CouponFor = "plan"): PlanCoupon {
   const code = normCode(raw);
   if (!x.coupons) deny("Couldn't check the code. Please try again.");
   const c = x.coupons!.find((y) => y.code === code);
-  if (!code || !c || !c.active || (c.companyId && c.companyId !== companyId)) deny("This code is not valid.");
-  if (c!.validTill && c!.validTill < x.today) deny("This code has expired.");
+  const acct = buyer.candidateId || buyer.companyId || "";
+  if (!code || !c || !c.active || !acct) deny("This code is not valid.");
+  if ((c!.companyId && c!.companyId !== buyer.companyId) || (c!.candidateId && c!.candidateId !== buyer.candidateId) || (buyer.candidateId && c!.companyId) || (!buyer.candidateId && c!.candidateId)) deny("This code is not valid.");
+  if (!couponFor(c!).includes(use) || (use === "joining" && !c!.companyId)) deny(`This code doesn't work on ${COUPON_WHAT[use]}.`);
+  if (c!.validTill && c!.validTill < (x.couponAsOf ?? x.today)) deny("This code has expired.");
   const users = couponUsers(d, c!.code);
-  if (users.has(companyId)) deny("You have already used this code.");
+  if (users.has(acct)) deny("You have already used this code.");
   if (c!.maxUses > 0 && users.size >= c!.maxUses) deny("This code has been fully used.");
   return c!;
 }
+
+/**
+ * The price of a purchase: list price, less any code, plus GST as the owner has set it (whole rupees).
+ * extra goes on the invoice (list price, code, discount, GST lines).
+ */
+export function priceOf(d: DbState, x: Ctx, buyer: Buyer, base: number, use: CouponFor, raw?: unknown, rule?: Parameters<typeof withTax>[1] | null) {
+  const code = normCode(raw);
+  const cp = code ? checkCoupon(d, x, buyer, code, use) : undefined;
+  const discount = cp ? couponDiscount(cp, base) : 0;
+  const t = withTax(base - discount, rule === null ? undefined : rule ?? taxRuleFor(x.tax, buyer.candidateId ? "candidate" : "company"));
+  const extra: Partial<Payment> = {
+    ...(cp || t.tax ? { listPrice: base } : {}),
+    ...(cp ? { couponCode: cp.code, discount } : {}),
+    ...(t.tax ? { tax: t.tax } : {}),
+  };
+  return { amount: t.total, cp, extra };
+}
+const codeNote = (cp?: PlanCoupon) => (cp ? ` · code ${cp.code} (${couponLabel(cp)})` : "");
 const str = (v: unknown, max = 500) => (typeof v === "string" ? v.slice(0, max) : "");
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
@@ -162,7 +191,7 @@ function onCard(d: DbState, x: Ctx, hid: string, by: "company" | "candidate" | "
 }
 
 /** Opens contact access + a hiring card (or upgrades an application). */
-function openCard(d: DbState, x: Ctx, candidateId: string, companyId: string, existing?: Hiring): DbState {
+function openCard(d: DbState, x: Ctx, candidateId: string, companyId: string, existing?: Hiring, coupon?: unknown): DbState {
   const c = d.candidates.find((y) => y.id === candidateId);
   const company = d.companies.find((y) => y.id === companyId);
   if (!c || !company) return deny("Not found.");
@@ -175,7 +204,8 @@ function openCard(d: DbState, x: Ctx, candidateId: string, companyId: string, ex
   const shortlist = has
     ? d.shortlist.map((s) => (s === has ? { ...s, ...open } : s))
     : [...d.shortlist, { companyId, candidateId, addedAt: x.today, ...open }];
-  const payments = [pay(x, companyId, "Unlock", fee, `${renewing ? "Renewed unlock" : "Unlock"} (${tag}, ${UNLOCK_DAYS} days): ${c.contact.fullName} (${c.id.toUpperCase()})`, true), ...d.payments];
+  const pr = priceOf(d, x, { companyId }, fee, "unlock", coupon);
+  const payments = [{ ...pay(x, companyId, "Unlock", pr.amount, `${renewing ? "Renewed unlock" : "Unlock"} (${tag}, ${UNLOCK_DAYS} days): ${c.contact.fullName} (${c.id.toUpperCase()})${codeNote(pr.cp)}`, true), ...pr.extra }, ...d.payments];
   let hirings = d.hirings;
   const h0 = existing ?? d.hirings.find((h) => h.candidateId === candidateId && h.companyId === companyId);
   if (h0 && h0.stage !== "Applied") {
@@ -335,25 +365,23 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       if (!w.canAct) deny("Your employer account isn't active.");
       const c = d.candidates.find((y) => y.id === a[0]) ?? deny("Profile not found.");
       notOverdue(d, co, x.today);
-      return { db: openCard(d, x, c.id, co.id) };
+      return { db: openCard(d, x, c.id, co.id, undefined, a[1]) };
     }
     case "buyPlan": {
       const co = needCompany();
       if (!co.approved) deny("Your company is awaiting approval. You can buy the plan once it's approved.");
-      const code = normCode(a[0]);
-      const cp = code ? checkCoupon(d, x, co.id, code) : undefined;
-      const discount = cp ? couponDiscount(cp) : 0;
-      const amount = BROWSE_FEE - discount;
+      const pr = priceOf(d, x, { companyId: co.id }, BROWSE_FEE, "plan", a[0]);
+      const { cp, amount } = pr;
       const sub = co.subscription;
       const running = sub && sub.end >= x.today && (sub.amount > 0 || !!sub.coupon);
       const start = running ? sub!.start : x.today;
       const end = addDays(running ? addDays(sub!.end, 1) : x.today, BROWSE_DAYS - 1);
-      const p = pay(x, co.id, "Subscription", amount, `Browsing plan, ${BROWSE_DAYS} days (to ${end})${cp ? ` · code ${cp.code} (${couponLabel(cp)})` : ""}`, true);
+      const p = { ...pay(x, co.id, "Subscription", amount, `Browsing plan, ${BROWSE_DAYS} days (to ${end})${codeNote(cp)}`, true), ...pr.extra };
       return {
         db: {
           ...d,
           companies: d.companies.map((c) => (c.id === co.id ? { ...c, subscription: { plan: "Browsing plan", amount, start, end, autoRenew: false, ...(cp ? { coupon: cp.code } : {}) } } : c)),
-          payments: [cp ? { ...p, listPrice: BROWSE_FEE, couponCode: cp.code, discount } : p, ...d.payments],
+          payments: [p, ...d.payments],
         },
       };
     }
@@ -386,7 +414,8 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
         }
         else {
           const rule = x.joiningFee ?? DEFAULT_JOINING_FEE;
-          const p = { ...pay(x, h.companyId, "Joining fee", joiningFeeAmount(rule, h.offer?.monthlySalary || claim.monthlySalary), `Joining fee: ${name}, ${claim.designation} (${joiningFeeLabel(rule)})`, false, 15) };
+          const pr = priceOf(d, x, { companyId: h.companyId }, joiningFeeAmount(rule, h.offer?.monthlySalary || claim.monthlySalary), "joining");
+          const p = { ...pay(x, h.companyId, "Joining fee", pr.amount, `Joining fee: ${name}, ${claim.designation} (${joiningFeeLabel(rule)})`, false, 15), ...pr.extra };
           claim.feePaymentId = p.id;
           base = { ...d, payments: [p, ...d.payments] };
         }
@@ -436,7 +465,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const h = asCompanyOn(a[0]);
       if (!w.canAct) deny("Your employer account isn't active.");
       if (w.co) notOverdue(d, w.co, x.today);
-      return { db: openCard(d, x, h.candidateId, h.companyId, h) };
+      return { db: openCard(d, x, h.candidateId, h.companyId, h, a[1]) };
     }
     case "declineApplication":
       asCompanyOn(a[0]);
@@ -445,7 +474,16 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       needOwner();
       const p = d.payments.find((y) => y.id === a[0]);
       if (!p || p.paidAt) return { db: d };
-      let nd: DbState = { ...d, payments: d.payments.map((y) => (y === p ? { ...y, paidAt: x.today } : y)) };
+      let paid: Payment = { ...p, paidAt: x.today };
+      if (normCode(a[1])) {
+        // A code on an invoice that is already raised: take its discount off the list price, keep the invoice's own GST.
+        if (p.couponCode) deny("A code is already applied to this invoice.");
+        const base = p.listPrice ?? p.amount;
+        const use: CouponFor = p.kind === "Subscription" ? "plan" : p.kind === "Unlock" ? "unlock" : p.kind === "Course fee" ? "course" : p.kind === "Seminar fee" ? "seminar" : "joining";
+        const pr = priceOf(d, x, p.candidateId ? { candidateId: p.candidateId } : { companyId: p.companyId }, base, use, a[1], p.tax ?? null);
+        paid = { ...paid, amount: pr.amount, note: p.note + codeNote(pr.cp), ...pr.extra };
+      }
+      let nd: DbState = { ...d, payments: d.payments.map((y) => (y === p ? paid : y)) };
       // Joining fee received: release the candidate's movie / food coupon.
       const h = d.hirings.find((y) => y.joinClaim?.feePaymentId === p.id);
       if (h) {
@@ -563,7 +601,8 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
           : [...nd.shortlist, { companyId: h.companyId, candidateId: h.candidateId, status: "Hired", addedAt: x.today, unlockedAt: x.today }],
       };
       const name = d.candidates.find((c) => c.id === h.candidateId)?.contact.fullName ?? h.candidateId;
-      nd = { ...nd, payments: [{ ...pay(x, h.companyId, "Joining fee", fee, `Joining fee: ${name}, ${claim.designation} (${joiningFeeLabel(rule)}, ₹${monthly}/month)`, false, 15), id: feeId }, ...nd.payments] };
+      const pr = priceOf(d, x, { companyId: h.companyId }, fee, "joining");
+      nd = { ...nd, payments: [{ ...pay(x, h.companyId, "Joining fee", pr.amount, `Joining fee: ${name}, ${claim.designation} (${joiningFeeLabel(rule)}, ₹${monthly}/month)`, false, 15), ...pr.extra, id: feeId }, ...nd.payments] };
       return { db: nd };
     }
     case "sendMessage": {
@@ -580,13 +619,14 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const courseId = a[0] as CourseId;
       const course = courseById(courseId);
       if (!course || d.enrollments.some((e) => e.candidateId === me.id && e.courseId === courseId)) return { db: d };
+      const pr = priceOf(d, x, { candidateId: me.id }, course.price, "course", course.price > 0 ? a[1] : undefined);
       return {
         db: {
           ...d,
           enrollments: [...d.enrollments, { candidateId: me.id, courseId, enrolledAt: x.today, done: 0 }],
           candidates: d.candidates.map((c) => (c.id === me.id ? { ...c, gaps: c.gaps.map((g) => (g.courseId === courseId && g.mode !== "completed" ? { ...g, mode: "enrolled" } : g)) } : c)),
           // Online payment is added at launch (Razorpay). Until then the fee is recorded as paid.
-          payments: course.price > 0 ? [{ ...pay(x, "", "Course fee", course.price, `Course: ${course.title} (${me.contact.fullName})`, true), candidateId: me.id }, ...d.payments] : d.payments,
+          payments: course.price > 0 ? [{ ...pay(x, "", "Course fee", pr.amount, `Course: ${course.title} (${me.contact.fullName})${codeNote(pr.cp)}`, true), candidateId: me.id, ...pr.extra }, ...d.payments] : d.payments,
         },
       };
     }
@@ -639,11 +679,12 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const sm = d.seminars.find((s) => s.id === a[0]) ?? deny("Seminar not found.");
       const isIn = sm.registered.includes(me.id);
       if (!isIn && sm.registered.length >= sm.seats) deny("This seminar is full.");
+      const pr = priceOf(d, x, { candidateId: me.id }, sm.price, "seminar", !isIn && sm.price > 0 ? a[1] : undefined);
       return {
         db: {
           ...d,
           seminars: d.seminars.map((s) => (s.id === sm.id ? { ...s, registered: isIn ? s.registered.filter((y) => y !== me.id) : [...s.registered, me.id] } : s)),
-          payments: !isIn && sm.price > 0 ? [{ ...pay(x, "", "Seminar fee", sm.price, `Seminar: ${sm.title} (${me.contact.fullName})`, true), candidateId: me.id }, ...d.payments] : d.payments,
+          payments: !isIn && sm.price > 0 ? [{ ...pay(x, "", "Seminar fee", pr.amount, `Seminar: ${sm.title} (${me.contact.fullName})${codeNote(pr.cp)}`, true), candidateId: me.id, ...pr.extra }, ...d.payments] : d.payments,
         },
       };
     }

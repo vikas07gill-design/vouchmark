@@ -128,51 +128,23 @@ export default function BillingAndUnlocks() {
   );
 }
 
-// Buy or extend the plan, with an optional discount code.
+// Buy or extend the plan. Checkout shows the coupon box and GST.
 function BuyPlan({ renew }: { renew: boolean }) {
-  const { buyPlan, checkCoupon } = useStore();
-  const [open, setOpen] = useState(false);
-  const [code, setCode] = useState("");
-  const [ok, setOk] = useState<{ code: string; label: string; discount: number; amount: number }>();
+  const { db, buyPlan } = useStore();
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const price = ok ? ok.amount : BROWSE_FEE;
-  const apply = async () => {
-    if (!code.trim()) return;
-    setBusy(true); setMsg("");
-    const r = await checkCoupon(code);
-    setBusy(false);
-    if (r.ok && r.code) setOk({ code: r.code, label: r.label ?? "", discount: r.discount ?? 0, amount: r.amount ?? BROWSE_FEE });
-    else { setOk(undefined); setMsg(r.error ?? "This code is not valid."); }
-  };
   const buy = async () => {
     setBusy(true); setMsg("");
-    const err = await buyPlan(ok?.code);
+    const r = await buyPlan();
     setBusy(false);
-    if (err === "pending") { setOpen(false); return; } // the UPI payment window is open
-    if (err) { setMsg(err); setOk(undefined); return; }
-    setOk(undefined); setCode(""); setOpen(false);
-    setMsg(renew ? `Plan extended by ${BROWSE_DAYS} days.` : "Plan started. You can now browse profiles and post jobs.");
+    if (r === undefined) setMsg(renew ? `Plan extended by ${BROWSE_DAYS} days.` : "Plan started. You can now browse profiles and post jobs.");
   };
-  const label = price === 0 ? (renew ? `Add ${BROWSE_DAYS} more days free` : "Start plan free") : renew ? `Add ${BROWSE_DAYS} more days · ${inr(price)}` : `Pay ${inr(price)} and start browsing`;
+  const plusGst = db.gst?.company === "exclusive" ? " + GST" : "";
   return (
-    <div className="mt-4 space-y-3">
-      {ok ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900 ring-1 ring-emerald-200">
-          <span>Code <b>{ok.code}</b> applied ({ok.label}): <s className="text-slate-500">{inr(BROWSE_FEE)}</s> <b>{inr(ok.amount)}</b>, you save {inr(ok.discount)}.</span>
-          <button className="text-xs font-semibold underline" onClick={() => { setOk(undefined); setCode(""); }}>Remove</button>
-        </div>
-      ) : open ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <input aria-label="Coupon code" placeholder="Enter coupon code" className="w-48 uppercase placeholder:normal-case" value={code} maxLength={20}
-            onChange={(e) => { setCode(e.target.value.toUpperCase()); setMsg(""); }} onKeyDown={(e) => { if (e.key === "Enter") apply(); }} />
-          <Button variant="secondary" disabled={busy || !code.trim()} onClick={apply}>Apply</Button>
-        </div>
-      ) : (
-        <button className="text-sm font-semibold text-amber-700 underline" onClick={() => setOpen(true)}>Have a coupon code?</button>
-      )}
-      <Button variant="gold" disabled={busy} onClick={buy}>{label}</Button>
-      {msg && <p className={cx("text-sm", msg.startsWith("Plan") ? "text-emerald-700" : "text-rose-600")}>{msg}</p>}
+    <div className="mt-4 space-y-2">
+      <Button variant="gold" disabled={busy} onClick={buy}>{renew ? `Add ${BROWSE_DAYS} more days · ${inr(BROWSE_FEE)}${plusGst}` : `Buy plan · ${inr(BROWSE_FEE)}${plusGst}`}</Button>
+      <p className="text-xs text-slate-500">Have a coupon code? Enter it at checkout.</p>
+      {msg && <p className="text-sm text-emerald-700">{msg}</p>}
     </div>
   );
 }
