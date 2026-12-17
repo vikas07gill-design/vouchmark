@@ -15,14 +15,14 @@ import { SharePanel } from "@/components/SharePanel";
 import { ResumeImport, pendingImport } from "@/components/ResumeImport";
 import { mergeIntoResume, type ParsedResume } from "@/lib/resumeParse";
 import { DutyPicker } from "@/components/DutyPicker";
-import { draftSummary, resumeStrength, strengthLabel } from "@/lib/resumeStrength";
+import { buildSummary, joinSummary, resumeStrength, splitSummary, strengthLabel } from "@/lib/resumeStrength";
 import { cx } from "@/components/ui";
 
 const STEPS = [
   { title: "Photo & basics", short: "Basics" },
-  { title: "Work experience", short: "Work" },
+  { title: "Companies you worked at", short: "Work" },
   { title: "Education & courses", short: "Education" },
-  { title: "Summary & languages", short: "Summary" },
+  { title: "Professional summary", short: "Summary" },
   { title: "Preview & share", short: "Share" },
 ];
 
@@ -44,7 +44,13 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
   const dropDoc = (id: string, patch: Partial<Resume>) => { const docs = { ...r.docs }; delete docs[id]; save({ ...r, ...patch, docs }); };
   const setEdu = (id: string, p: Partial<Education>) => set({ education: r.education.map((e) => (e.id === id ? { ...e, ...p } : e)) });
   const setJob = (id: string, p: Partial<Job>) => set({ jobs: r.jobs.map((j) => (j.id === id ? { ...j, ...p } : j)) });
-  const fill = (p: ParsedResume) => save(mergeIntoResume(r, p, uid));
+  // After a PDF is read, all its work points go into the one professional summary.
+  const fill = (p: ParsedResume) => {
+    const m = mergeIntoResume(r, p, uid);
+    const auto = splitSummary(buildSummary(c, m));
+    const intro = splitSummary(m.summary).intro.trim() || auto.intro;
+    save({ ...m, summary: joinSummary(intro, auto.points) });
+  };
   // A PDF read during sign-up is filled in the first time the builder opens.
   const [fromSignup, setFromSignup] = useState(false);
   const took = useRef(false);
@@ -58,6 +64,12 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
   // A resume that is already prepared opens on its preview, with edit buttons for each part.
   const [step, setStep] = useState(() => (r.jobs.length > 0 || r.summary.trim() || r.education.length > 0 ? STEPS.length - 1 : 0));
   const go = (n: number) => { setStep(Math.max(0, Math.min(STEPS.length - 1, n))); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  // Opening the summary step with nothing written fills it in from the details already given.
+  useEffect(() => {
+    if (step === 3 && !r.summary.trim() && (r.jobs.length > 0 || r.education.length > 0 || c.experienceYears > 0)) set({ summary: buildSummary(c, r) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+  const sum = splitSummary(r.summary);
   const [undoSummary, setUndoSummary] = useState<string>();
   const strength = resumeStrength(c, r);
   const nextTodo = strength.items.find((i) => !i.done);
@@ -169,20 +181,18 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
           {step === 1 && <>
             {r.jobs.length === 0 && (
               <Card className="text-sm text-slate-600">
-                {c.experienceYears === 0 ? "Fresher? You can skip this step, or add an internship or articleship." : "Add each job, newest first. Then tap the work you did there, no typing needed."}
+                {c.experienceYears === 0 ? "Fresher? You can skip this step, or add an internship or articleship." : "Add each company, newest first: just the name, your position and the dates. Your work goes in one professional summary in step 4."}
               </Card>
             )}
             {r.jobs.map((j, n) => (
               <Card key={j.id} className="space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Job {n + 1}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Company {n + 1}</p>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <input placeholder="Company" value={j.company} onChange={(e) => setJob(j.id, { company: e.target.value })} />
-                  <input placeholder="Job title" value={j.title} onChange={(e) => setJob(j.id, { title: e.target.value })} />
+                  <input placeholder="Company name" value={j.company} onChange={(e) => setJob(j.id, { company: e.target.value })} />
+                  <input placeholder="Position (e.g. Senior Accountant)" value={j.title} onChange={(e) => setJob(j.id, { title: e.target.value })} />
                   <div className="flex flex-col gap-1"><label className="text-xs">Joined</label><input type="month" value={j.from} onChange={(e) => setJob(j.id, { from: e.target.value })} /></div>
                   <div className="flex flex-col gap-1"><label className="text-xs">Relieved (empty = current)</label><input type="month" value={j.to ?? ""} onChange={(e) => setJob(j.id, { to: e.target.value })} /></div>
                 </div>
-                <DutyPicker title={j.title || c.role} value={j.duties} onChange={(v) => setJob(j.id, { duties: v })} />
-                <PointsInput placeholder="e.g. Filed GSTR-1 and 3B for 40 parties every month" value={j.duties} onChange={(v) => setJob(j.id, { duties: v })} />
                 <div className="space-y-2">
                   <p className="text-xs font-semibold text-slate-500">Job letters (help the next company verify you in minutes)</p>
                   <div className="flex flex-wrap gap-2">
@@ -197,10 +207,10 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
                     })}
                   </div>
                 </div>
-                <button className="text-xs text-rose-600" onClick={() => set({ jobs: r.jobs.filter((x) => x.id !== j.id) })}>Remove job</button>
+                <button className="text-xs text-rose-600" onClick={() => set({ jobs: r.jobs.filter((x) => x.id !== j.id) })}>Remove company</button>
               </Card>
             ))}
-            <Button variant="secondary" className="w-full sm:w-auto" onClick={() => set({ jobs: [...r.jobs, { id: uid("job"), company: "", title: c.role, from: "", to: "", duties: "", docIds: {} }] })}>+ Add {r.jobs.length ? "another" : "a"} job</Button>
+            <Button variant="secondary" className="w-full sm:w-auto" onClick={() => set({ jobs: [...r.jobs, { id: uid("job"), company: "", title: c.role, from: "", to: "", duties: "", docIds: {} }] })}>+ Add {r.jobs.length ? "another" : "a"} company</Button>
           </>}
 
           {step === 2 && <>
@@ -238,18 +248,30 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
           </>}
 
           {step === 3 && <>
-            <Card className="space-y-3">
+            <Card className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label>Professional summary</label>
+                <div>
+                  <p className="text-base font-bold">Professional summary</p>
+                  <p className="text-xs text-slate-500">All your work in one place. We wrote it from your details, change anything you like.</p>
+                </div>
                 <div className="flex items-center gap-3">
                   {undoSummary !== undefined && <button type="button" className="text-xs font-semibold text-slate-500 underline" onClick={() => { set({ summary: undoSummary }); setUndoSummary(undefined); }}>Undo</button>}
                   <button type="button" className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-200"
-                    onClick={() => { setUndoSummary(r.summary); set({ summary: draftSummary(c, r) }); }}>✨ Write it for me</button>
+                    onClick={() => { setUndoSummary(r.summary); set({ summary: buildSummary(c, { ...r, summary: "" }) }); }}>✨ Write it again from my details</button>
                 </div>
               </div>
-              <textarea rows={4} className="w-full" placeholder="e.g. Accountant with 5 years handling GST, TDS and month-end closing for trading and manufacturing SMEs."
-                value={r.summary} onChange={(e) => { setUndoSummary(undefined); set({ summary: e.target.value }); }} />
-              <p className="text-xs text-slate-500">Two lines is enough: your role, years, main skills, and where you work now.</p>
+              <div className="space-y-1.5">
+                <label>About you (2 to 3 lines)</label>
+                <textarea rows={7} className="w-full" placeholder="e.g. Accountant with 5 years handling GST, TDS and month-end closing for trading and manufacturing SMEs."
+                  value={sum.intro} onChange={(e) => { setUndoSummary(undefined); set({ summary: joinSummary(e.target.value.replace(/\r?\n/g, " "), sum.points) }); }} />
+              </div>
+              <div className="space-y-2">
+                <label>Your work, point by point</label>
+                <PointsInput placeholder="e.g. Filed GSTR-1 and 3B for 40 parties every month" value={sum.points.join("\n")}
+                  onChange={(v) => { setUndoSummary(undefined); set({ summary: joinSummary(sum.intro, v.split("\n")) }); }} />
+              </div>
+              <DutyPicker title={r.jobs.find((j) => !j.to)?.title || c.role} value={sum.points.join("\n")}
+                onChange={(v) => { setUndoSummary(undefined); set({ summary: joinSummary(sum.intro, v.split("\n")) }); }} />
             </Card>
             <Card className="space-y-3">
               <label>Languages you speak</label>

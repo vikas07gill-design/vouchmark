@@ -204,7 +204,7 @@ function CandidateDetail({ c, issues }: { c: Candidate; issues: Issue[] }) {
         <Line k="Joined site" v={fmtDate(c.createdAt)} />
       </Box>
       <Box title="Resume">
-        <p className="text-sm text-slate-700">{r?.summary || <i className="text-slate-400">No summary</i>}</p>
+        <p className="whitespace-pre-line text-sm text-slate-700">{r?.summary || <i className="text-slate-400">No summary</i>}</p>
         <p className="mt-3 text-xs font-semibold uppercase text-slate-500">Work history</p>
         {(r?.jobs ?? []).map((j) => <p key={j.id} className="text-sm"><b>{j.title}</b>, {j.company} · {j.from} to {j.to || "now"}{j.verifiedBy && <span className="ml-1 text-emerald-700">✓ verified</span>}</p>)}
         {!r?.jobs?.length && <p className="text-sm text-slate-400">None</p>}
