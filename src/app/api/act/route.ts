@@ -4,6 +4,7 @@ import { updateSession } from "@/server/auth";
 import { mutate } from "@/server/storage";
 import { deliver, eventMails } from "@/server/eventMail";
 import type { DbState } from "@/lib/types";
+import { chargeOf, PAYABLE, upiOn } from "@/server/payments";
 
 export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
@@ -14,9 +15,16 @@ export async function POST(req: Request) {
   if (JSON.stringify(body.args).length > 200_000) return fail("Too large.");
   let s = await currentSession();
   const ctx = await ctxFor(s, body.nonce!);
+  // With UPI payments on, anything that costs money goes through /api/pay/start and opens once the money is in.
+  const mustPay = s?.role !== "owner" && (PAYABLE as readonly string[]).includes(name) && (await upiOn());
   try {
     let prev: DbState | undefined;
-    const res = await mutate((d) => { prev = d; return applyAction(d, ctx, name, body.args as Actions[typeof name]); });
+    const res = await mutate((d) => {
+      prev = d;
+      const r = applyAction(d, ctx, name, body.args as Actions[typeof name]);
+      if (mustPay && chargeOf(d, r.db) > 0) throw new Denied("Please pay by UPI to continue. Refresh the page and try again.");
+      return r;
+    });
     // Email the people involved (in the background, so the screen doesn't wait for the mail server).
     if (prev && res.db !== prev) {
       try { void deliver(eventMails(prev, res.db, name, body.args as unknown[], res.value)).catch((e) => console.error("event mail failed", e)); }

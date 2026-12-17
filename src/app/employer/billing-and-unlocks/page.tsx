@@ -6,11 +6,12 @@ import { BROWSE_DAYS, BROWSE_FEE, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE
 import { unlockEnd } from "@/lib/engine";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { Button, Card, PageHeader, cx } from "@/components/ui";
+import { MyPayRequests } from "@/components/MyPayRequests";
 
 const daysLeft = (end: string, today: string) => Math.round((Date.parse(end) - Date.parse(today)) / 86400000) + 1;
 
 export default function BillingAndUnlocks() {
-  const { ready, db, company, companyAccess, myShortlist } = useStore();
+  const { ready, db, company, companyAccess, myShortlist, payInvoice } = useStore();
   if (!ready || !company) return null;
   const today = todayISO();
   const sub = company.subscription;
@@ -42,7 +43,7 @@ export default function BillingAndUnlocks() {
             {companyAccess === "active" && sub && <p><b>Active</b> · {sub.plan} · runs until <b>{fmtDate(sub.end)}</b> ({daysLeft(sub.end, today)} days left)</p>}
           </div>
           {companyAccess !== "pending" && <BuyPlan renew={companyAccess === "active"} />}
-          <p className="mt-2 text-xs text-slate-500">Online payment (Razorpay) is not switched on yet, so payments are recorded without a charge.</p>
+          <p className="mt-2 text-xs text-slate-500">{db.upiPay ? "Pay by UPI (Google Pay, PhonePe, Paytm or any bank app). Your plan starts as soon as we see the payment." : "Online payment is not switched on yet, so payments are recorded without a charge."}</p>
         </Card>
         <Card>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Prices</p>
@@ -56,6 +57,8 @@ export default function BillingAndUnlocks() {
           <p className="mt-4 text-xs text-slate-500">Total paid so far: <b>{inr(spent)}</b></p>
         </Card>
       </div>
+
+      <MyPayRequests />
 
       <Card>
         <div className="flex items-center justify-between">
@@ -109,13 +112,16 @@ export default function BillingAndUnlocks() {
                   <td className="py-2 pr-3">{fmtDate(p.raisedAt)}</td>
                   <td className="py-2 pr-3">{fmtDate(p.dueDate)}</td>
                   <td className="py-2 pr-3">{p.paidAt ? <span className="text-emerald-700">Paid {fmtDate(p.paidAt)}</span> : late > 0 ? <span className="font-semibold text-rose-700">{late} days overdue</span> : <span className="text-amber-700">Due</span>}</td>
-                  <td className="py-2"><Link href={`/invoice/${p.id}`} className="font-semibold underline">GST invoice</Link></td>
+                  <td className="py-2"><div className="flex flex-wrap gap-3">
+                    <Link href={`/invoice/${p.id}`} className="font-semibold underline">GST invoice</Link>
+                    {!p.paidAt && db.upiPay && <button className="font-semibold text-amber-700 underline" onClick={() => payInvoice(p.id)}>Pay by UPI</button>}
+                  </div></td>
                 </tr>
               );
             })}
           </Table>
         )}
-        <p className="mt-3 text-xs text-slate-500">To settle a joining fee, pay by bank transfer to the account on your invoice. Our team marks it as received.</p>
+        <p className="mt-3 text-xs text-slate-500">{db.upiPay ? "Settle a joining fee with Pay by UPI next to the invoice. It shows as paid once we see the money." : "To settle a joining fee, pay by bank transfer to the account on your invoice. Our team marks it as received."}</p>
       </Card>
       <CompanyDetails />
     </div>
@@ -143,6 +149,7 @@ function BuyPlan({ renew }: { renew: boolean }) {
     setBusy(true); setMsg("");
     const err = await buyPlan(ok?.code);
     setBusy(false);
+    if (err === "pending") { setOpen(false); return; } // the UPI payment window is open
     if (err) { setMsg(err); setOk(undefined); return; }
     setOk(undefined); setCode(""); setOpen(false);
     setMsg(renew ? `Plan extended by ${BROWSE_DAYS} days.` : "Plan started. You can now browse profiles and post jobs.");

@@ -338,7 +338,7 @@ export async function resetToSample() {
 
 /**
  * Go-live clean-up: removes every candidate, company, job, hiring, payment, course batch,
- * uploaded file, reminder and email log entry, and non-owner login. Settings (joining fee, demo mode) stay.
+ * uploaded file, reminder and email log entry, UPI payment request, and non-owner login. Settings (joining fee, demo mode) stay.
  */
 export async function clearAllData() {
   const b = await backend();
@@ -347,7 +347,7 @@ export async function clearAllData() {
     const empty: DbState = { version: prev.version, requirements: [], candidates: [], shortlist: [], hirings: [], companies: [], payments: [], seminars: [], enrollments: [] };
     await writeDiff(b, prev, empty);
     await b.delAllFiles();
-    const extra = await b.all(["session", "otp", "reminder", "emaillog"]);
+    const extra = await b.all(["session", "otp", "reminder", "emaillog", "payreq"]);
     const drop = extra.filter((r) => r.kind !== "session" || (() => { try { return JSON.parse(r.data).role !== "owner"; } catch { return true; } })());
     if (drop.length) await b.del(drop.map((r) => ({ kind: r.kind, id: r.id })));
   });
@@ -360,6 +360,13 @@ export async function getRecord<T>(kind: string, id: string): Promise<T | undefi
 }
 export async function setRecord(kind: string, id: string, value: unknown) {
   await (await backend()).put([{ kind, id, data: JSON.stringify(value) }]);
+}
+/** Run a short check-then-write step while nobody else changes data. Don't call mutate inside. */
+export async function withLock<T>(fn: () => Promise<T>): Promise<T> {
+  return (await backend()).lock(fn);
+}
+export async function listRecords<T>(kind: string): Promise<T[]> {
+  return (await (await backend()).all([kind])).map((r) => JSON.parse(r.data) as T);
 }
 export async function delRecord(kind: string, id: string) {
   await (await backend()).del([{ kind, id }]);

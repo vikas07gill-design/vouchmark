@@ -1,5 +1,5 @@
 // What each logged-in person is allowed to receive from the server.
-import type { Candidate, Company, DbState, Role } from "./types";
+import type { Candidate, Company, DbState, PayRequest, Role, UpiSetting } from "./types";
 import { companyAccess, unlockActive } from "./engine";
 import { companyCanSeeDoc, salaryVerifiedOf } from "./privacy";
 import type { JoiningFee, MoneyOffer, PlanCoupon } from "./config";
@@ -31,6 +31,12 @@ export type View = DbState & {
   /** Owner only: discount codes for the company browsing plan. */
   planCoupons?: PlanCoupon[];
   smsLogin?: boolean;
+  /** UPI payments are on: pay to this UPI ID; access opens once the money shows in the statement. */
+  upiPay?: { upiId: string; payee: string };
+  /** Owner only: the UPI setting, also when switched off. */
+  upiSetting?: UpiSetting;
+  /** UPI payments: your own (owner: everyone's). */
+  payRequests?: PayRequest[];
 };
 
 const DEMO_SEEKERS = ["vm101", "vm102", "vm104", "vm111"];
