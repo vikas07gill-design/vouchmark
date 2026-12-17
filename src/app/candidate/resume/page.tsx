@@ -266,7 +266,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
                   value={sum.intro} onChange={(e) => { setUndoSummary(undefined); set({ summary: joinSummary(e.target.value.replace(/\r?\n/g, " "), sum.points) }); }} />
               </div>
               <div className="space-y-2">
-                <label>Your work, point by point</label>
+                <label>Work performed (shown under its own heading)</label>
                 <PointsInput placeholder="e.g. Filed GSTR-1 and 3B for 40 parties every month" value={sum.points.join("\n")}
                   onChange={(v) => { setUndoSummary(undefined); set({ summary: joinSummary(sum.intro, v.split("\n")) }); }} />
               </div>

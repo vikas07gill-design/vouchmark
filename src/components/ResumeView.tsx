@@ -91,14 +91,20 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
           const { points } = splitSummary(r.summary);
           const intro = splitSummary(r.summary).intro.trim();
           return (
-            <Section n={2} title="Professional summary">
-              {intro && <p className="leading-relaxed text-slate-700">{intro}</p>}
-              {points.length > 0 && (
-                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 marker:text-amber-500">
-                  {points.map((p, i) => <li key={i}><Point text={p} /></li>)}
-                </ul>
+            <>
+              {intro && (
+                <Section n={2} title="Professional summary">
+                  <p className="leading-relaxed text-slate-700">{intro}</p>
+                </Section>
               )}
-            </Section>
+              {points.length > 0 && (
+                <Section n={2} title="Work performed">
+                  <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 marker:text-amber-500">
+                    {points.map((p, i) => <li key={i}><Point text={p} /></li>)}
+                  </ul>
+                </Section>
+              )}
+            </>
           );
         })()}
 
@@ -135,7 +141,8 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
         {r && r.jobs.length > 0 && (
           <Section n={4} title="Work experience">
             <ol className="relative space-y-6 border-l-2 border-slate-200 pl-6">
-              {[...r.jobs].sort((a, b) => b.from.localeCompare(a.from)).map((j) => (
+              {/* By joining date: the current ("Present") job on top, then each earlier one below it. */}
+              {[...r.jobs].sort((a, b) => Number(!a.to) === Number(!b.to) ? (b.from || "").localeCompare(a.from || "") : a.to ? 1 : -1).map((j) => (
                 <li key={j.id} className="relative">
                   <span className={cx("absolute -left-[33px] top-1 h-4 w-4 rounded-full ring-4 ring-white", j.to ? "bg-slate-300" : "bg-amber-500")} />
                   <p className="text-lg font-extrabold leading-snug text-slate-900">{j.company}</p>
