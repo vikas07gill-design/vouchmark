@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import type { DbState } from "@/lib/types";
+import type { CourseId, CourseMedia, DbState } from "@/lib/types";
+import { courseById } from "@/lib/config";
 import { makeCtx } from "@/lib/engine";
 import { demoAccountsOf, marketOf, scopeFor, type View } from "@/lib/view";
 import { todayISO } from "@/lib/format";
 import { currentSession, emailReady, smsReady, type SessionRec } from "./auth";
 import { emailLog } from "./reminders";
 import { allRequests, upiSetting } from "./payments";
-import { demoMode, joiningFeeRule, loadState, moneyOffers, offerClicks, planCoupons, storageName } from "./storage";
+import { courseMedia, demoMode, joiningFeeRule, loadState, moneyOffers, offerClicks, planCoupons, storageName } from "./storage";
 
 export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<View> {
   const db = d ?? (await loadState());
@@ -28,8 +29,16 @@ export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<V
     offerClicks: s?.role === "owner" ? await offerClicks() : undefined,
     emailLog: s?.role === "owner" ? await emailLog() : undefined,
     planCoupons: s?.role === "owner" ? await planCoupons() : undefined,
+    courseMedia: mediaFor(await courseMedia(), db, s),
     ...(await upiView(s)),
   };
+}
+
+/** Free courses' videos are public. A paid course's videos go only to the owner and job seekers enrolled in it. */
+function mediaFor(all: CourseMedia, db: DbState, s: SessionRec | undefined): CourseMedia {
+  if (s?.role === "owner") return all;
+  const mine = new Set(s?.role === "candidate" ? db.enrollments.filter((e) => e.candidateId === s.id).map((e) => e.courseId) : []);
+  return Object.fromEntries(Object.entries(all).filter(([id]) => (courseById(id)?.price ?? 0) === 0 || mine.has(id as CourseId))) as CourseMedia;
 }
 
 async function upiView(s: SessionRec | undefined) {

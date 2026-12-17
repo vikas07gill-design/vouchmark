@@ -361,5 +361,22 @@ export type Seminar = {
   seats: number;
   price: number; // 0 = free
   registered: string[]; // candidate ids
+  /** Meeting link (Google Meet, Zoom or YouTube Live). Sent only to registered job seekers. */
+  link?: string;
+  /** YouTube video id of the recording, added after the session. */
+  recording?: string;
+  /** This session teaches lesson number N (0-based) of the linked course. */
+  lesson?: number;
+  /** Job seekers who pressed Join (owner can change). */
+  attended?: string[];
 };
-export type Enrollment = { candidateId: string; courseId: CourseId; enrolledAt: string; done: number; completedAt?: string };
+export type Enrollment = {
+  candidateId: string; courseId: CourseId; enrolledAt: string;
+  /** Number of lessons finished. */
+  done: number;
+  /** Which lessons are finished (0-based). Older records only have the count, meaning the first N. */
+  doneLessons?: number[];
+  completedAt?: string;
+};
+/** Owner's YouTube video id for each lesson of each course (same order as the lesson names). */
+export type CourseMedia = Partial<Record<CourseId, string[]>>;

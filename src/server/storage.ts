@@ -3,7 +3,7 @@ import { DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, type JoiningFee, type MoneyO
 // (Hostinger → Databases), otherwise a local folder (for development only).
 import { promises as fs } from "fs";
 import path from "path";
-import type { DbState } from "@/lib/types";
+import type { CourseMedia, DbState } from "@/lib/types";
 import { SEED_STATE } from "@/lib/seed";
 
 type Kind = "candidates" | "companies" | "requirements" | "hirings" | "shortlist" | "payments" | "seminars" | "enrollments";
@@ -399,5 +399,9 @@ export async function countOfferClick(id: string) {
 }
 export async function offerClicks(): Promise<Record<string, number>> {
   return (await getRecord<Record<string, number>>("setting", "offer_clicks")) ?? {};
+}
+/** Owner's YouTube video ids for course lessons. */
+export async function courseMedia(): Promise<CourseMedia> {
+  return (await getRecord<CourseMedia>("setting", "course_media")) ?? {};
 }
 export const storageName = async () => (await backend()).name;

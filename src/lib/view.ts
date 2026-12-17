@@ -1,5 +1,5 @@
 // What each logged-in person is allowed to receive from the server.
-import type { Candidate, Company, DbState, PayRequest, Role, UpiSetting } from "./types";
+import type { Candidate, Company, CourseMedia, DbState, PayRequest, Role, Seminar, UpiSetting } from "./types";
 import { companyAccess, unlockActive } from "./engine";
 import { companyCanSeeDoc, maskResumeText, salaryVerifiedOf } from "./privacy";
 import type { JoiningFee, MoneyOffer, PlanCoupon } from "./config";
@@ -35,6 +35,8 @@ export type View = DbState & {
   upiPay?: { upiId: string; payee: string };
   /** Owner only: the UPI setting, also when switched off. */
   upiSetting?: UpiSetting;
+  /** YouTube video id for each course lesson. Paid courses' videos go only to enrolled job seekers and the owner. */
+  courseMedia: CourseMedia;
   /** UPI payments: your own (owner: everyone's). */
   payRequests?: PayRequest[];
 };
@@ -80,7 +82,7 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
       hirings: hirings.map((h) => ({ ...h, emails: h.emails.filter((m) => m.to === "candidate") })),
       companies: d.companies.filter((c) => coIds.has(c.id)).map(publicCompany),
       payments: d.payments.filter((p) => p.candidateId === me.id),
-      seminars: d.seminars.map((sm) => ({ ...sm, registered: sm.registered.map((r) => (r === me.id ? r : "-")) })),
+      seminars: d.seminars.map((sm) => seminarFor(sm, me.id)),
       enrollments: d.enrollments.filter((e) => e.candidateId === me.id),
     };
   }
@@ -123,9 +125,24 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
       hirings,
       requirements: d.requirements.filter((r) => r.companyId === co.id),
       payments: d.payments.filter((p) => p.companyId === co.id),
+      seminars: d.seminars.map((sm) => seminarFor(sm)),
     };
   }
-  return empty;
+  // Visitors without a login can browse courses and live sessions.
+  return { ...empty, seminars: d.seminars.map((sm) => seminarFor(sm)) };
+}
+
+/** A live session as a job seeker or visitor sees it: other people's names hidden, meeting link only once registered. */
+function seminarFor(sm: Seminar, meId?: string): Seminar {
+  const isIn = !!meId && sm.registered.includes(meId);
+  return {
+    ...sm,
+    registered: sm.registered.map((r) => (r === meId ? r : "-")),
+    attended: (sm.attended ?? []).filter((r) => r === meId),
+    link: isIn ? sm.link : sm.link ? "hidden" : undefined,
+    // A paid session's recording is for the people who registered.
+    recording: sm.price === 0 || isIn ? sm.recording : undefined,
+  };
 }
 
 /** The public resume behind a share link: no contact details, no documents. */

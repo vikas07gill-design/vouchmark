@@ -11,6 +11,7 @@ import { Bell } from "./Bell";
 const LINKS: Record<Role | "guest", { href: string; label: string }[]> = {
   guest: [
     { href: "/about", label: "How it works" },
+    { href: "/learn", label: "Free Courses" },
     { href: "/salary", label: "Salary Guide" },
   ],
   candidate: [

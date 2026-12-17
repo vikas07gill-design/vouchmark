@@ -1,6 +1,7 @@
 import { currentSession, fail, json, viewFor } from "@/server/api";
-import { moneyOffers as savedOffers, setRecord } from "@/server/storage";
-import { MONEY_OFFER_IDS, normCode, type MoneyOffer, type PlanCoupon } from "@/lib/config";
+import { courseMedia, moneyOffers as savedOffers, setRecord } from "@/server/storage";
+import { youtubeId } from "@/lib/engine";
+import { COURSES, MONEY_OFFER_IDS, normCode, type MoneyOffer, type PlanCoupon } from "@/lib/config";
 import { todayISO } from "@/lib/format";
 import { passcodeSet } from "@/lib/ownerAuth";
 import { emailReady, smsReady } from "@/server/auth";
@@ -9,7 +10,20 @@ import type { UpiSetting } from "@/lib/types";
 export async function POST(req: Request) {
   const s = await currentSession();
   if (s?.role !== "owner") return fail("Owner only.", 403);
-  const { demoMode, joiningFee, moneyOffers, planCoupons, upiPay } = (await req.json().catch(() => ({}))) as { upiPay?: Partial<UpiSetting>; demoMode?: boolean; joiningFee?: { mode?: string; pct?: number; fixed?: number }; moneyOffers?: Partial<MoneyOffer>[]; planCoupons?: Partial<PlanCoupon>[] };
+  const { demoMode, joiningFee, moneyOffers, planCoupons, upiPay, courseVideos } = (await req.json().catch(() => ({}))) as { courseVideos?: { courseId?: string; links?: unknown[] }; upiPay?: Partial<UpiSetting>; demoMode?: boolean; joiningFee?: { mode?: string; pct?: number; fixed?: number }; moneyOffers?: Partial<MoneyOffer>[]; planCoupons?: Partial<PlanCoupon>[] };
+  if (courseVideos) {
+    const course = COURSES.find((c) => c.id === courseVideos.courseId);
+    if (!course || !Array.isArray(courseVideos.links)) return fail("Bad request.");
+    const ids: string[] = [];
+    for (let i = 0; i < course.lessons.length; i++) {
+      const raw = typeof courseVideos.links[i] === "string" ? (courseVideos.links[i] as string).trim().slice(0, 300) : "";
+      const id = raw ? youtubeId(raw) : "";
+      if (raw && !id) return fail(`Lesson ${i + 1}: this doesn't look like a YouTube link.`);
+      ids.push(id);
+    }
+    await setRecord("setting", "course_media", { ...(await courseMedia()), [course.id]: ids });
+    return json({ ok: true, view: await viewFor(s) });
+  }
   if (upiPay) {
     const upiId = typeof upiPay.upiId === "string" ? upiPay.upiId.trim().slice(0, 80) : "";
     const payee = typeof upiPay.payee === "string" ? upiPay.payee.trim().slice(0, 60) : "";
