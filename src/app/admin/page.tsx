@@ -165,7 +165,14 @@ export default function OwnerDashboard() {
                     <Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td><Td>{fmtDate(p.dueDate)}</Td>
                     <Td><span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", late > 0 ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")}>{late > 0 ? `${late} days overdue` : `due in ${-late} days`}</span></Td>
                     <Td>{p.reminders}</Td>
-                    <Td><div className="flex gap-2"><Button variant="secondary" onClick={() => s.remind(p.id)}>Remind</Button><Button onClick={() => s.markPaid(p.id)}>Mark paid</Button></div></Td>
+                    <Td><div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => s.remind(p.id)}>Remind</Button>
+                      <Button variant="secondary" onClick={async () => {
+                        const utr = window.prompt(`Bank reference (UTR / NEFT / IMPS ID) of this ${inr(p.amount)} payment. The next bank statement upload marks it paid:`);
+                        if (!utr) return;
+                        const err = await s.addPayRef(p.id, utr, true);
+                        if (err) window.alert(err);
+                      }}>{(s.db.payRequests ?? []).some((r) => r.name === "payInvoice" && r.args[0] === p.id && r.status === "submitted") ? "UTR added ✓" : "Add UTR"}</Button>
+                      <Button onClick={() => s.markPaid(p.id)}>Mark paid</Button></div></Td>
                   </tr>
                 );
               })}

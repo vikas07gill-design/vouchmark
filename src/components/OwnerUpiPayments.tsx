@@ -21,7 +21,7 @@ const STATUS: Record<PayRequest["status"], [string, string]> = {
 
 /** Owner: UPI ID setting, bank statement upload (auto-approves matches) and the list of UPI payments. */
 export function OwnerUpiPayments() {
-  const { db, setUpiPay, decidePayRequest, refresh } = useStore();
+  const { db, setUpiPay, decidePayRequest, addPayRef, refresh } = useStore();
   const u = db.upiSetting ?? { upiId: "", payee: "", on: false };
   const [f, setF] = useState(u);
   const [msg, setMsg] = useState("");
@@ -59,11 +59,18 @@ export function OwnerUpiPayments() {
     if (err) setMsg(err);
   };
 
+  const addRef = async (r: PayRequest) => {
+    const utr = window.prompt(`Bank reference (UTR / transaction ID) for ${r.who}, ${inr(r.amount)}. The next statement upload will match it:`, r.utr ?? "");
+    if (!utr) return;
+    const err = await addPayRef(r.id, utr);
+    setMsg(err ?? "");
+  };
+
   return (
     <div className="space-y-6">
       <Card>
         <h2 className="text-lg font-bold">UPI payments</h2>
-        <p className="text-sm text-slate-500">Customers pay straight to your UPI ID (no gateway fee), then type their UPI reference number (UTR). Upload your bank statement and every payment found in it opens automatically.</p>
+        <p className="text-sm text-slate-500">Customers pay straight to your UPI ID (no gateway fee), then type their UPI reference number (UTR). Upload your bank statement and every payment found in it opens automatically. If a customer forgot the UTR, press <b>Add UTR</b> and type the reference from your bank yourself.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="block text-sm"><span className="font-semibold">Your UPI ID</span>
             <input className="mt-1 w-full" placeholder="e.g. careerchinta@okhdfcbank" value={f.upiId} onChange={(e) => { setF({ ...f, upiId: e.target.value }); setMsg(""); }} /></label>
@@ -121,7 +128,7 @@ export function OwnerUpiPayments() {
                     {r.decidedAt && <span className="block text-xs text-slate-500">{r.decidedBy === "statement" ? "From statement" : "By you"} · {fmtDate(r.decidedAt.slice(0, 10))}</span>}
                     {r.note && <span className="block text-xs text-slate-500">{r.note}</span>}</td>
                   <td className="py-2">{(r.status === "submitted" || r.status === "awaiting" || r.status === "failed") && (
-                    <div className="flex gap-2"><Button onClick={() => decide(r.id, true)}>Approve</Button><Button variant="ghost" onClick={() => decide(r.id, false)}>Reject</Button></div>
+                    <div className="flex flex-wrap gap-2"><Button onClick={() => decide(r.id, true)}>Approve</Button><Button variant="secondary" onClick={() => addRef(r)}>{r.utr ? "Change UTR" : "Add UTR"}</Button><Button variant="ghost" onClick={() => decide(r.id, false)}>Reject</Button></div>
                   )}</td>
                 </tr>
               ))}

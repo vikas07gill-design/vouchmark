@@ -99,6 +99,39 @@ export async function submitUtr(s: SessionRec, id: string, raw: unknown): Promis
   return next;
 }
 
+/**
+ * Owner: note the bank reference (UTR, IMPS/NEFT ref) of a payment yourself, e.g. when the customer
+ * paid but didn't type it, or paid an invoice by bank transfer. The statement upload then matches it.
+ * With invoiceId, a request is opened for that unpaid invoice (or the open one is updated).
+ */
+export async function ownerSetRef(opts: { id?: string; invoiceId?: string }, raw: unknown): Promise<PayRequest> {
+  const utr = normUtr(raw);
+  if (!/^[0-9A-Z]{6,30}$/.test(utr)) throw new Denied("Enter the bank reference: the UTR or transaction ID shown in your bank statement (6 to 30 letters or digits).");
+  const d = opts.invoiceId ? await loadState() : undefined;
+  return withLock(async () => {
+    const all = await allRequests();
+    let r: PayRequest | undefined;
+    if (opts.invoiceId) {
+      const p = d!.payments.find((y) => y.id === opts.invoiceId);
+      if (!p) throw new Denied("Invoice not found.");
+      if (p.paidAt) throw new Denied("This invoice is already paid.");
+      const role = p.candidateId ? "candidate" as const : "company" as const;
+      const accountId = p.candidateId ?? p.companyId;
+      r = all.find((x) => x.name === "payInvoice" && x.args[0] === p.id && (x.status === "awaiting" || x.status === "submitted"))
+        ?? { id: `pr${Date.now().toString(36)}${rnd(4).toLowerCase()}`, ref: `CC${rnd(6)}`, name: "payInvoice", args: [p.id], role, accountId,
+          who: whoOf(d!, { role, id: accountId, exp: 0 }), amount: p.amount, description: `${p.kind}: ${p.note}`.slice(0, 250), createdAt: nowISO(), status: "awaiting" };
+    } else {
+      r = all.find((x) => x.id === opts.id);
+      if (!r) throw new Denied("Payment not found.");
+      if (r.status === "approved") throw new Denied("This payment is already received.");
+    }
+    if (all.some((x) => x.id !== r!.id && x.utr === utr && x.status !== "rejected")) throw new Denied("This reference is already used for another payment.");
+    const next: PayRequest = { ...r, utr, status: "submitted", submittedAt: nowISO(), note: "Reference added by owner" };
+    await save(next);
+    return next;
+  });
+}
+
 /** Money is in: run the action it paid for (once) and mark its invoice as paid by UPI. */
 export async function approveRequest(id: string, by: "statement" | "owner"): Promise<{ ok: boolean; error?: string }> {
   const r = (await allRequests()).find((x) => x.id === id);

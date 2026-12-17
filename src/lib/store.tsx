@@ -62,6 +62,8 @@ type Store = {
   openPayRequest: (r: PayRequest) => void;
   setUpiPay: (u: { upiId: string; payee: string; on: boolean }) => Promise<string | undefined>;
   decidePayRequest: (id: string, approve: boolean, note?: string) => Promise<string | undefined>;
+  /** Owner: note a bank reference (UTR) on a UPI payment, or on an unpaid invoice (invoice: true). */
+  addPayRef: (id: string, utr: string, invoice?: boolean) => Promise<string | undefined>;
   /** Buy (or extend) the browsing plan, optionally with a discount code. Returns an error message, if any. */
   /** undefined = done, "pending" = UPI payment window opened, otherwise an error message. */
   buyPlan: (coupon?: string) => Promise<PayResult>;
@@ -221,6 +223,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       payInvoice: (pid) => pay("payInvoice", [pid], () => setError("UPI payments are not switched on yet.")),
       openPayRequest: (r) => { if (db.upiPay) setPaying({ request: r, upi: db.upiPay }); },
       setUpiPay: async (u) => { const r = await withView(post("/api/admin/settings", { upiPay: u })); return r.ok ? undefined : r.error; },
+      addPayRef: async (id, utr, invoice) => { const r = await withView(post("/api/admin/pay-requests", invoice ? { invoiceId: id, utr } : { id, utr })); return r.ok ? undefined : r.error ?? "Something went wrong."; },
       decidePayRequest: async (id, approve, note) => { const r = await withView(post("/api/admin/pay-requests", { id, approve, note })); return r.ok ? undefined : r.error ?? "Something went wrong."; },
       buyPlan: async (coupon) => {
         if (db.upiPay) {
