@@ -4,11 +4,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Seminar } from "./types";
 import type { Candidate, Company, CourseId, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Requirement, Role, ShortlistEntry } from "./types";
 import { applyAction, companyAccess, Denied, makeCtx, unlockActive, unlockEnd, type Access, type ActionName, type Actions } from "./engine";
-import { DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, type JoiningFee, type MoneyOffer, type PlanCoupon } from "./config";
+import { DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, type JoiningFee, type MoneyOffer, type PlanCoupon, type TaxSetting } from "./config";
 import { todayISO } from "./format";
 import type { View } from "./view";
 import type { PayRequest } from "./types";
 import { UpiPayDialog } from "@/components/UpiPayDialog";
+import { CheckoutDialog, type Quote } from "@/components/CheckoutDialog";
 
 // The data lives on the server. This store fetches what the logged-in person may see,
 // and sends every change to /api/act, where the same rules run again and decide.
@@ -66,9 +67,11 @@ type Store = {
   addPayRef: (id: string, utr: string, invoice?: boolean) => Promise<string | undefined>;
   /** Buy (or extend) the browsing plan, optionally with a discount code. Returns an error message, if any. */
   /** undefined = done, "pending" = UPI payment window opened, otherwise an error message. */
-  buyPlan: (coupon?: string) => Promise<PayResult>;
+  /** Opens checkout for the plan (coupon box, GST, then pay). */
+  buyPlan: () => Promise<PayResult>;
   /** Check a discount code before buying. */
-  checkCoupon: (code: string) => Promise<{ ok: boolean; error?: string; code?: string; label?: string; discount?: number; price?: number; amount?: number }>;
+  /** Owner: GST setting. */
+  setTax: (t: TaxSetting) => Promise<string | undefined>;
   setPlanCoupons: (list: PlanCoupon[]) => Promise<string | undefined>;
   reportJoined: (hid: string, info: Actions["reportJoined"][1]) => void;
   rejectJoinClaim: (hid: string, note: string) => void;
@@ -171,18 +174,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // ---- UPI payments: pay to the owner's UPI ID; access opens once the money shows in the bank statement ----
   const [paying, setPaying] = useState<{ request: PayRequest; upi: { upiId: string; payee: string } }>();
-  const pay = useCallback(async <N extends ActionName>(name: N | "payInvoice", args: unknown[], fallback: () => unknown): Promise<PayResult> => {
-    if (!latest.current.upiPay) { fallback(); return undefined; }
-    const r = await post("/api/pay/start", { name, args });
-    if (!r.ok) { const m = r.error ?? "Something went wrong."; setError(m); return m; }
-    if (r.direct) { fallback(); return undefined; }
-    if (r.free) {
-      const res = await withView(post("/api/act", { name, args, nonce: nonce() }));
-      return res.ok ? undefined : res.error ?? "Something went wrong.";
-    }
-    setPaying({ request: r.request as PayRequest, upi: r.upi as { upiId: string; payee: string } });
-    return "pending";
+  /** Pay for something now (args carry the coupon code last, if any). */
+  const payNow = useCallback(async (name: ActionName | "payInvoice", args: unknown[]): Promise<PayResult> => {
+    if (latest.current.upiPay) {
+      const r = await post("/api/pay/start", { name, args });
+      if (!r.ok) return r.error ?? "Something went wrong.";
+      if (r.request) { setPaying({ request: r.request as PayRequest, upi: r.upi as { upiId: string; payee: string } }); return "pending"; }
+    } else if (name === "payInvoice") return "UPI payments are not switched on yet.";
+    // Free (e.g. a 100% code, or nothing to pay) or UPI off: the server decides.
+    const res = await withView(post("/api/act", { name, args, nonce: nonce() }));
+    return res.ok ? undefined : res.error ?? "Something went wrong.";
   }, [withView]);
+
+  // ---- Checkout: every purchase shows its price, a coupon box and GST before paying ----
+  const [checkout, setCheckout] = useState<{ name: ActionName | "payInvoice"; args: unknown[]; code?: string; quote: Quote; resolve: (r: PayResult) => void }>();
+  const quote = useCallback(async (name: ActionName | "payInvoice", args: unknown[]) =>
+    (await post("/api/pay/quote", { name, args })) as { ok: boolean; error?: string; quote?: Quote }, []);
+  const pay = useCallback(async (name: ActionName | "payInvoice", args: unknown[]): Promise<PayResult> => {
+    const q = await quote(name, args);
+    if (!q.ok || !q.quote) { const m = q.error ?? "Something went wrong."; setError(m); return m; }
+    if (!q.quote.charge) {
+      const err = await payNow(name, args);
+      if (err && err !== "pending") setError(err);
+      return err;
+    }
+    return new Promise<PayResult>((resolve) => setCheckout({ name, args, quote: q.quote!, resolve }));
+  }, [quote, payNow]);
 
   const store = useMemo<Store>(() => {
     const role = db.session?.role;
@@ -225,24 +242,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setGapMode: (id, courseId, mode) => { run("setGapMode", id, courseId, mode); },
       requestRetest: (id) => { run("requestRetest", id); },
       toggleShortlist: (id) => { run("toggleShortlist", id); },
-      unlock: (id) => { void pay("unlock", [id], () => run("unlock", id)); },
-      payInvoice: (pid) => pay("payInvoice", [pid], () => setError("UPI payments are not switched on yet.")),
+      unlock: (id) => { void pay("unlock", [id]); },
+      payInvoice: (pid) => pay("payInvoice", [pid]),
       openPayRequest: (r) => { if (db.upiPay) setPaying({ request: r, upi: db.upiPay }); },
       setUpiPay: async (u) => { const r = await withView(post("/api/admin/settings", { upiPay: u })); return r.ok ? undefined : r.error; },
       addPayRef: async (id, utr, invoice) => { const r = await withView(post("/api/admin/pay-requests", invoice ? { invoiceId: id, utr } : { id, utr })); return r.ok ? undefined : r.error ?? "Something went wrong."; },
       decidePayRequest: async (id, approve, note) => { const r = await withView(post("/api/admin/pay-requests", { id, approve, note })); return r.ok ? undefined : r.error ?? "Something went wrong."; },
-      buyPlan: async (coupon) => {
-        if (db.upiPay) {
-          let err: string | undefined;
-          const r = await pay("buyPlan", coupon ? [coupon] : [], () => { err = "direct"; });
-          if (err !== "direct") return r;
-        }
-        // With a code only the server knows the price, so wait for its answer instead of updating the screen first.
-        if (!coupon) { run("buyPlan"); return undefined; }
-        const r = await withView(post("/api/act", { name: "buyPlan", args: [coupon], nonce: nonce() }));
-        return r.ok ? undefined : r.error ?? "Something went wrong.";
-      },
-      checkCoupon: async (code) => (await post("/api/coupon/check", { code })) as Awaited<ReturnType<Store["checkCoupon"]>>,
+      buyPlan: () => pay("buyPlan", []),
+      setTax: async (t) => { const r = await withView(post("/api/admin/settings", { tax: t })); return r.ok ? undefined : r.error; },
       setPlanCoupons: async (list) => { const r = await withView(post("/api/admin/settings", { planCoupons: list })); return r.ok ? undefined : r.error; },
       reportJoined: (hid, info) => { run("reportJoined", hid, info); },
       rejectJoinClaim: (hid, note) => { run("rejectJoinClaim", hid, note); },
@@ -259,7 +266,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       signInAs: (id) => demoLogin("candidate", id),
       addRequirement: (r) => { run("addRequirement", r); },
       applyToJob: (reqId) => run("applyToJob", reqId) as string | undefined,
-      acceptApplication: (hid) => { void pay("acceptApplication", [hid], () => run("acceptApplication", hid)); },
+      acceptApplication: (hid) => { void pay("acceptApplication", [hid]); },
       declineApplication: (hid) => { run("declineApplication", hid); },
       markPaid: (pid) => { run("markPaid", pid); },
       remind: (pid) => { run("remind", pid); },
@@ -276,7 +283,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       shareDocs: (hid) => { run("shareDocs", hid); },
       confirmJoined: (hid, ref, by) => { run("confirmJoined", hid, ref, by); },
       sendMessage: (hid, from, text) => { run("sendMessage", hid, from, text); },
-      enroll: (courseId) => { void pay("enroll", [courseId], () => run("enroll", courseId)); },
+      enroll: (courseId) => { void pay("enroll", [courseId]); },
       lessonDone: (courseId, lesson) => { run("lessonDone", courseId, lesson); },
       joinSeminar: async (sid) => {
         const r = await withView(post("/api/act", { name: "joinSeminar", args: [sid], nonce: nonce() }));
@@ -287,7 +294,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       updateSeminar: (...a) => { run("updateSeminar", ...a); },
       setAttendance: (...a) => { run("setAttendance", ...a); },
       setCourseVideos: async (courseId, links) => { const r = await withView(post("/api/admin/settings", { courseVideos: { courseId, links } })); return r.ok ? undefined : r.error; },
-      toggleSeminar: (sid) => { void pay("toggleSeminar", [sid], () => run("toggleSeminar", sid)); },
+      toggleSeminar: (sid) => { void pay("toggleSeminar", [sid]); },
       addSeminar: (sm) => { run("addSeminar", sm); },
       clearAll: async () => { const r = await withView(post("/api/admin/clear", { confirm: "CLEAR" })); return r.ok ? undefined : r.error ?? "Couldn't clear data."; },
       reset: async () => { const r = await withView(post("/api/admin/reset")); if (!r.ok) setError(r.error ?? "Couldn't reset."); },
@@ -297,6 +304,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={store}>
       {children}
+      {checkout && (
+        <CheckoutDialog
+          quote={checkout.quote}
+          upiOn={!!db.upiPay}
+          onClose={() => { checkout.resolve("cancelled"); setCheckout(undefined); }}
+          onApply={async (code) => {
+            const q = await quote(checkout.name, [...checkout.args, code]);
+            if (!q.ok || !q.quote) return q.error ?? "This code is not valid.";
+            setCheckout({ ...checkout, code, quote: q.quote });
+            return undefined;
+          }}
+          onRemove={async () => {
+            const q = await quote(checkout.name, checkout.args);
+            if (q.ok && q.quote) setCheckout({ ...checkout, code: undefined, quote: q.quote });
+          }}
+          onPay={async () => {
+            const err = await payNow(checkout.name, checkout.code ? [...checkout.args, checkout.code] : checkout.args);
+            if (err && err !== "pending") return err;
+            checkout.resolve(err);
+            setCheckout(undefined);
+            return undefined;
+          }}
+        />
+      )}
       {paying && (
         <UpiPayDialog
           request={db.payRequests?.find((r) => r.id === paying.request.id) ?? paying.request}

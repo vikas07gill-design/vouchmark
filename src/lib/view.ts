@@ -2,7 +2,7 @@
 import type { Candidate, Company, CourseMedia, DbState, PayRequest, Role, Seminar, UpiSetting } from "./types";
 import { companyAccess, unlockActive } from "./engine";
 import { companyCanSeeDoc, maskResumeText, salaryVerifiedOf } from "./privacy";
-import type { JoiningFee, MoneyOffer, PlanCoupon } from "./config";
+import type { JoiningFee, MoneyOffer, PlanCoupon, TaxSetting } from "./config";
 
 export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
 export type Market = Pick<Candidate, "role" | "city" | "experienceYears" | "skills" | "status"> & { evaluation?: Pick<NonNullable<Candidate["evaluation"]>, "tier" | "slabId"> };
@@ -30,6 +30,9 @@ export type View = DbState & {
   emailReady?: boolean;
   /** Owner only: discount codes for the company browsing plan. */
   planCoupons?: PlanCoupon[];
+  /** GST as it applies to new purchases (everyone); the full setting goes to the owner only. */
+  gst?: { rate: number; company: "exclusive" | "inclusive"; candidate: "exclusive" | "inclusive" };
+  taxSetting?: TaxSetting;
   smsLogin?: boolean;
   /** UPI payments are on: pay to this UPI ID; access opens once the money shows in the statement. */
   upiPay?: { upiId: string; payee: string };

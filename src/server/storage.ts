@@ -1,4 +1,4 @@
-import { DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, type JoiningFee, type MoneyOffer, type PlanCoupon } from "@/lib/config";
+import { DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, DEFAULT_TAX, type JoiningFee, type MoneyOffer, type PlanCoupon, type TaxSetting } from "@/lib/config";
 // Storage for the platform. Uses MySQL when DB_NAME/DB_USER/DB_PASSWORD are set
 // (Hostinger → Databases), otherwise a local folder (for development only).
 import { promises as fs } from "fs";
@@ -379,7 +379,11 @@ export async function joiningFeeRule(): Promise<JoiningFee> {
   const v = await getRecord<JoiningFee>("setting", "joining_fee");
   return v && (v.mode === "pct" || v.mode === "fixed") ? { ...DEFAULT_JOINING_FEE, ...v } : DEFAULT_JOINING_FEE;
 }
-/** Owner's discount codes for the company browsing plan. */
+/** Owner's GST setting (off until the business is registered). */
+export async function taxSetting(): Promise<TaxSetting> {
+  return { ...DEFAULT_TAX, ...((await getRecord<TaxSetting>("setting", "tax")) ?? {}) };
+}
+/** Owner's discount codes. */
 export async function planCoupons(): Promise<PlanCoupon[]> {
   return (await getRecord<PlanCoupon[]>("setting", "plan_coupons")) ?? [];
 }

@@ -1,7 +1,7 @@
 import { currentSession, fail, json, viewFor } from "@/server/api";
 import { courseMedia, moneyOffers as savedOffers, setRecord } from "@/server/storage";
 import { youtubeId } from "@/lib/engine";
-import { COURSES, MONEY_OFFER_IDS, normCode, type MoneyOffer, type PlanCoupon } from "@/lib/config";
+import { COUPON_FOR, COURSES, DEFAULT_TAX, GSTIN_RE, MONEY_OFFER_IDS, normCode, type CouponFor, type MoneyOffer, type PlanCoupon, type TaxSetting } from "@/lib/config";
 import { todayISO } from "@/lib/format";
 import { passcodeSet } from "@/lib/ownerAuth";
 import { emailReady, smsReady } from "@/server/auth";
@@ -10,7 +10,7 @@ import type { UpiSetting } from "@/lib/types";
 export async function POST(req: Request) {
   const s = await currentSession();
   if (s?.role !== "owner") return fail("Owner only.", 403);
-  const { demoMode, joiningFee, moneyOffers, planCoupons, upiPay, courseVideos } = (await req.json().catch(() => ({}))) as { courseVideos?: { courseId?: string; links?: unknown[] }; upiPay?: Partial<UpiSetting>; demoMode?: boolean; joiningFee?: { mode?: string; pct?: number; fixed?: number }; moneyOffers?: Partial<MoneyOffer>[]; planCoupons?: Partial<PlanCoupon>[] };
+  const { demoMode, joiningFee, moneyOffers, planCoupons, upiPay, courseVideos, tax } = (await req.json().catch(() => ({}))) as { tax?: Partial<TaxSetting>; courseVideos?: { courseId?: string; links?: unknown[] }; upiPay?: Partial<UpiSetting>; demoMode?: boolean; joiningFee?: { mode?: string; pct?: number; fixed?: number }; moneyOffers?: Partial<MoneyOffer>[]; planCoupons?: Partial<PlanCoupon>[] };
   if (courseVideos) {
     const course = COURSES.find((c) => c.id === courseVideos.courseId);
     if (!course || !Array.isArray(courseVideos.links)) return fail("Bad request.");
@@ -32,6 +32,22 @@ export async function POST(req: Request) {
     await setRecord("setting", "upi_pay", { upiId, payee, on: upiPay.on === true });
     return json({ ok: true, view: await viewFor(s) });
   }
+  if (tax) {
+    const txt = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+    const gstin = txt(tax.gstin, 15).toUpperCase();
+    const rate = Number(tax.rate);
+    const next: TaxSetting = {
+      on: tax.on === true, gstin, legalName: txt(tax.legalName, 120), address: txt(tax.address, 300),
+      rate: Number.isFinite(rate) ? Math.round(rate * 100) / 100 : DEFAULT_TAX.rate,
+      company: tax.company === "inclusive" ? "inclusive" : "exclusive",
+      candidate: tax.candidate === "exclusive" ? "exclusive" : "inclusive",
+    };
+    if (gstin && !GSTIN_RE.test(gstin)) return fail("This GSTIN doesn't look right. It has 15 characters, like 07ABCDE1234F1Z5.");
+    if (!(next.rate > 0 && next.rate <= 28)) return fail("Enter a GST rate between 0 and 28%.");
+    if (next.on && (!gstin || !next.legalName || !next.address)) return fail("Add your GSTIN, legal name and registered address before switching GST on.");
+    await setRecord("setting", "tax", next);
+    return json({ ok: true, view: await viewFor(s) });
+  }
   if (Array.isArray(planCoupons)) {
     if (planCoupons.length > 200) return fail("Too many codes.");
     const next: PlanCoupon[] = [];
@@ -45,7 +61,14 @@ export async function POST(req: Request) {
       const validTill = typeof c.validTill === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.validTill) ? c.validTill : "";
       const maxUses = Math.max(0, Math.floor(Number(c.maxUses) || 0));
       const companyId = typeof c.companyId === "string" && c.companyId ? c.companyId.slice(0, 40) : undefined;
-      next.push({ ...(companyId ? { companyId } : {}), code, kind, value, validTill, maxUses: companyId ? 1 : maxUses, active: c.active !== false, note: typeof c.note === "string" ? c.note.trim().slice(0, 120) : "", createdAt: typeof c.createdAt === "string" && c.createdAt ? c.createdAt.slice(0, 10) : todayISO() });
+      const candidateId = !companyId && typeof c.candidateId === "string" && c.candidateId ? c.candidateId.slice(0, 40) : undefined;
+      const ids = COUPON_FOR.map((y) => y.id);
+      let appliesTo = (Array.isArray(c.appliesTo) ? c.appliesTo : ["plan"]).filter((y): y is CouponFor => ids.includes(y as CouponFor));
+      if (companyId) appliesTo = appliesTo.filter((y) => COUPON_FOR.find((z) => z.id === y)!.who === "company");
+      if (candidateId) appliesTo = appliesTo.filter((y) => COUPON_FOR.find((z) => z.id === y)!.who === "candidate");
+      if (!companyId) appliesTo = appliesTo.filter((y) => y !== "joining");
+      if (!appliesTo.length) return fail(`${code}: choose what the code works on${companyId ? " (plan, unlock or joining fee)" : candidateId ? " (courses or live sessions)" : ""}.`);
+      next.push({ ...(companyId ? { companyId } : {}), ...(candidateId ? { candidateId } : {}), appliesTo: [...new Set(appliesTo)], code, kind, value, validTill, maxUses: companyId || candidateId ? 1 : maxUses, active: c.active !== false, note: typeof c.note === "string" ? c.note.trim().slice(0, 120) : "", createdAt: typeof c.createdAt === "string" && c.createdAt ? c.createdAt.slice(0, 10) : todayISO() });
     }
     await setRecord("setting", "plan_coupons", next);
     return json({ ok: true, view: await viewFor(s) });
