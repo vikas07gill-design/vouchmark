@@ -60,7 +60,7 @@ export default function Shortlist() {
                 {p.evaluation && <p className="text-sm text-slate-700"><b>Evaluator notes:</b> {p.evaluation.notes}</p>}
                 {p.contact ? (
                   <div className="grid gap-3 rounded-xl bg-emerald-50 p-4 text-sm sm:grid-cols-2">
-                    <p>📞 <a className="font-semibold" href={`tel:${p.contact.phone}`}>{p.contact.phone}</a></p>
+                    <p>📞 <a className="font-semibold" href={`tel:${p.contact.phone}`}>{p.contact.phone}</a>{p.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</p>
                     <p>✉️ <a className="font-semibold" href={`mailto:${p.contact.email}`}>{p.contact.email}</a></p>
                     <p>🏢 {p.contact.currentEmployer || "Not shared"}</p>
                     {p.status === "Tested" && <p>📄 <Link href={`/resume/${p.id}`} className="font-semibold underline">Resume &amp; verified documents</Link></p>}

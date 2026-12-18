@@ -90,7 +90,7 @@ export default function Profile() {
             <p className="flex items-center gap-2 text-sm font-semibold"><Lock /> Contact details</p>
             {c.contact ? (
               <div className="mt-2 space-y-1 text-sm">
-                <p>{c.contact.phone}</p><p>{c.contact.email}</p><p className="text-slate-500">{c.contact.currentEmployer}</p>
+                <p>{c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</p><p>{c.contact.email}</p><p className="text-slate-500">{c.contact.currentEmployer}</p>
                 {unlockUntil(c.id) && <p className="pt-1 text-xs text-slate-500">Open until {fmtDate(unlockUntil(c.id)!)}</p>}
               </div>
             ) : <p className="mt-2 text-sm text-slate-500">Mobile number and email are hidden. Unlock for {inr(unlockFeeFor(c.status))} to see them for 30 days{unlockUntil(c.id) ? ` (your last unlock ended ${fmtDate(unlockUntil(c.id)!)})` : ""}.</p>}

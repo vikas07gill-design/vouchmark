@@ -6,6 +6,8 @@ import { companyCanSeeDoc } from "@/lib/privacy";
 import { todayISO } from "@/lib/format";
 
 const MAX = 3 * 1024 * 1024;
+/** Per job seeker, so one account can't fill the database. */
+const MAX_FILES = 40, MAX_TOTAL = 40 * 1024 * 1024;
 const TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 const okId = (id: string) => /^[\w-]{4,64}$/.test(id);
 
@@ -48,6 +50,14 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const b = await backend();
   const old = await b.getFile(id);
   if (old && old.candidateId !== s.id) return fail("Not allowed", 403);
+  // A document our team has checked can't be replaced under the same tick: upload it as a new document.
+  {
+    const me = (await loadState()).candidates.find((c) => c.id === s.id);
+    if (Object.values(me?.resume?.docs ?? {}).some((m) => m.id === id && m.verified)) return fail("This document is already verified. Upload a new one instead.", 409);
+  }
+  const others = (await b.filesOf(s.id)).filter((f) => f.id !== id);
+  if (others.length >= MAX_FILES || others.reduce((n, f) => n + f.size, 0) + data.length > MAX_TOTAL)
+    return fail("You have reached the document limit. Delete old documents you don't need and try again.", 413);
   await b.putFile({ id, candidateId: s.id, mime, size: data.length, data });
   return json({ ok: true });
 }

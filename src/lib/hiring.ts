@@ -5,7 +5,22 @@ import { inr } from "./format";
 /** Hide phone numbers and emails typed before a contact is unlocked. */
 export const maskContacts = (t: string) =>
   t.replace(/[\w.+-]+@[\w-]+(?:\.\w+)+/g, "[email hidden until unlock]")
-   .replace(/(\+?\(?\d[\d\s().-]{8,}\d)/g, (m) => (m.replace(/\D/g, "").length >= 10 ? "[number hidden until unlock]" : m));
+   .replace(/(\+?\(?\d[\d\s().-]{8,}\d)/g, (m) => (m.replace(/\D/g, "").length >= 10 ? "[number hidden until unlock]" : m))
+   .replace(SPOKEN_RUN, (m) => (spokenDigits(m) >= 10 ? "[number hidden until unlock]" : m));
+
+// A mobile number written in words ("nine eight seven ...", "nau aath saat ...", "double five"), mixed with digits.
+const DIGIT_WORDS = "zero|oh|one|two|three|four|five|six|seven|eight|nine|shunya|ek|do|teen|tin|char|chaar|panch|paanch|chhe|che|cheh|saat|sat|aath|ath|nau|no";
+const SPOKEN_RUN = new RegExp(`(?<![a-z])(?:(?:double|triple)\\s+)?(?:\\d+|${DIGIT_WORDS})(?:[\\s,.\\-/]+(?:(?:double|triple)\\s+)?(?:\\d+|${DIGIT_WORDS}))+(?![a-z])`, "gi");
+function spokenDigits(run: string): number {
+  let n = 0, times = 1;
+  for (const w of run.toLowerCase().split(/[\s,.\-/]+/).filter(Boolean)) {
+    if (w === "double") { times = 2; continue; }
+    if (w === "triple") { times = 3; continue; }
+    n += (/^\d+$/.test(w) ? w.length : 1) * times;
+    times = 1;
+  }
+  return n;
+}
 
 export const nowISO = () => new Date().toISOString();
 export const uid = (p: string) => `${p}${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;

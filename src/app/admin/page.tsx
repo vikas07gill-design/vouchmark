@@ -15,6 +15,7 @@ import { OwnerCoupons } from "@/components/OwnerCoupons";
 import { OwnerUpiPayments } from "@/components/OwnerUpiPayments";
 import { OwnerTax } from "@/components/OwnerTax";
 import { COUPON_VALUE, type JoiningFee } from "@/lib/config";
+import { sameBuyer } from "@/lib/engine";
 
 type Tab = "Overview" | "Profiles" | "Payments" | "Subscriptions" | "Coupons" | "Hiring" | "Companies" | "Accountants" | "Settings";
 /** Owner sections (bottom bar on phones, ?s= in the address). Money and People have small sub-tabs. */
@@ -66,6 +67,13 @@ export default function OwnerDashboard() {
   const awaiting = db.companies.filter((c) => !c.approved);
   const toEvaluate = db.candidates.filter((c) => c.status === "Pending Review");
   const stuck = db.hirings.filter((h) => h.stage === "Offer accepted" && h.offer && h.offer.joiningDate < today);
+  // Possible hires off the platform (no joining fee): the job seeker says they joined but the company
+  // said no or hasn't answered in a week, or an interview / offer card went quiet for 45 days.
+  const daysSince = (iso: string) => Math.round((Date.parse(today) - Date.parse(iso.slice(0, 10))) / 86400000);
+  const followUp = db.hirings.filter((h) => h.stage !== "Joined" && !stuck.includes(h) && (
+    h.joinClaim?.status === "Not confirmed" || (h.joinClaim?.status === "Submitted" && daysSince(h.joinClaim.submittedAt) > 7) ||
+    ((h.stage === "Interview confirmed" || h.stage === "Interview done" || h.stage === "Offer sent") && daysSince(h.updatedAt) > 45)));
+  const dupOf = (id: string) => sameBuyer(db, { companyId: id }).slice(1).map((x) => db.companies.find((c) => c.id === x)?.name).filter(Boolean);
   const toCheck = db.candidates.flatMap((c) => Object.values(c.resume?.docs ?? {}).filter((m) => !m.verified && !m.sample && m.kind !== "photo").map((m) => ({ c, m })));
   const verifyDoc = (cid: string, id: string) => {
     const c = db.candidates.find((x) => x.id === cid)!;
@@ -118,7 +126,7 @@ export default function OwnerDashboard() {
               </Todo>
             ))}
             {awaiting.map((c) => (
-              <Todo key={c.id} tone="amber" text={<><b>{c.name}</b> signed up and is waiting for approval (GST {c.gst})</>}>
+              <Todo key={c.id} tone="amber" text={<><b>{c.name}</b> signed up and is waiting for approval (GST {c.gst}){dupOf(c.id).length > 0 && <span className="text-rose-700"> · same GST or mobile as {dupOf(c.id).join(", ")}</span>}</>}>
                 <Button onClick={() => s.approveCompany(c.id)}>Approve</Button>
               </Todo>
             ))}
@@ -130,6 +138,11 @@ export default function OwnerDashboard() {
             {expiring.map(({ c, left }) => (
               <Todo key={c.id} tone="sky" text={<><b>{c.name}</b>: {c.subscription!.plan} ends in {left} day{left === 1 ? "" : "s"} ({fmtDate(c.subscription!.end)}){c.subscription!.autoRenew ? "" : ", auto-renew off"}</>}>
                 <a href={`tel:${c.phone}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Call</a>
+              </Todo>
+            ))}
+            {followUp.map((h) => (
+              <Todo key={h.id} tone="rose" text={<><b>{h.company}</b>: {h.joinClaim?.status === "Not confirmed" ? "job seeker says they joined, company said no" : h.joinClaim ? "job seeker says they joined, company hasn't confirmed for a week" : `no update for ${daysSince(h.updatedAt)} days after ${h.stage.toLowerCase()}`}. Worth a call (possible hire without joining fee).</>}>
+                <Link href={`/employer/hiring/${h.id}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Open card</Link>
               </Todo>
             ))}
             {stuck.map((h) => (
@@ -162,7 +175,7 @@ export default function OwnerDashboard() {
                 <Link href="/admin/evaluate" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
               </Todo>
             )}
-            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !upiToCheck && !stuck.length && !expired.length && !toCheck.length && db.storage === "mysql" && !backupStale && <p className="text-sm text-slate-500">All clear.</p>}
+            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !upiToCheck && !stuck.length && !followUp.length && !expired.length && !toCheck.length && db.storage === "mysql" && !backupStale && <p className="text-sm text-slate-500">All clear.</p>}
           </Card>
           <Card>
             <h2 className="text-lg font-bold">Income by type</h2>

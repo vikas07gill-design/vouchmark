@@ -64,7 +64,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
           {r?.headline && <p className="mt-0.5 text-sm font-medium text-slate-200">{r.headline}</p>}
           <p className="text-sm text-slate-400">{c.city} · {c.experienceYears} years experience{r?.openToRelocate && " · Open to relocation"}</p>
           {showContact ? (
-            <p className="mt-2 text-sm text-slate-300">📞 {c.contact.phone} · ✉️ {c.contact.email}</p>
+            <p className="mt-2 text-sm text-slate-300">📞 {c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>} · ✉️ {c.contact.email}</p>
           ) : <p className="mt-2 text-sm text-slate-400">Contact via {BRAND}</p>}
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
             {ev ? <TierBadge tier={ev.tier} /> : <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-semibold">Not yet tested</span>}
@@ -209,7 +209,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 p-4 text-sm ring-1 ring-amber-200">
           <p><b>{BRAND} verified profile.</b> {docs.length > 0 ? `${verified} of ${docs.length} documents checked by our team.` : "Documents not yet uploaded."}</p>
-          <p className="break-all text-xs text-slate-500">{DOMAIN}{sharePath(c)}</p>
+          {c.shareCode && <p className="break-all text-xs text-slate-500">{DOMAIN}{sharePath(c)}</p>}
         </div>
       </div>
     </article>

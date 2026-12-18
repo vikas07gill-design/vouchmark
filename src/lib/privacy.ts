@@ -48,13 +48,20 @@ export function identifyingWords(c: Pick<Candidate, "contact" | "resume">): { na
   };
 }
 
+export const EMPLOYER_HIDDEN = "[employer hidden until unlock]";
+
 /** Observation notes as a company sees them before unlocking: no mobile number, email, name or employer. */
 export function maskNotes(notes: string, c: Pick<Candidate, "contact" | "resume">): string {
-  let t = maskContacts(notes ?? "");
+  return hideWho(maskContacts(notes ?? ""), c);
+}
+
+/** Text without the candidate's name or the companies they worked at. */
+function hideWho(t0: string, c: Pick<Candidate, "contact" | "resume">): string {
+  let t = t0;
   const { names, employers } = identifyingWords(c);
   // Longest first, so "Sharma & Co" is hidden before "Sharma".
   const word = (x: string) => new RegExp(`(?<![\\w])${escapeRe(x)}(?![\\w])`, "gi");
-  for (const e of employers.sort((a, b) => b.length - a.length)) t = t.replace(word(e), "[employer hidden until unlock]");
+  for (const e of employers.sort((a, b) => b.length - a.length)) t = t.replace(word(e), EMPLOYER_HIDDEN);
   for (const n of names.sort((a, b) => b.length - a.length))
     t = t.replace(word(n), (_m, at: number, all: string) => (/(^|[.!?]\s*)$/.test(all.slice(0, at)) ? "The candidate" : "the candidate"));
   // "Priya Sharma" becomes one mention, not "the candidate the candidate".
@@ -76,5 +83,20 @@ export function maskResumeText<R extends Resume>(r: R): R {
     competencies: r.competencies?.map(m),
     education: (r.education ?? []).map((e) => ({ ...e, degree: m(e.degree), institute: m(e.institute), score: m(e.score) })),
     jobs: (r.jobs ?? []).map((j) => ({ ...j, company: m(j.company), title: m(j.title), duties: m(j.duties) })),
+  };
+}
+
+/** A resume as a company sees it before unlocking: no contact details, and no employer names or the
+ * person's name anywhere in it (past employers are easy to look up on LinkedIn). */
+export function maskResumeForCompany<R extends Resume>(r: R, c: Pick<Candidate, "contact" | "resume">): R {
+  const m = maskResumeText(r);
+  const h = (x: string) => hideWho(x, c);
+  return {
+    ...m,
+    summary: h(m.summary ?? ""),
+    headline: m.headline && h(m.headline),
+    certifications: (m.certifications ?? []).map(h),
+    competencies: m.competencies?.map(h),
+    jobs: (m.jobs ?? []).map((j) => ({ ...j, company: EMPLOYER_HIDDEN, title: h(j.title), duties: h(j.duties) })),
   };
 }

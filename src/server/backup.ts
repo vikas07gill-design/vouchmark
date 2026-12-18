@@ -5,7 +5,7 @@ import { backend, getRecord, setRecord } from "./storage";
 
 export const BACKUP_TYPE = "careerchinta-backup";
 /** Logins and one-time codes are never backed up or restored. */
-const SKIP = ["session", "otp"];
+const SKIP = ["session", "otp", "owner_fail"];
 
 type Header = { type: string; version: number; createdAt: string; docs: number; files: number; fileBytes: number };
 type DocLine = { t: "doc"; kind: string; id: string; data: string };

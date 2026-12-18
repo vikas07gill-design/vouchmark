@@ -59,7 +59,9 @@ export type Evaluation = {
 
 // Private contact details. Never rendered unless the viewing employer has
 // paid to unlock this profile (₹299 verified / ₹99 unverified, open 30 days).
-export type Contact = { fullName: string; phone: string; email: string; currentEmployer: string; resumeFile: string };
+export type Contact = { fullName: string; phone: string; email: string; currentEmployer: string; resumeFile: string;
+  /** false = typed at sign-up, not confirmed by a code (missing on older profiles). */
+  phoneVerified?: boolean };
 
 export type DocKind = "photo" | "certificate" | "joining" | "relieving" | "experience" | "payslip" | "form16" | "aadhaar" | "pan" | "idproof";
 export const DOC_LABELS: Record<DocKind, string> = {
@@ -296,6 +298,8 @@ export type Company = {
   gst: string;
   contactName: string;
   phone: string;
+  /** false = typed at sign-up, not confirmed by a code. */
+  phoneVerified?: boolean;
   email: string;
   approved: boolean;
   joinedAt: string;
@@ -380,6 +384,8 @@ export type Enrollment = {
   /** Which lessons are finished (0-based). Older records only have the count, meaning the first N. */
   doneLessons?: number[];
   completedAt?: string;
+  /** When the last lesson was finished (lessons can't be ticked off faster than they can be watched). */
+  lastDoneAt?: string;
 };
 /** Owner's YouTube video id for each lesson of each course (same order as the lesson names). */
 export type CourseMedia = Partial<Record<CourseId, string[]>>;
