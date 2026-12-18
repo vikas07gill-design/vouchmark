@@ -1,7 +1,7 @@
 // What each logged-in person is allowed to receive from the server.
 import type { Candidate, Company, CourseMedia, DbState, PayRequest, Role, Seminar, UpiSetting } from "./types";
 import { companyAccess, unlockActive } from "./engine";
-import { companyCanSeeDoc, maskResumeText, salaryVerifiedOf } from "./privacy";
+import { companyCanSeeDoc, maskNotes, maskResumeText, salaryVerifiedOf } from "./privacy";
 import type { JoiningFee, MoneyOffer, PlanCoupon, TaxSetting } from "./config";
 
 export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
@@ -117,6 +117,8 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
           ...base,
           contact: { ...blankContact(applied.has(c.id) ? c.contact.fullName : ""), currentEmployer: "" },
           resume: r && maskResumeText({ ...r, showContact: false }),
+          // Notes show before unlock (they are why a company unlocks), but without anything that identifies the person.
+          evaluation: c.evaluation && { ...c.evaluation, notes: maskNotes(c.evaluation.notes, c) },
         };
       });
     return {
@@ -157,7 +159,8 @@ export function publicResume(d: DbState, code: string): Candidate | undefined {
     ...c,
     contact: { ...blankContact(c.contact.fullName), currentEmployer: c.contact.currentEmployer },
     slot: undefined, prepDone: undefined, gaps: [], verificationRequests: 0, retestRequested: false, moneyNotify: undefined, notices: undefined,
-    
+    // The share link never shows observation notes, so they are not sent either.
+    evaluation: c.evaluation && { ...c.evaluation, notes: "" },
     resume: r && maskResumeText({ ...r, showContact: false, docs: Object.fromEntries(Object.entries(r.docs).filter(([k]) => k === r.photoDocId)) }),
   };
 }

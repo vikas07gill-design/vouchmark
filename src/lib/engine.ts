@@ -132,6 +132,9 @@ export function priceOf(d: DbState, x: Ctx, buyer: Buyer, base: number, use: Cou
   return { amount: t.total, cp, extra };
 }
 const codeNote = (cp?: PlanCoupon) => (cp ? ` · code ${cp.code} (${couponLabel(cp)})` : "");
+/** Observation notes: long enough to be useful, short enough to read on a phone. */
+export const NOTE_LIMITS = { minNotes: 20, notes: 1200, evaluator: 60 };
+
 const str = (v: unknown, max = 500) => (typeof v === "string" ? v.slice(0, max) : "");
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
@@ -335,7 +338,10 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     }
     case "publishEvaluation": {
       needOwner();
-      const [id, ev, gaps] = a as Actions["publishEvaluation"];
+      const [id, ev0, gaps] = a as Actions["publishEvaluation"];
+      const ev = { ...ev0, evaluator: str(ev0?.evaluator, NOTE_LIMITS.evaluator).trim(), notes: str(ev0?.notes, NOTE_LIMITS.notes).trim() };
+      if (ev.notes.length < NOTE_LIMITS.minNotes) deny("Write at least a couple of sentences of observation notes.");
+      if (!ev.evaluator) deny("Choose who took the interview.");
       return {
         db: patchCandidate(d, id, (c) => ({
           ...c, status: "Tested", evaluation: ev, slot: undefined, retestRequested: false,

@@ -6,6 +6,9 @@ import { BADGE_TIERS, SCORE_LABELS, type BadgeTier, type Candidate, type CourseI
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { Button, Card, PageHeader, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
 import { ResumeView } from "@/components/ResumeView";
+import { NOTE_LIMITS } from "@/lib/engine";
+import { maskContacts } from "@/lib/hiring";
+import { identifyingWords } from "@/lib/privacy";
 
 const KEYS = Object.keys(SCORE_LABELS) as ScoreKey[];
 const SCORE_TO_COURSE: Partial<Record<ScoreKey, CourseId>> = { gst: "gst", tds: "tds", tally: "tally", busy: "busy", bookClosing: "closing", technical: "recon" };
@@ -98,14 +101,24 @@ function JoiningsAndCoupons() {
 }
 
 function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
-  const { publishEvaluation, updateCandidate } = useStore();
+  const { db, publishEvaluation, updateCandidate } = useStore();
   const init: Scores = c.evaluation?.scores ?? { technical: 3, gst: 3, tds: 3, tally: 3, busy: 3, bookClosing: 3, communication: 3, ownership: 3 };
   const [scores, setScores] = useState<Scores>(init);
   const [tier, setTier] = useState<BadgeTier>(c.evaluation?.tier ?? suggestTier(init));
   const [slabId, setSlabId] = useState(c.evaluation?.slabId ?? tierSlab[suggestTier(init)]);
   const [courses, setCourses] = useState<CourseId[]>(c.gaps.filter((g) => g.mode !== "completed").map((g) => g.courseId));
   const [notes, setNotes] = useState(c.evaluation?.notes ?? "");
-  const [evaluator, setEvaluator] = useState("R. Mehta");
+  // Names used on earlier interviews, so the same person is always spelt the same way.
+  const pastEvaluators = useMemo(() => [...new Set(db.candidates.map((x) => x.evaluation?.evaluator?.trim()).filter((x): x is string => !!x))].sort(), [db.candidates]);
+  const [evaluator, setEvaluator] = useState(() => c.evaluation?.evaluator ?? (typeof window !== "undefined" ? localStorage.getItem("cc-evaluator") ?? "" : ""));
+  // What companies won't see before unlock: mobile, email, the person's name and past employers.
+  const hiddenBits = useMemo(() => {
+    const t = notes.toLowerCase();
+    const { names, employers } = identifyingWords(c);
+    const found = [...employers, ...names].filter((w) => t.includes(w.toLowerCase()));
+    if (maskContacts(notes) !== notes) found.unshift("a mobile number or email");
+    return found;
+  }, [notes, c]);
   const [done, setDone] = useState(false);
   const suggested = suggestTier(scores);
 
@@ -201,16 +214,31 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
       </div>
 
       <Card className="space-y-3">
-        <h3 className="font-semibold">Observation notes (shown to candidate and unlocked employers)</h3>
-        <textarea rows={4} className="w-full" placeholder="What did they do on their own? Where did they need prompting?" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <h3 className="font-semibold">Observation notes</h3>
+        <p className="text-xs text-slate-500">Shown to the candidate, and to every company on the browsing plan even before they unlock. Before unlock, companies see them without the candidate&apos;s name, past employers, mobile or email.</p>
+        <textarea rows={4} className="w-full" maxLength={NOTE_LIMITS.notes} placeholder="What did they do on their own? Where did they need prompting?" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500">
+          <span>{notes.trim().length < NOTE_LIMITS.minNotes ? "Write at least a couple of sentences of notes to publish." : ""}</span>
+          <span>{notes.length} / {NOTE_LIMITS.notes}</span>
+        </div>
+        {hiddenBits.length > 0 && (
+          <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
+            Hidden from companies until they unlock: <b>{hiddenBits.join(", ")}</b>. Better to describe the work (&quot;a CA firm with 12 clients&quot;) than name the firm or the person.
+          </p>
+        )}
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="space-y-1"><label className="block">Evaluator</label><input value={evaluator} onChange={(e) => setEvaluator(e.target.value)} /></div>
-          <Button disabled={notes.trim().length < 20 || !evaluator} onClick={() => {
-            publishEvaluation(c.id, { date: todayISO(), evaluator, scores, tier, slabId, notes: notes.trim() }, courses);
+          <div className="space-y-1">
+            <label className="block">Evaluator (who took the interview)</label>
+            <input list="cc-evaluators" maxLength={NOTE_LIMITS.evaluator} placeholder="Pick or type a name" value={evaluator} onChange={(e) => setEvaluator(e.target.value)} />
+            <datalist id="cc-evaluators">{pastEvaluators.map((n) => <option key={n} value={n} />)}</datalist>
+          </div>
+          <Button disabled={notes.trim().length < NOTE_LIMITS.minNotes || !evaluator.trim()} onClick={() => {
+            const who = evaluator.trim();
+            localStorage.setItem("cc-evaluator", who);
+            publishEvaluation(c.id, { date: todayISO(), evaluator: who, scores, tier, slabId, notes: notes.trim() }, courses);
             setDone(true);
           }}>Publish as Tested profile</Button>
         </div>
-        {notes.trim().length < 20 && <p className="text-xs text-slate-500">Write at least a couple of sentences of notes to publish.</p>}
       </Card>
     </div>
   );
