@@ -393,6 +393,8 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const id = a[0] as string;
       if (!d.candidates.some((c) => c.id === id)) deny("Profile not found.");
       const has = d.shortlist.find((s) => s.candidateId === id && s.companyId === co.id);
+      // Adding someone needs the browsing plan (a shortlisted profile is sent to the company even without one).
+      if (!has && !w.canAct) deny("Buy the browsing plan to shortlist profiles.");
       if (has && has.status !== "Shortlisted") return { db: d };
       return { db: { ...d, shortlist: has ? d.shortlist.filter((s) => s !== has) : [...d.shortlist, { companyId: co.id, candidateId: id, status: "Shortlisted", addedAt: x.today }] } };
     }

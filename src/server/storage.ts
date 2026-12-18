@@ -29,6 +29,8 @@ interface Backend {
   /** Every stored record, for backups. */
   everyDoc(): Promise<{ kind: string; id: string; data: string }[]>;
   fileList(): Promise<{ id: string; size: number }[]>;
+  /** One job seeker's stored files. */
+  filesOf(candidateId: string): Promise<{ id: string; size: number }[]>;
   /** Space used by the database in bytes (MySQL only). */
   usedBytes(): Promise<number | undefined>;
   /** Restore staging: documents are written aside first and only swapped in by commitRestore. */
@@ -118,6 +120,10 @@ function mysqlBackend(): Backend {
     },
     async fileList() {
       const [rows] = await pool.query("SELECT id, size FROM files");
+      return rows as { id: string; size: number }[];
+    },
+    async filesOf(candidateId) {
+      const [rows] = await pool.query("SELECT id, size FROM files WHERE candidate_id = ?", [candidateId]);
       return rows as { id: string; size: number }[];
     },
     async usedBytes() {
@@ -217,6 +223,9 @@ function fileBackend(): Backend {
     },
     async fileList() {
       return (await this.all(["file"])).map((r) => ({ id: r.id, size: Number(JSON.parse(r.data).size) || 0 }));
+    },
+    async filesOf(candidateId) {
+      return (await this.all(["file"])).map((r) => ({ id: r.id, ...JSON.parse(r.data) })).filter((m) => m.candidateId === candidateId).map((m) => ({ id: m.id, size: Number(m.size) || 0 }));
     },
     async usedBytes() { return undefined; },
     async clearStage() {
