@@ -117,7 +117,7 @@ export const normUtr = (v: unknown) => (typeof v === "string" ? v.toUpperCase().
 
 export async function submitUtr(s: SessionRec, id: string, raw: unknown): Promise<PayRequest> {
   const utr = normUtr(raw);
-  if (!/^[0-9A-Z]{10,22}$/.test(utr)) throw new Denied("Enter the UPI reference number (UTR) from your payment app. It is usually 12 digits.");
+  if (!/^[0-9A-Z]{12,22}$/.test(utr)) throw new Denied("Enter the UPI reference number (UTR) from your payment app. It is usually 12 digits.");
   // Check and claim the UTR as one step, so one transfer can never be claimed for two requests.
   const { r, next } = await withLock(async () => {
     const all = await allRequests();
@@ -229,6 +229,15 @@ const amountForms = (n: number) => {
   return [`${plain}.00`, `${grouped}.00`, grouped, plain];
 };
 
+/** Money amounts written with paise on a statement row (1.00, 1,000.00). */
+const moneyOn = (row: string) => [...row.matchAll(/(?:^|[^0-9.,])(\d{1,3}(?:,\d{2,3})*|\d+)\.(\d{2})(?![0-9])/g)].map((m) => Number(m[1].replace(/,/g, "") + "." + m[2]));
+/**
+ * The payer can type anything in the UPI note, e.g. "1000" on a ₹1 transfer, and the note shows on the
+ * statement row. So a row that also has a smaller non-zero amount on it (the real credit) is not
+ * approved by itself: the owner looks at it. The balance column is never smaller than the credit.
+ */
+const smallerAmountOn = (row: string, amount: number) => moneyOn(row).some((v) => v > 0 && v < amount - 0.001);
+
 export type StatementResult = {
   approved: { id: string; who: string; amount: number; utr: string }[];
   needsLook: { id: string; who: string; amount: number; utr: string; why: string }[];
@@ -251,7 +260,7 @@ export async function matchStatement(text: string): Promise<StatementResult> {
     if (!rows.length) { out.waiting++; continue; }
     const key = keys.find((k) => rows.some((l) => l.replace(/ /g, "").includes(k)))!;
     // The amount must be on the same transaction row as the reference.
-    const amountOk = rows.some((row) => amountForms(r.amount).some((f) => new RegExp(`(^|[^0-9.,])${f.replace(/[.,]/g, "\\$&")}([^0-9]|$)`).test(row)));
+    const amountOk = rows.some((row) => amountForms(r.amount).some((f) => new RegExp(`(^|[^0-9.,])${f.replace(/[.,]/g, "\\$&")}([^0-9]|$)`).test(row)) && !smallerAmountOn(row, r.amount));
     const utr = r.utr ?? key;
     if (!amountOk) { out.needsLook.push({ id: r.id, who: r.who, amount: r.amount, utr, why: "Reference found, but the amount on that row is different" }); continue; }
     if (!r.utr) await save({ ...r, utr: key, status: "submitted", submittedAt: nowISO() });
