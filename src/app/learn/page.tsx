@@ -155,7 +155,7 @@ function CoursePlayer({ c, videos, en, sessions, start, seeker, onClose, onWatch
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <div>
           {videos[at] ? (
-            <YouTubeLesson videoId={videos[at]} title={c.lessons[at]} onWatched={() => onWatched(at)} />
+            <YouTubeLesson videoId={videos[at]} title={c.lessons[at]} onWatched={() => onWatched(at)} paid={c.price > 0} />
           ) : (
             <div className="grid aspect-video place-items-center rounded-2xl bg-slate-100 p-6 text-center text-sm text-slate-500">
               {live(at) ? <>This lesson is a live class on {fmtDate(live(at)!.date)} at {to12(live(at)!.time)}. Join it from Live sessions.</> : <>The video for this lesson is coming soon.</>}
@@ -254,7 +254,7 @@ function SeminarCard({ s, now, seeker, loggedIn, meId, onToggle, onJoin, onRecor
         </div>
       )}
       {ended && s.recording && (watch
-        ? <YouTubeLesson videoId={s.recording} title={`Recording: ${s.title}`} onWatched={onRecordingWatched} />
+        ? <YouTubeLesson videoId={s.recording} title={`Recording: ${s.title}`} onWatched={onRecordingWatched} paid={s.price > 0} />
         : <Button variant="secondary" onClick={() => setWatch(true)}>▶ Watch recording</Button>)}
       {ended && !s.recording && <p className="text-xs text-slate-500">Recording will be added here if available.</p>}
     </Card>

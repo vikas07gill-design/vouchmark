@@ -25,7 +25,8 @@ function loadApi(): Promise<YTApi> {
 const PART = 5; // seconds
 export const WATCH_SHARE = 0.9;
 
-export function YouTubeLesson({ videoId, title, onWatched, onProgress }: { videoId: string; title: string; onWatched?: () => void; onProgress?: (pct: number) => void }) {
+/** paid: a paid course's video, so no direct YouTube link is shown (it would be easy to pass on). */
+export function YouTubeLesson({ videoId, title, onWatched, onProgress, paid }: { videoId: string; title: string; onWatched?: () => void; onProgress?: (pct: number) => void; paid?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const cb = useRef({ onWatched, onProgress });
   cb.current = { onWatched, onProgress };
@@ -63,7 +64,7 @@ export function YouTubeLesson({ videoId, title, onWatched, onProgress }: { video
       <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-slate-900 [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full" ref={box} aria-label={title} />
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
         <span>Watched {pct}% · lesson is marked done at {Math.round(WATCH_SHARE * 100)}%</span>
-        <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener" className="font-semibold text-rose-600 hover:underline">👍 Like &amp; subscribe on YouTube</a>
+        {!paid && <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener" className="font-semibold text-rose-600 hover:underline">👍 Like &amp; subscribe on YouTube</a>}
       </div>
     </div>
   );

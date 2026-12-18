@@ -147,7 +147,7 @@ export function priceOf(d: DbState, x: Ctx, buyer: Buyer, base: number, use: Cou
 const codeNote = (cp?: PlanCoupon) => (cp ? ` · code ${cp.code} (${couponLabel(cp)})` : "");
 /** Observation notes: long enough to be useful, short enough to read on a phone. */
 /** Shortest time between two finished lessons. */
-export const LESSON_GAP_MS = 3 * 60000;
+export const LESSON_GAP_MS = 90000;
 export const NOTE_LIMITS = { minNotes: 20, notes: 1200, evaluator: 60 };
 
 const str = (v: unknown, max = 500) => (typeof v === "string" ? v.slice(0, max) : "");
