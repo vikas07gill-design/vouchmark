@@ -13,7 +13,7 @@ import { IJoinedCard } from "@/components/JoinTracker";
 import { MyPayRequests } from "@/components/MyPayRequests";
 import { fmtSlot, nextAction } from "@/lib/hiring";
 import { resumeStrength } from "@/lib/resumeStrength";
-import { Fold, Ring, Tile, TiltCard } from "@/components/depth";
+import { DoNext, Fold, Ring, Tile, TiltCard } from "@/components/depth";
 import type { DbState } from "@/lib/types";
 
 const PREP = [
@@ -139,15 +139,7 @@ export default function Dashboard() {
       </div>
 
       {/* The one step that matters most right now */}
-      {next && (
-        <div className="rise flex items-center justify-between gap-3 rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 p-4 sm:p-5 shadow-[0_10px_30px_-12px_rgba(249,115,22,.45)] ring-1 ring-orange-200">
-          <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-orange-700">Do this next</p>
-            <p className="mt-0.5 text-sm font-bold text-slate-900 sm:text-lg">{next.text}</p>
-          </div>
-          <Link href={next.href} className="btn3d inline-flex min-h-11 shrink-0 items-center rounded-full bg-gradient-to-b from-amber-300 to-orange-500 px-5 text-sm font-bold text-slate-950">{next.cta} →</Link>
-        </div>
-      )}
+      {next && <DoNext {...next} />}
 
       {editing && <EditProfile c={me} onSave={(p) => { updateCandidate(me.id, p); setEditing(false); }} />}
 

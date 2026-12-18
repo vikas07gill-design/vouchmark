@@ -27,12 +27,12 @@ export function TiltCard({ children }: { children: React.ReactNode }) {
 }
 
 /** Round progress ring for profile strength. */
-export function Ring({ pct }: { pct: number }) {
+export function Ring({ pct, label, sub = "profile" }: { pct: number; label?: string; sub?: string }) {
   return (
     <div className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full shadow-[0_6px_16px_-4px_rgba(0,0,0,.6)]"
-      style={{ background: `conic-gradient(#fbbf24 0%, #f97316 ${pct}%, rgba(255,255,255,.1) ${pct}% 100%)` }} title="Profile strength">
+      style={{ background: `conic-gradient(#fbbf24 0%, #f97316 ${pct}%, rgba(255,255,255,.1) ${pct}% 100%)` }} title={sub}>
       <div className="grid h-12 w-12 place-items-center rounded-full bg-slate-900 text-center leading-none">
-        <span className="text-sm font-extrabold">{pct}%<span className="block text-[9px] font-medium text-slate-400">profile</span></span>
+        <span className="text-sm font-extrabold">{label ?? `${pct}%`}<span className="block text-[9px] font-medium text-slate-400">{sub}</span></span>
       </div>
     </div>
   );
@@ -80,6 +80,19 @@ export function GlassStat({ n, l, warn }: { n: React.ReactNode; l: string; warn?
     <div className={cx("rounded-2xl p-3 shadow-[inset_0_1px_0_rgba(255,255,255,.08)] ring-1 sm:p-4", warn ? "bg-rose-500/15 ring-rose-400/40" : "bg-white/[.06] ring-white/10")}>
       <p className="text-lg font-extrabold sm:text-2xl">{n}</p>
       <p className="text-[11px] leading-tight text-slate-300 sm:text-xs">{l}</p>
+    </div>
+  );
+}
+
+/** "Do this next": one clear step with one orange button. */
+export function DoNext({ text, cta, href }: { text: string; cta: string; href: string }) {
+  return (
+    <div className="rise flex items-center justify-between gap-3 rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 p-4 shadow-[0_10px_30px_-12px_rgba(249,115,22,.45)] ring-1 ring-orange-200 sm:p-5">
+      <div className="min-w-0">
+        <p className="text-xs font-bold uppercase tracking-wider text-orange-700">Do this next</p>
+        <p className="mt-0.5 text-sm font-bold text-slate-900 sm:text-lg">{text}</p>
+      </div>
+      <Link href={href} className="btn3d inline-flex min-h-11 shrink-0 items-center rounded-full bg-gradient-to-b from-amber-300 to-orange-500 px-5 text-sm font-bold text-slate-950">{cta} →</Link>
     </div>
   );
 }
