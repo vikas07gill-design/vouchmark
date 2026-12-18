@@ -51,7 +51,7 @@ export default function TalentPage() {
               ? <>Your company is awaiting approval. Once approved, start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all profiles.</>
               : <>Start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all verified and unverified profiles. Below are only people already in your shortlist or hiring board.</>}
           </p>
-          {companyAccess !== "pending" && <Link href="/employer/billing-and-unlocks" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Start plan</Link>}
+          {companyAccess !== "pending" && <Link href="/employer/billing-and-unlocks" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Start plan</Link>}
         </Card>
       )}
       {/* Phone: one row with Verified/All and a Filters button that opens the filter list */}

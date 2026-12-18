@@ -126,7 +126,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
                 <p className="text-xs text-slate-500">A clear face photo on a plain background. Companies trust a resume with a photo.</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 press rounded-full bg-amber-400 [--press:#b45309] px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300">
                   📷 {r.photoDocId ? "Change ID photo" : "Add ID photo"}
                   <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setCropFile(f); }} />
                 </label>

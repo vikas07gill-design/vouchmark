@@ -151,7 +151,7 @@ export function Nav() {
               {MAIN[r].map((l) => (
                 <Link key={l.href} href={l.href} className={linkCls(active(l.href))}>
                   {l.label}
-                  {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="ml-1.5 rounded-full bg-amber-400 px-1.5 text-xs font-bold text-slate-900">{myShortlist.length}</span>}
+                  {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="ml-1.5 press rounded-full bg-amber-400 [--press:#b45309] px-1.5 text-xs font-bold text-slate-900">{myShortlist.length}</span>}
                 </Link>
               ))}
               <div className="relative">
@@ -183,7 +183,7 @@ export function Nav() {
               <button onClick={out} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300 hover:bg-slate-50">Log out</button>
             </>
           ) : (
-            <Link href="/login" className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-700">Log in</Link>
+            <Link href="/login" className="press rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-700">Log in</Link>
           )}
         </div>
         {/* Phone: logged-in users get the bottom bar, so the top only needs the bell. */}
@@ -243,7 +243,7 @@ export function BottomBar() {
           <Link key={l.href} href={l.href} className={cx(tab(active(l.href)), "relative")}>
             <Icon name={l.icon} />
             {l.label}
-            {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="absolute right-[22%] top-1.5 rounded-full bg-amber-400 px-1.5 text-[10px] font-bold text-slate-900">{myShortlist.length}</span>}
+            {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="absolute right-[22%] top-1.5 press rounded-full bg-amber-400 [--press:#b45309] px-1.5 text-[10px] font-bold text-slate-900">{myShortlist.length}</span>}
           </Link>
         ))}
         <button onClick={() => setSheet(true)} className={tab(moreOn || sheet)}>

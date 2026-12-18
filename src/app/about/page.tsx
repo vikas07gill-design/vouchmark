@@ -32,7 +32,7 @@ export default function Home() {
               Every {BRAND} badge comes from a live test on real GST, TDS, Tally, Busy and book-closing work, with the market salary standard shown for reference.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/login" className="rounded-full bg-amber-400 px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-300">Find verified accountants →</Link>
+              <Link href="/login" className="press rounded-full bg-amber-400 [--press:#b45309] px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-300">Find verified accountants →</Link>
               <Link href="/candidate/onboarding" className="rounded-full px-6 py-3 font-semibold text-white ring-1 ring-white/25 hover:bg-white/10">I&apos;m an accountant</Link>
             </div>
             <p className="mt-6 text-sm text-slate-400">Focus: mid-level accountants at <b className="text-white">₹40,000–₹50,000 / month</b></p>

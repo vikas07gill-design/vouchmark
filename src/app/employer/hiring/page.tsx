@@ -5,7 +5,8 @@ import { useStore } from "@/lib/store";
 import type { Hiring, HiringStage } from "@/lib/types";
 import { fmtDateTime, nextAction } from "@/lib/hiring";
 import { StagePill } from "@/components/HiringRoom";
-import { Card, PageHeader } from "@/components/ui";
+import { Card } from "@/components/ui";
+import { GlassStat, TiltCard } from "@/components/depth";
 
 const COLUMNS: { title: string; stages: HiringStage[] }[] = [
   { title: "Applications", stages: ["Applied"] },
@@ -26,14 +27,17 @@ export default function HiringBoard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={role === "owner" ? "All companies (owner view)" : company?.name} title="Hiring board" sub="Every unlocked candidate gets a hiring card: interview slots, chat, automatic emails and a dated record up to the appointment letter." />
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat n={hs.length - count(["Joined", "Not selected", "Withdrawn"])} l="Active candidates" />
-        <Stat n={count(["Interview proposed", "Interview confirmed"])} l="In interviews" />
-        <Stat n={count(["Offer sent", "Offer accepted"])} l="Offers out" />
-        <Stat n={count(["Joined"])} l="Joined" />
-      </div>
+      <TiltCard>
+        <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">{role === "owner" ? "All companies (owner view)" : company?.name}</p>
+        <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Hiring board</h1>
+        <p className="mt-1 text-sm text-slate-400">Every unlocked candidate gets a card: slots, chat, emails and offer letter.</p>
+        <div className="mt-5 grid grid-cols-4 gap-2 sm:gap-3">
+          <GlassStat n={hs.length - count(["Joined", "Not selected", "Withdrawn"])} l="Active" />
+          <GlassStat n={count(["Interview proposed", "Interview confirmed"])} l="In interviews" />
+          <GlassStat n={count(["Offer sent", "Offer accepted"])} l="Offers out" />
+          <GlassStat n={count(["Joined"])} l="Joined" />
+        </div>
+      </TiltCard>
 
       {needsMe.length > 0 && (
         <Card className="border-amber-300 bg-amber-50">
@@ -83,11 +87,3 @@ function name(db: { candidates: { id: string; contact: { fullName: string } }[] 
   return db.candidates.find((c) => c.id === h.candidateId)?.contact.fullName ?? h.candidateId;
 }
 
-function Stat({ n, l }: { n: number; l: string }) {
-  return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5">
-      <p className="text-3xl font-extrabold">{n}</p>
-      <p className="text-sm text-slate-500">{l}</p>
-    </div>
-  );
-}

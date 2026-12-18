@@ -45,7 +45,7 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
           </div>
         </div>
         {next && !closed && (
-          <p className="relative mt-6 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950">
+          <p className="relative mt-6 inline-flex items-center gap-2 press rounded-full bg-amber-400 [--press:#b45309] px-4 py-2 text-sm font-semibold text-slate-950">
             Next step: {next}
           </p>
         )}

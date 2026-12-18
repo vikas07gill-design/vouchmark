@@ -103,7 +103,7 @@ export default function OwnerTraining() {
 }
 
 function Stat({ n, l }: { n: string; l: string }) {
-  return <div className="rounded-3xl border border-slate-200 bg-white p-5"><p className="text-2xl font-extrabold">{n}</p><p className="text-sm text-slate-500">{l}</p></div>;
+  return <div className="tile3d rise rounded-3xl bg-white p-5 ring-1 ring-slate-200"><p className="text-2xl font-extrabold">{n}</p><p className="text-sm text-slate-500">{l}</p></div>;
 }
 
 /** Owner: paste a YouTube link for each lesson. Course and lesson names stay as they are. */

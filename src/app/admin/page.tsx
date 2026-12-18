@@ -9,6 +9,7 @@ import { fmtDate, inr, todayISO } from "@/lib/format";
 import { STAGE_STYLE } from "@/lib/hiring";
 import { Button, Card, TierBadge, StatusPill, cx } from "@/components/ui";
 import { StagePill } from "@/components/HiringRoom";
+import { GlassStat, TiltCard } from "@/components/depth";
 import { OwnerProfiles } from "@/components/OwnerProfiles";
 import { OwnerCoupons } from "@/components/OwnerCoupons";
 import { OwnerUpiPayments } from "@/components/OwnerUpiPayments";
@@ -75,17 +76,16 @@ export default function OwnerDashboard() {
   return (
     <div className="space-y-6">
       {tab === "Overview" ? (
-        <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-6 text-white sm:p-8">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-500/25 blur-3xl" />
-          <p className="relative text-xs font-semibold uppercase tracking-wider text-amber-400">Owner dashboard · {fmtDate(today)}</p>
-          <h1 className="relative mt-1 text-3xl font-extrabold">Today</h1>
-          <div className="relative mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Big n={inr(thisMonth)} l="Collected this month" />
-            <Big n={inr(pendingSum)} l={`Pending · ${overdue.length} overdue`} warn={overdue.length > 0} />
-            <Big n={`${activeSubs.length}`} l={`Active subscriptions · ${expiring.length} ending in 7 days`} warn={expiring.length > 0} />
-            <Big n={`${db.hirings.filter((h) => h.stage === "Joined").length} / ${db.hirings.length}`} l="Hires completed / hiring cards" />
+        <TiltCard>
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">Owner dashboard · {fmtDate(today)}</p>
+          <h1 className="mt-1 text-3xl font-extrabold">Today</h1>
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+            <GlassStat n={inr(thisMonth)} l="Collected this month" />
+            <GlassStat n={inr(pendingSum)} l={`Pending · ${overdue.length} overdue`} warn={overdue.length > 0} />
+            <GlassStat n={`${activeSubs.length}`} l={`Active subscriptions · ${expiring.length} ending in 7 days`} warn={expiring.length > 0} />
+            <GlassStat n={`${db.hirings.filter((h) => h.stage === "Joined").length} / ${db.hirings.length}`} l="Hires completed / hiring cards" />
           </div>
-        </section>
+        </TiltCard>
       ) : (
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{section.title}</h1>
       )}
@@ -144,22 +144,22 @@ export default function OwnerDashboard() {
             ))}
             {backupStale && (
               <Todo tone="amber" text={<>{lastBackup ? "Your last backup is more than a week old." : "No backup downloaded yet."} Download one and keep it safe.</>}>
-                <Link href="/admin?s=settings" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Back up</Link>
+                <Link href="/admin?s=settings" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Back up</Link>
               </Todo>
             )}
             {db.storage !== "mysql" && (
               <Todo tone="rose" text={<>Data is kept in a temporary file because the database is not connected. Check Settings & backups.</>}>
-                <Link href="/admin?s=settings" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Open</Link>
+                <Link href="/admin?s=settings" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Open</Link>
               </Todo>
             )}
             {upiToCheck > 0 && (
               <Todo tone="amber" text={<>{upiToCheck} UPI payment{upiToCheck > 1 ? "s" : ""} to check. Upload your bank statement to open them.</>}>
-                <button onClick={() => setTab("Payments")} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Check</button>
+                <button onClick={() => setTab("Payments")} className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Check</button>
               </Todo>
             )}
             {toEvaluate.length > 0 && (
               <Todo tone="violet" text={<>{toEvaluate.length} accountant interview{toEvaluate.length > 1 ? "s" : ""} waiting for evaluation</>}>
-                <Link href="/admin/evaluate" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
+                <Link href="/admin/evaluate" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
               </Todo>
             )}
             {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !upiToCheck && !stuck.length && !expired.length && !toCheck.length && db.storage === "mysql" && !backupStale && <p className="text-sm text-slate-500">All clear.</p>}
@@ -375,14 +375,6 @@ function Funnel({ stages, counts }: { stages: HiringStage[]; counts: (s: HiringS
   );
 }
 
-function Big({ n, l, warn }: { n: string; l: string; warn?: boolean }) {
-  return (
-    <div className={cx("rounded-2xl p-4 ring-1", warn ? "bg-rose-500/15 ring-rose-400/40" : "bg-white/5 ring-white/10")}>
-      <p className="text-2xl font-extrabold">{n}</p>
-      <p className="text-xs text-slate-300">{l}</p>
-    </div>
-  );
-}
 function Mini({ n, l }: { n: number; l: string }) {
   return <div className="rounded-xl bg-slate-50 p-3"><p className="text-xl font-extrabold">{n}</p><p className="text-xs text-slate-500">{l}</p></div>;
 }
@@ -458,7 +450,7 @@ function JoiningFeeSetting() {
         ? <input type="number" step={0.01} className="w-24 text-xs" value={f.pct} onChange={(e) => setF({ ...f, pct: Number(e.target.value) })} />
         : <input type="number" step={500} className="w-32 text-xs" value={f.fixed} onChange={(e) => setF({ ...f, fixed: Number(e.target.value) })} />}
       <span className="text-xs text-slate-500">{f.mode === "pct" ? "% (8.33% ≈ one month's salary)" : "₹ per joining"}</span>
-      <button onClick={save} className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Save</button>
+      <button onClick={save} className="press rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Save</button>
       <span className="text-xs text-slate-500">Each candidate gets a {inr(COUPON_VALUE)} movie or food coupon out of it once the fee is settled.</span>
       {msg && <span className="text-xs text-slate-600">{msg}</span>}
     </div>
@@ -492,7 +484,7 @@ function BackupPanel() {
       <span className={cx("rounded-full px-3 py-1 text-xs font-bold", stale ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800")}>
         {ago === undefined ? "No backup downloaded yet" : ago === 0 ? "Last backup: today" : `Last backup: ${ago} day${ago === 1 ? "" : "s"} ago`}
       </span>
-      <a href="/api/admin/backup" download onClick={() => setTimeout(load, 4000)} className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Download full backup</a>
+      <a href="/api/admin/backup" download onClick={() => setTimeout(load, 4000)} className="press rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Download full backup</a>
       <label className={cx("cursor-pointer text-xs font-semibold text-slate-600 underline", busy && "pointer-events-none opacity-50")}>
         Restore from a backup
         <input type="file" accept=".ccbackup,application/x-ndjson" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) restore(f); }} />

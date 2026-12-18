@@ -47,7 +47,7 @@ export default function Jobs() {
         {jobs.map(({ r, score, app }) => {
           const co = db.companies.find((c) => c.id === r.companyId);
           return (
-            <Card key={r.id} className="flex flex-col gap-4">
+            <Card key={r.id} className="lift flex flex-col gap-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-slate-500">{r.company} <span className="text-emerald-600" title="Verified company">✓</span></p>
