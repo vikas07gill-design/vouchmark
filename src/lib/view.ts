@@ -1,7 +1,7 @@
 // What each logged-in person is allowed to receive from the server.
 import type { Candidate, Company, CourseMedia, DbState, PayRequest, Role, Seminar, UpiSetting } from "./types";
 import { companyAccess, unlockActive } from "./engine";
-import { companyCanSeeDoc, maskNotes, maskResumeText, salaryVerifiedOf } from "./privacy";
+import { companyCanSeeDoc, maskNotes, maskResumeForCompany, maskResumeText, salaryVerifiedOf } from "./privacy";
 import type { JoiningFee, MoneyOffer, PlanCoupon, TaxSetting } from "./config";
 
 export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
@@ -117,7 +117,7 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
         return {
           ...base,
           contact: { ...blankContact(applied.has(c.id) ? c.contact.fullName : ""), currentEmployer: "" },
-          resume: r && maskResumeText({ ...r, showContact: false }),
+          resume: r && maskResumeForCompany({ ...r, showContact: false }, c),
           // Notes show before unlock (they are why a company unlocks), but without anything that identifies the person.
           evaluation: c.evaluation && { ...c.evaluation, notes: maskNotes(c.evaluation.notes, c) },
         };
