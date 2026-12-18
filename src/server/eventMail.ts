@@ -67,7 +67,7 @@ export function eventMails(prev: DbState, next: DbState, name: ActionName, args:
     }
     case "publishEvaluation": {
       const c = cand(String(a[0]));
-      if (c?.contact.email && c.evaluation) out.push({ to: c.contact.email, subject: `You earned the ${c.evaluation.tier} badge on ${BRAND}`, text: `${hi(c.contact.fullName)}Your skill interview result is out: ${c.evaluation.tier} badge. Your profile now shows as verified to companies.${c.gaps.length ? " We also suggested short courses to close your skill gaps." : ""}\n\n${site}/candidate/dashboard${sig}` });
+      if (c?.contact.email && c.evaluation) out.push({ to: c.contact.email, subject: `You earned the ${c.evaluation.tier} badge on ${BRAND}`, text: `${hi(c.contact.fullName)}Your skill interview result is out: ${c.evaluation.tier} badge. Your profile now shows as verified to companies.${c.evaluation.notes ? `\n\nWhat our evaluator noted:\n"${c.evaluation.notes.length > 400 ? `${c.evaluation.notes.slice(0, 400).trimEnd()}…` : c.evaluation.notes}"` : ""}${c.gaps.length ? " We also suggested short courses to close your skill gaps." : ""}\n\n${site}/candidate/dashboard${sig}` });
       break;
     }
     case "updateCandidate": {

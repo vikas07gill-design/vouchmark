@@ -35,6 +35,33 @@ export function companyCanSeeDoc(c: Candidate, m: DocMeta, companyId: string, un
 /** A salary slip checked by our team. */
 export const salaryVerifiedOf = (c: Pick<Candidate, "salaryVerified" | "resume">) => c.salaryVerified ?? Object.values(c.resume?.docs ?? {}).some((m) => m.kind === "payslip" && m.verified);
 
+const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Words in a candidate's own details that would tell a company who they are: their name and the
+ * companies they worked at. Used to keep observation notes anonymous until a profile is unlocked. */
+export function identifyingWords(c: Pick<Candidate, "contact" | "resume">): { names: string[]; employers: string[] } {
+  const clean = (xs: (string | undefined)[], min: number) => [...new Set(xs.map((x) => (x ?? "").trim()).filter((x) => x.length >= min))];
+  const full = c.contact?.fullName ?? "";
+  return {
+    names: clean([full, ...full.split(/\s+/)], 3),
+    employers: clean([c.contact?.currentEmployer, ...(c.resume?.jobs ?? []).map((j) => j.company)], 3),
+  };
+}
+
+/** Observation notes as a company sees them before unlocking: no mobile number, email, name or employer. */
+export function maskNotes(notes: string, c: Pick<Candidate, "contact" | "resume">): string {
+  let t = maskContacts(notes ?? "");
+  const { names, employers } = identifyingWords(c);
+  // Longest first, so "Sharma & Co" is hidden before "Sharma".
+  const word = (x: string) => new RegExp(`(?<![\\w])${escapeRe(x)}(?![\\w])`, "gi");
+  for (const e of employers.sort((a, b) => b.length - a.length)) t = t.replace(word(e), "[employer hidden until unlock]");
+  for (const n of names.sort((a, b) => b.length - a.length))
+    t = t.replace(word(n), (_m, at: number, all: string) => (/(^|[.!?]\s*)$/.test(all.slice(0, at)) ? "The candidate" : "the candidate"));
+  // "Priya Sharma" becomes one mention, not "the candidate the candidate".
+  t = t.replace(/\b(the candidate)(\s+the candidate)+/gi, "$1");
+  return t;
+}
+
 /** A resume with any mobile number or email typed into its text hidden, for employers who haven't
  * unlocked the profile (resumes imported from a PDF often carry the contact line in the summary). */
 export function maskResumeText<R extends Resume>(r: R): R {
