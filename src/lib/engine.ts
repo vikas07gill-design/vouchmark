@@ -97,6 +97,19 @@ export type Result = { db: DbState; value?: unknown };
 export const couponUsers = (d: DbState, code: string) => new Set(d.payments.filter((p) => p.couponCode === code).map((p) => p.candidateId || p.companyId));
 
 export type Buyer = { companyId?: string; candidateId?: string };
+/** This account and any other account of the same business or person (same GST number or mobile),
+ * so a code can't be used again by opening a new account with another email. */
+export function sameBuyer(d: DbState, b: Buyer): string[] {
+  if (b.candidateId) {
+    const me = d.candidates.find((c) => c.id === b.candidateId);
+    const ph = digits10(me?.contact.phone ?? "");
+    return [b.candidateId, ...d.candidates.filter((c) => c.id !== b.candidateId && ph.length === 10 && digits10(c.contact.phone) === ph).map((c) => c.id)];
+  }
+  const me = d.companies.find((c) => c.id === b.companyId);
+  if (!me) return b.companyId ? [b.companyId] : [];
+  const ph = digits10(me.phone), gst = me.gst.trim().toUpperCase();
+  return [me.id, ...d.companies.filter((c) => c.id !== me.id && ((gst.length === 15 && c.gst.trim().toUpperCase() === gst) || (ph.length === 10 && digits10(c.phone) === ph))).map((c) => c.id)];
+}
 const COUPON_WHAT: Record<CouponFor, string> = { plan: "the browsing plan", unlock: "contact unlocks", joining: "joining fees", course: "courses", seminar: "live sessions" };
 
 /** The owner's code if this buyer may use it on this purchase today, otherwise a clear refusal. */
@@ -110,7 +123,7 @@ export function checkCoupon(d: DbState, x: Ctx, buyer: Buyer, raw: string, use: 
   if (!couponFor(c!).includes(use) || (use === "joining" && !c!.companyId)) deny(`This code doesn't work on ${COUPON_WHAT[use]}.`);
   if (c!.validTill && c!.validTill < (x.couponAsOf ?? x.today)) deny("This code has expired.");
   const users = couponUsers(d, c!.code);
-  if (users.has(acct)) deny("You have already used this code.");
+  if (sameBuyer(d, buyer).some((id) => users.has(id))) deny("You have already used this code.");
   if (c!.maxUses > 0 && users.size >= c!.maxUses) deny("This code has been fully used.");
   return c!;
 }
