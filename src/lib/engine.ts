@@ -296,7 +296,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
         shareCode: x.uid("").slice(-10).padStart(10, "x"),
         role: str(input.role, 80), city: str(input.city, 80), experienceYears: Math.max(0, num(input.experienceYears)), skills: Array.isArray(input.skills) ? input.skills.slice(0, 20) : [],
         expectedSalary: Math.max(0, num(input.expectedSalary)),
-        contact: { fullName: str(input.contact?.fullName, 80), phone, email, currentEmployer: str(input.contact?.currentEmployer, 120), resumeFile: str(input.contact?.resumeFile, 200) },
+        contact: { fullName: str(input.contact?.fullName, 80), phone, phoneVerified: !!x.phone, email, currentEmployer: str(input.contact?.currentEmployer, 120), resumeFile: str(input.contact?.resumeFile, 200) },
       };
       if (!c.contact.fullName) deny("Enter your name.");
       return { db: { ...d, candidates: [c, ...d.candidates] }, value: id };
@@ -313,7 +313,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       if (email && d.companies.some((c) => c.email.trim().toLowerCase() === email.trim().toLowerCase())) deny("This email already has an employer account. Log in instead.");
       const co: Company = {
         id: x.uid("co"), name: str(input.name, 120), city: str(input.city, 80), address: str(input.address, 300), gst: str(input.gst, 20).toUpperCase(),
-        contactName: str(input.contactName, 80), phone, email, approved: false, joinedAt: x.today, lastLogin: x.today,
+        contactName: str(input.contactName, 80), phone, phoneVerified: !!x.phone, email, approved: false, joinedAt: x.today, lastLogin: x.today,
       };
       if (!co.name) deny("Enter the company name.");
       return { db: { ...d, companies: [co, ...d.companies] }, value: co.id };

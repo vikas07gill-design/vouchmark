@@ -190,7 +190,7 @@ function CandidateDetail({ c, issues }: { c: Candidate; issues: Issue[] }) {
     <div className="grid gap-4 lg:grid-cols-3">
       <Box title="Details">
         <Line k="ID" v={c.id.toUpperCase()} />
-        <Line k="Phone" v={c.contact.phone ? <a href={`tel:${c.contact.phone}`} className="underline">{c.contact.phone}</a> : "—"} />
+        <Line k="Phone" v={c.contact.phone ? <><a href={`tel:${c.contact.phone}`} className="underline">{c.contact.phone}</a>{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</> : "—"} />
         <Line k="Email" v={c.contact.email ? <a href={`mailto:${c.contact.email}`} className="underline">{c.contact.email}</a> : "—"} />
         <Line k="Role" v={c.role || "—"} />
         <Line k="City" v={c.city || "—"} />
@@ -244,7 +244,7 @@ function CompanyDetail({ co, issues }: { co: Company; issues: Issue[] }) {
       <Box title="Details">
         <Line k="ID" v={co.id.toUpperCase()} />
         <Line k="Contact person" v={co.contactName || "—"} />
-        <Line k="Phone" v={co.phone ? <a href={`tel:${co.phone}`} className="underline">{co.phone}</a> : "—"} />
+        <Line k="Phone" v={co.phone ? <><a href={`tel:${co.phone}`} className="underline">{co.phone}</a>{co.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</> : "—"} />
         <Line k="Email" v={co.email ? <a href={`mailto:${co.email}`} className="underline">{co.email}</a> : "—"} />
         <Line k="GST" v={co.gst || "—"} />
         <Line k="City" v={co.city || "—"} />

@@ -59,7 +59,9 @@ export type Evaluation = {
 
 // Private contact details. Never rendered unless the viewing employer has
 // paid to unlock this profile (₹299 verified / ₹99 unverified, open 30 days).
-export type Contact = { fullName: string; phone: string; email: string; currentEmployer: string; resumeFile: string };
+export type Contact = { fullName: string; phone: string; email: string; currentEmployer: string; resumeFile: string;
+  /** false = typed at sign-up, not confirmed by a code (missing on older profiles). */
+  phoneVerified?: boolean };
 
 export type DocKind = "photo" | "certificate" | "joining" | "relieving" | "experience" | "payslip" | "form16" | "aadhaar" | "pan" | "idproof";
 export const DOC_LABELS: Record<DocKind, string> = {
@@ -296,6 +298,8 @@ export type Company = {
   gst: string;
   contactName: string;
   phone: string;
+  /** false = typed at sign-up, not confirmed by a code. */
+  phoneVerified?: boolean;
   email: string;
   approved: boolean;
   joinedAt: string;

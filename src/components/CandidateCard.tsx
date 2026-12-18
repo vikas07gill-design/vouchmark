@@ -46,7 +46,7 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
       <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
         <Lock />
         {c.contact ? (
-          <span className="text-slate-800">{c.contact.fullName} · {c.contact.phone}</span>
+          <span className="text-slate-800">{c.contact.fullName} · {c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</span>
         ) : (
           <span>Mobile &amp; email hidden · unlock for {inr(unlockFeeFor(c.status))} ({UNLOCK_DAYS} days)</span>
         )}
