@@ -246,11 +246,16 @@ function cleanSelfPatch(c: Candidate, p: Partial<Candidate>): Partial<Candidate>
   if (p.resume) {
     // Document "verified" ticks are set only by the evaluator: keep the old value.
     const old = c.resume?.docs ?? {};
-    const docs = Object.fromEntries(Object.entries(p.resume.docs ?? {}).map(([k, m]) => [k, {
-      ...m, verified: old[k]?.verified ?? false, verifiedAt: old[k]?.verifiedAt,
+    // A checked document can't be swapped: its file, type and name stay as they were checked
+    // (only "private" and the shares can change). Anything else starts unverified.
+    const docs = Object.fromEntries(Object.entries(p.resume.docs ?? {}).map(([k, m0]) => {
+      const was = old[k]?.verified ? old[k] : undefined;
+      const m = was ? { ...was, private: m0.private, shares: m0.shares } : m0;
+      return [k, {
+      ...m, verified: !!was, verifiedAt: was?.verifiedAt,
       ...(isIdDoc(m.kind) ? { private: true } : {}),
       shares: Array.isArray(m.shares) ? m.shares.slice(0, 20).map((s) => ({ companyId: str(s.companyId, 40), company: str(s.company, 120), until: str(s.until, 10) })) : undefined,
-    }]));
+    }]; }));
     const keepVerified = new Set((c.resume?.jobs ?? []).filter((j) => j.verifiedBy).map((j) => j.id));
     const jobs = (p.resume.jobs ?? []).map((j) => (keepVerified.has(j.id) ? { ...j, verifiedBy: c.resume!.jobs.find((o) => o.id === j.id)!.verifiedBy } : { ...j, verifiedBy: undefined }));
     // The profile photo is public, so it may only point at an actual photo (never an ID card).

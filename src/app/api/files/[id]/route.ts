@@ -48,6 +48,11 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const b = await backend();
   const old = await b.getFile(id);
   if (old && old.candidateId !== s.id) return fail("Not allowed", 403);
+  // A document our team has checked can't be replaced under the same tick: upload it as a new document.
+  {
+    const me = (await loadState()).candidates.find((c) => c.id === s.id);
+    if (Object.values(me?.resume?.docs ?? {}).some((m) => m.id === id && m.verified)) return fail("This document is already verified. Upload a new one instead.", 409);
+  }
   await b.putFile({ id, candidateId: s.id, mime, size: data.length, data });
   return json({ ok: true });
 }
