@@ -19,6 +19,11 @@ function suggestTier(s: Scores): BadgeTier {
   if (core >= 3.4) return "Mid";
   return "Starting";
 }
+/** The last evaluator name on this device. Optional: a browser that blocks storage just won't remember it. */
+const remembered = {
+  get: () => { try { return localStorage.getItem("cc-evaluator") ?? ""; } catch { return ""; } },
+  set: (v: string) => { try { localStorage.setItem("cc-evaluator", v); } catch { /* not remembered */ } },
+};
 const tierSlab: Record<BadgeTier, string> = { Starting: "s20", Mid: "s30", Top: "s40" };
 
 export default function Evaluate() {
@@ -110,7 +115,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
   const [notes, setNotes] = useState(c.evaluation?.notes ?? "");
   // Names used on earlier interviews, so the same person is always spelt the same way.
   const pastEvaluators = useMemo(() => [...new Set(db.candidates.map((x) => x.evaluation?.evaluator?.trim()).filter((x): x is string => !!x))].sort(), [db.candidates]);
-  const [evaluator, setEvaluator] = useState(() => c.evaluation?.evaluator ?? (typeof window !== "undefined" ? localStorage.getItem("cc-evaluator") ?? "" : ""));
+  const [evaluator, setEvaluator] = useState(() => c.evaluation?.evaluator ?? remembered.get());
   // What companies won't see before unlock: mobile, email, the person's name and past employers.
   const hiddenBits = useMemo(() => {
     const t = notes.toLowerCase();
@@ -234,7 +239,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
           </div>
           <Button disabled={notes.trim().length < NOTE_LIMITS.minNotes || !evaluator.trim()} onClick={() => {
             const who = evaluator.trim();
-            localStorage.setItem("cc-evaluator", who);
+            remembered.set(who);
             publishEvaluation(c.id, { date: todayISO(), evaluator: who, scores, tier, slabId, notes: notes.trim() }, courses);
             setDone(true);
           }}>Publish as Tested profile</Button>
