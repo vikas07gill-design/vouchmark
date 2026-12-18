@@ -185,6 +185,7 @@ function CoursePlayer({ c, videos, en, sessions, start, seeker, onClose, onWatch
 }
 
 function CourseCard({ c, enrolled, seeker, lessonsWithVideo, onEnroll, onOpen, highlight }: { c: Course; enrolled: boolean; seeker: boolean; lessonsWithVideo: number; onEnroll: () => void; onOpen: () => void; highlight?: boolean }) {
+  const pending = !!useStore().pendingPay("enroll", [c.id]);
   return (
     <Card className={cx("flex flex-col gap-3", highlight && "ring-2 ring-amber-300")}>
       <div className="flex items-center justify-between">
@@ -198,7 +199,7 @@ function CourseCard({ c, enrolled, seeker, lessonsWithVideo, onEnroll, onOpen, h
         {enrolled || c.price === 0 ? (
           <Button className="w-full" variant={highlight ? "gold" : "primary"} onClick={() => { if (seeker && !enrolled) onEnroll(); onOpen(); }}>{enrolled ? "▶ Continue" : "▶ Start free"}</Button>
         ) : seeker ? (
-          <Button className="w-full" variant={highlight ? "gold" : "primary"} onClick={onEnroll}>Enrol · {inr(c.price)}</Button>
+          <Button className="w-full" variant={highlight ? "gold" : "primary"} onClick={onEnroll}>{pending ? "Payment pending · Enter UTR" : `Enrol · ${inr(c.price)}`}</Button>
         ) : (
           <Link href="/login?next=/learn" className="block rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white">Log in to enrol · {inr(c.price)}</Link>
         )}

@@ -20,9 +20,9 @@ export function MyPayRequests() {
             <b>{inr(r.amount)}</b>
             <span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold",
               r.status === "approved" ? "bg-emerald-100 text-emerald-800" : r.status === "submitted" ? "bg-amber-100 text-amber-800" : r.status === "awaiting" ? "bg-slate-100 text-slate-700" : "bg-rose-100 text-rose-700")}>
-              {r.status === "approved" ? "Received" : r.status === "submitted" ? "Being checked" : r.status === "awaiting" ? "Not paid yet" : r.status === "failed" ? "Needs a look" : "Not found"}
+              {r.status === "approved" ? "Received" : r.status === "submitted" ? "Being checked" : r.status === "awaiting" ? "UTR not given" : r.status === "failed" ? "Needs a look" : "Not found"}
             </span>
-            {r.status === "awaiting" && <button className="text-xs font-semibold text-amber-700 underline" onClick={() => openPayRequest(r)}>Pay now</button>}
+            {r.status === "awaiting" && <button className="text-xs font-semibold text-amber-700 underline" onClick={() => openPayRequest(r)}>Paid? Enter UTR / Pay</button>}
           </li>
         ))}
       </ul>

@@ -10,6 +10,7 @@ import { Button, Card, PostedAgo, ScoreBar, SkillTag, StatusPill, TierBadge, cx 
 import { SlotPicker } from "@/components/SlotPicker";
 import { StagePill } from "@/components/HiringRoom";
 import { IJoinedCard } from "@/components/JoinTracker";
+import { MyPayRequests } from "@/components/MyPayRequests";
 import { fmtSlot, nextAction } from "@/lib/hiring";
 
 const PREP = [
@@ -37,7 +38,7 @@ function strength(c: Candidate) {
 }
 
 export default function Dashboard() {
-  const { ready, me, db, signInAs, setGapMode, requestRetest, updateCandidate, enroll } = useStore();
+  const { ready, me, db, signInAs, setGapMode, requestRetest, updateCandidate, enroll, pendingPay } = useStore();
   const [editing, setEditing] = useState(false);
   if (!ready) return null;
 
@@ -119,6 +120,8 @@ export default function Dashboard() {
       </section>
 
       {editing && <EditProfile c={me} onSave={(p) => { updateCandidate(me.id, p); setEditing(false); }} />}
+
+      <MyPayRequests />
 
       {/* Timeline */}
       <Card>
@@ -239,7 +242,7 @@ export default function Dashboard() {
                       {g.mode === "completed" ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">✓ Completed</span> : g.mode === "not-started" ? (
                         <div className="flex gap-2">
                           <Button variant="secondary" onClick={() => setGapMode(me.id, g.courseId, "self-study")}>Self-study</Button>
-                          <Button variant="gold" onClick={() => enroll(g.courseId)}>Enrol{c.price ? ` · ₹${c.price}` : " · Free"}</Button>
+                          <Button variant="gold" onClick={() => enroll(g.courseId)}>{pendingPay("enroll", [g.courseId]) ? "Payment pending · Enter UTR" : `Enrol${c.price ? ` · ₹${c.price}` : " · Free"}`}</Button>
                         </div>
                       ) : (
                         <div className="flex items-center gap-2">

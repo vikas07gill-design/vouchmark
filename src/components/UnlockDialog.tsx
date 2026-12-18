@@ -11,7 +11,8 @@ type Who = { id: string; status: ProfileStatus; displayName: string };
 
 /** Pay ₹299 (verified) or ₹99 (unverified) to see mobile number and email for 30 days. */
 export function UnlockDialog({ c, onClose }: { c: Who; onClose: () => void }) {
-  const { unlock, db } = useStore();
+  const { unlock, db, pendingPay } = useStore();
+  const open = pendingPay("unlock", [c.id]);
   const [agree, setAgree] = useState(false);
   const fee = unlockFeeFor(c.status);
   const verified = c.status === "Tested";
@@ -32,7 +33,7 @@ export function UnlockDialog({ c, onClose }: { c: Who; onClose: () => void }) {
           </label>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button variant="gold" disabled={!agree || !db.upiPay} onClick={() => { unlock(c.id); onClose(); }}>Pay {inr(fee)}</Button>
+            <Button variant="gold" disabled={(!agree && !open) || !db.upiPay} onClick={() => { unlock(c.id); onClose(); }}>{open ? "Payment pending · Enter UTR" : `Pay ${inr(fee)}`}</Button>
           </div>
           <p className="text-xs text-slate-500">{db.upiPay ? "You pay by UPI. Contacts open as soon as we see the payment." : "Payments are not open yet, so unlocks can't be bought right now. Please write to support@careerchinta.com."} See all unlocks in <Link href="/employer/billing-and-unlocks" className="underline">Plan &amp; unlocks</Link>.</p>
         </div>

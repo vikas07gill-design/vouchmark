@@ -135,7 +135,7 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
             {me.contact.fullName} applied to your job. Accepting opens their phone, email and verified documents, and moves them to interview scheduling. This counts as one unlock.
           </p>
           <div className="flex gap-2">
-            <Button variant="gold" disabled={s.role === "company" && s.companyAccess !== "active"} onClick={() => s.acceptApplication(h.id)}>Accept &amp; unlock</Button>
+            <Button variant="gold" disabled={s.role === "company" && s.companyAccess !== "active"} onClick={() => s.acceptApplication(h.id)}>{s.pendingPay("acceptApplication", [h.id]) ? "Payment pending · Enter UTR" : "Accept & unlock"}</Button>
             <Button variant="ghost" className="text-rose-700" onClick={() => s.declineApplication(h.id)}>Decline</Button>
           </div>
         </Card>

@@ -11,7 +11,7 @@ import { MyPayRequests } from "@/components/MyPayRequests";
 const daysLeft = (end: string, today: string) => Math.round((Date.parse(end) - Date.parse(today)) / 86400000) + 1;
 
 export default function BillingAndUnlocks() {
-  const { ready, db, company, companyAccess, myShortlist, payInvoice } = useStore();
+  const { ready, db, company, companyAccess, myShortlist, payInvoice, pendingPay } = useStore();
   if (!ready || !company) return null;
   const today = todayISO();
   const sub = company.subscription;
@@ -114,7 +114,7 @@ export default function BillingAndUnlocks() {
                   <td className="py-2 pr-3">{p.paidAt ? <span className="text-emerald-700">Paid {fmtDate(p.paidAt)}</span> : late > 0 ? <span className="font-semibold text-rose-700">{late} days overdue</span> : <span className="text-amber-700">Due</span>}</td>
                   <td className="py-2"><div className="flex flex-wrap gap-3">
                     <Link href={`/invoice/${p.id}`} className="font-semibold underline">GST invoice</Link>
-                    {!p.paidAt && db.upiPay && <button className="font-semibold text-amber-700 underline" onClick={() => payInvoice(p.id)}>Pay by UPI</button>}
+                    {!p.paidAt && db.upiPay && <button className="font-semibold text-amber-700 underline" onClick={() => payInvoice(p.id)}>{pendingPay("payInvoice", [p.id]) ? "Paid? Enter UTR" : "Pay by UPI"}</button>}
                   </div></td>
                 </tr>
               );
@@ -130,7 +130,8 @@ export default function BillingAndUnlocks() {
 
 // Buy or extend the plan. Checkout shows the coupon box and GST.
 function BuyPlan({ renew }: { renew: boolean }) {
-  const { db, buyPlan } = useStore();
+  const { db, buyPlan, pendingPay } = useStore();
+  const open = pendingPay("buyPlan", []);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const buy = async () => {
@@ -142,7 +143,7 @@ function BuyPlan({ renew }: { renew: boolean }) {
   const plusGst = db.gst?.company === "exclusive" ? " + GST" : "";
   return (
     <div className="mt-4 space-y-2">
-      <Button variant="gold" disabled={busy} onClick={buy}>{renew ? `Add ${BROWSE_DAYS} more days · ${inr(BROWSE_FEE)}${plusGst}` : `Buy plan · ${inr(BROWSE_FEE)}${plusGst}`}</Button>
+      <Button variant="gold" disabled={busy} onClick={buy}>{open ? "Payment pending · Enter UTR" : renew ? `Add ${BROWSE_DAYS} more days · ${inr(BROWSE_FEE)}${plusGst}` : `Buy plan · ${inr(BROWSE_FEE)}${plusGst}`}</Button>
       <p className="text-xs text-slate-500">Have a coupon code? Enter it at checkout.</p>
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}
     </div>

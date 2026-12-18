@@ -59,8 +59,10 @@ type Store = {
   unlock: (id: string) => void;
   /** Pay an open invoice (e.g. a joining fee) by UPI. */
   payInvoice: (pid: string) => Promise<PayResult>;
-  /** Show the UPI payment window again for a request that is still open. */
+  /** Show the UPI payment window again for a request that is still open (UTR box first: "already paid?"). */
   openPayRequest: (r: PayRequest) => void;
+  /** An open UPI payment (not paid yet, or UTR not given) for this purchase, if any. Coupon codes don't matter. */
+  pendingPay: (name: ActionName | "payInvoice", args: unknown[]) => PayRequest | undefined;
   setUpiPay: (u: { upiId: string; payee: string; on: boolean }) => Promise<string | undefined>;
   decidePayRequest: (id: string, approve: boolean, note?: string) => Promise<string | undefined>;
   /** Owner: note a bank reference (UTR) on a UPI payment, or on an unpaid invoice (invoice: true). */
@@ -173,7 +175,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // ---- UPI payments: pay to the owner's UPI ID; access opens once the money shows in the bank statement ----
-  const [paying, setPaying] = useState<{ request: PayRequest; upi: { upiId: string; payee: string } }>();
+  const [paying, setPaying] = useState<{ request: PayRequest; upi: { upiId: string; payee: string }; resumed?: boolean }>();
+  /** The open request for the same thing (same item; any coupon code), so a customer who paid but closed the window isn't asked to pay again. */
+  const pendingFor = useCallback((name: ActionName | "payInvoice", args: unknown[]) =>
+    (latest.current.payRequests ?? []).find((r) => r.status === "awaiting" && r.name === name && args.every((a, i) => JSON.stringify(r.args[i]) === JSON.stringify(a))), []);
   /** Pay for something now (args carry the coupon code last, if any). */
   const payNow = useCallback(async (name: ActionName | "payInvoice", args: unknown[]): Promise<PayResult> => {
     if (latest.current.upiPay) {
@@ -191,6 +196,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const quote = useCallback(async (name: ActionName | "payInvoice", args: unknown[]) =>
     (await post("/api/pay/quote", { name, args })) as { ok: boolean; error?: string; quote?: Quote }, []);
   const pay = useCallback(async (name: ActionName | "payInvoice", args: unknown[]): Promise<PayResult> => {
+    const open = latest.current.upiPay && pendingFor(name, args);
+    if (open) { setPaying({ request: open, upi: latest.current.upiPay!, resumed: true }); return "pending"; }
     const q = await quote(name, args);
     if (!q.ok || !q.quote) { const m = q.error ?? "Something went wrong."; setError(m); return m; }
     if (!q.quote.charge) {
@@ -199,7 +206,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return err;
     }
     return new Promise<PayResult>((resolve) => setCheckout({ name, args, quote: q.quote!, resolve }));
-  }, [quote, payNow]);
+  }, [quote, payNow, pendingFor]);
 
   const store = useMemo<Store>(() => {
     const role = db.session?.role;
@@ -244,7 +251,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       toggleShortlist: (id) => { run("toggleShortlist", id); },
       unlock: (id) => { void pay("unlock", [id]); },
       payInvoice: (pid) => pay("payInvoice", [pid]),
-      openPayRequest: (r) => { if (db.upiPay) setPaying({ request: r, upi: db.upiPay }); },
+      openPayRequest: (r) => { if (db.upiPay) setPaying({ request: r, upi: db.upiPay, resumed: true }); },
+      pendingPay: (name, args) => (db.upiPay ? (db.payRequests ?? []).find((r) => r.status === "awaiting" && r.name === name && args.every((a, i) => JSON.stringify(r.args[i]) === JSON.stringify(a))) : undefined),
       setUpiPay: async (u) => { const r = await withView(post("/api/admin/settings", { upiPay: u })); return r.ok ? undefined : r.error; },
       addPayRef: async (id, utr, invoice) => { const r = await withView(post("/api/admin/pay-requests", invoice ? { invoiceId: id, utr } : { id, utr })); return r.ok ? undefined : r.error ?? "Something went wrong."; },
       decidePayRequest: async (id, approve, note) => { const r = await withView(post("/api/admin/pay-requests", { id, approve, note })); return r.ok ? undefined : r.error ?? "Something went wrong."; },
@@ -332,6 +340,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         <UpiPayDialog
           request={db.payRequests?.find((r) => r.id === paying.request.id) ?? paying.request}
           upi={paying.upi}
+          resumed={paying.resumed}
           onClose={() => setPaying(undefined)}
           onUtr={async (utr) => {
             const r = await withView(post("/api/pay/utr", { id: paying.request.id, utr }));
