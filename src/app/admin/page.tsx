@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { DOC_LABELS, HIRING_FLOW, type HiringStage, type Payment } from "@/lib/types";
 import { DocChip } from "@/components/Docs";
@@ -14,16 +15,38 @@ import { OwnerUpiPayments } from "@/components/OwnerUpiPayments";
 import { OwnerTax } from "@/components/OwnerTax";
 import { COUPON_VALUE, type JoiningFee } from "@/lib/config";
 
-const TABS = ["Overview", "Profiles", "Payments", "Subscriptions", "Coupons", "Hiring", "Companies", "Accountants"] as const;
-type Tab = (typeof TABS)[number];
+type Tab = "Overview" | "Profiles" | "Payments" | "Subscriptions" | "Coupons" | "Hiring" | "Companies" | "Accountants" | "Settings";
+/** Owner sections (bottom bar on phones, ?s= in the address). Money and People have small sub-tabs. */
+const SECTIONS: Record<string, { title: string; tabs: Tab[] }> = {
+  "": { title: "Today", tabs: ["Overview"] },
+  money: { title: "Money", tabs: ["Payments", "Subscriptions", "Coupons"] },
+  people: { title: "People", tabs: ["Profiles", "Companies", "Accountants"] },
+  hiring: { title: "Hiring", tabs: ["Hiring"] },
+  settings: { title: "Settings & backups", tabs: ["Settings"] },
+};
 
 const days = (from: string, to: string) => Math.round((new Date(to).getTime() - new Date(from).getTime()) / 86400000);
 
 export default function OwnerDashboard() {
   const s = useStore();
   const { ready, db } = s;
-  const [tab, setTab] = useState<Tab>("Overview");
+  const router = useRouter();
+  const sKey = useSearchParams().get("s") ?? "";
+  const section = SECTIONS[sKey] ?? SECTIONS[""];
+  const [picked, setPicked] = useState<Record<string, Tab>>({});
+  const tab: Tab = picked[sKey] ?? section.tabs[0];
+  const setTab = (t: Tab) => {
+    const key = Object.keys(SECTIONS).find((k) => SECTIONS[k].tabs.includes(t)) ?? "";
+    setPicked({ ...picked, [key]: t });
+    if (key !== sKey) router.push(key ? `/admin?s=${key}` : "/admin");
+  };
   const upiToCheck = (s.db.payRequests ?? []).filter((r) => r.status === "submitted").length;
+  // Backup reminder for Today (the backup panel itself lives in Settings).
+  const [lastBackup, setLastBackup] = useState<string | null>();
+  useEffect(() => {
+    fetch("/api/admin/backup/status", { cache: "no-store" }).then((r) => r.json()).then((j) => j.ok && setLastBackup(j.status?.lastBackupAt ?? null)).catch(() => {});
+  }, []);
+  const backupStale = lastBackup === null || (!!lastBackup && Date.now() - new Date(lastBackup).getTime() >= 7 * 86400000);
   if (!ready) return null;
 
   const today = todayISO();
@@ -51,29 +74,39 @@ export default function OwnerDashboard() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-8 text-white">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-500/25 blur-3xl" />
-        <p className="relative text-xs font-semibold uppercase tracking-wider text-amber-400">Owner dashboard · {fmtDate(today)}</p>
-        <h1 className="relative mt-1 text-3xl font-extrabold">Money, payments and hiring at a glance</h1>
-        <div className="relative mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Big n={inr(thisMonth)} l="Collected this month" />
-          <Big n={inr(pendingSum)} l={`Pending · ${overdue.length} overdue`} warn={overdue.length > 0} />
-          <Big n={`${activeSubs.length}`} l={`Active subscriptions · ${expiring.length} ending in 7 days`} warn={expiring.length > 0} />
-          <Big n={`${db.hirings.filter((h) => h.stage === "Joined").length} / ${db.hirings.length}`} l="Hires completed / hiring cards" />
+      {tab === "Overview" ? (
+        <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-6 text-white sm:p-8">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-500/25 blur-3xl" />
+          <p className="relative text-xs font-semibold uppercase tracking-wider text-amber-400">Owner dashboard · {fmtDate(today)}</p>
+          <h1 className="relative mt-1 text-3xl font-extrabold">Today</h1>
+          <div className="relative mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Big n={inr(thisMonth)} l="Collected this month" />
+            <Big n={inr(pendingSum)} l={`Pending · ${overdue.length} overdue`} warn={overdue.length > 0} />
+            <Big n={`${activeSubs.length}`} l={`Active subscriptions · ${expiring.length} ending in 7 days`} warn={expiring.length > 0} />
+            <Big n={`${db.hirings.filter((h) => h.stage === "Joined").length} / ${db.hirings.length}`} l="Hires completed / hiring cards" />
+          </div>
+        </section>
+      ) : (
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{section.title}</h1>
+      )}
+
+      {section.tabs.length > 1 && (
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          {section.tabs.map((t) => (
+            <button key={t} onClick={() => setTab(t)} className={cx("min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold", tab === t ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700")}>
+              {t}
+              {t === "Payments" && overdue.length > 0 && <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 text-xs text-white">{overdue.length}</span>}
+            </button>
+          ))}
         </div>
-      </section>
+      )}
 
-      <div className="flex flex-wrap gap-1 rounded-full bg-white p-1 ring-1 ring-slate-200">
-        {TABS.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={cx("rounded-full px-4 py-2 text-sm font-semibold", tab === t ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100")}>
-            {t}
-            {t === "Payments" && overdue.length > 0 && <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 text-xs text-white">{overdue.length}</span>}
-          </button>
-        ))}
-      </div>
-
-      <PlatformPanel />
-      <BackupPanel />
+      {tab === "Settings" && (
+        <div className="space-y-6">
+          <PlatformPanel />
+          <BackupPanel />
+        </div>
+      )}
 
       {tab === "Overview" && (
         <div className="grid gap-6 lg:grid-cols-3">
@@ -109,6 +142,16 @@ export default function OwnerDashboard() {
                 <a href={`tel:${c.phone}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Call</a>
               </Todo>
             ))}
+            {backupStale && (
+              <Todo tone="amber" text={<>{lastBackup ? "Your last backup is more than a week old." : "No backup downloaded yet."} Download one and keep it safe.</>}>
+                <Link href="/admin?s=settings" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Back up</Link>
+              </Todo>
+            )}
+            {db.storage !== "mysql" && (
+              <Todo tone="rose" text={<>Data is kept in a temporary file because the database is not connected. Check Settings & backups.</>}>
+                <Link href="/admin?s=settings" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Open</Link>
+              </Todo>
+            )}
             {upiToCheck > 0 && (
               <Todo tone="amber" text={<>{upiToCheck} UPI payment{upiToCheck > 1 ? "s" : ""} to check. Upload your bank statement to open them.</>}>
                 <button onClick={() => setTab("Payments")} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Check</button>
@@ -119,7 +162,7 @@ export default function OwnerDashboard() {
                 <Link href="/admin/evaluate" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
               </Todo>
             )}
-            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !upiToCheck && !stuck.length && !expired.length && !toCheck.length && <p className="text-sm text-slate-500">All clear.</p>}
+            {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !upiToCheck && !stuck.length && !expired.length && !toCheck.length && db.storage === "mysql" && !backupStale && <p className="text-sm text-slate-500">All clear.</p>}
           </Card>
           <Card>
             <h2 className="text-lg font-bold">Income by type</h2>

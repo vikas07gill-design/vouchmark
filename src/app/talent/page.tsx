@@ -19,6 +19,7 @@ export default function TalentPage() {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [city, setCity] = useState("");
   const [requested, setRequested] = useState<string[]>([]);
+  const [showFilters, setShowFilters] = useState(false);
 
   const list = useMemo(() => {
     return db.candidates
@@ -37,6 +38,7 @@ export default function TalentPage() {
 
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const testedCount = db.candidates.filter((c) => c.status === "Tested").length;
+  const activeFilters = tiers.length + skills.length + (slab ? 1 : 0) + (city ? 1 : 0);
 
   return (
     <div>
@@ -52,9 +54,20 @@ export default function TalentPage() {
           {companyAccess !== "pending" && <Link href="/employer/billing-and-unlocks" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Start plan</Link>}
         </Card>
       )}
+      {/* Phone: one row with Verified/All and a Filters button that opens the filter list */}
+      <div className="-mx-4 mb-4 flex items-center gap-2 overflow-x-auto px-4 lg:hidden">
+        {(["tested", "all"] as const).map((v) => (
+          <button key={v} onClick={() => setView(v)} className={cx("min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold", view === v ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700")}>
+            {v === "tested" ? `Verified (${testedCount})` : `All (${db.candidates.length})`}
+          </button>
+        ))}
+        <button onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters} className={cx("min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold", activeFilters ? "border-orange-500 bg-orange-50 text-orange-700" : "border-slate-300 bg-white text-slate-700")}>
+          Filters{activeFilters ? ` (${activeFilters})` : ""} {showFilters ? "▴" : "▾"}
+        </button>
+      </div>
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
-        <aside className="space-y-6">
-          <div className="grid grid-cols-2 rounded-lg bg-slate-200 p-1 text-sm font-semibold">
+        <aside className={cx("space-y-6 rounded-3xl bg-white p-5 ring-1 ring-slate-200 lg:block lg:bg-transparent lg:p-0 lg:ring-0", showFilters ? "block" : "hidden")}>
+          <div className="hidden grid-cols-2 rounded-lg bg-slate-200 p-1 text-sm font-semibold lg:grid">
             {(["tested", "all"] as const).map((v) => (
               <button key={v} onClick={() => setView(v)} className={cx("rounded-md py-1.5", view === v ? "bg-white shadow" : "text-slate-600")}>
                 {v === "tested" ? `Verified (${testedCount})` : `All (${db.candidates.length})`}
@@ -108,7 +121,7 @@ function Filter({ title, children }: { title: string; children: React.ReactNode 
 }
 function Check({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
   return (
-    <button onClick={onClick} className={cx("rounded-full px-3 py-1 text-sm ring-1", on ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50")}>
+    <button onClick={onClick} className={cx("min-h-9 rounded-full px-3 py-1 text-sm ring-1", on ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50")}>
       {label}
     </button>
   );

@@ -35,16 +35,13 @@ export default function Jobs() {
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="For accountants" title="Jobs for you" sub={`Jobs from verified companies. Apply with your ${BRAND} resume in one tap; your phone and email stay private until the company accepts.`} />
-      <Card className="flex flex-wrap items-end gap-4">
-        <label className="text-sm">City
-          <select value={city} onChange={(e) => setCity(e.target.value)} className="mt-1 block"><option value="">All cities</option>{cities.map((c) => <option key={c}>{c}</option>)}</select>
-        </label>
-        <label className="text-sm">Salary
-          <select value={slab} onChange={(e) => setSlab(e.target.value)} className="mt-1 block"><option value="">Any salary</option>{SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
-        </label>
-        <label className="flex items-center gap-2 pb-2 text-sm"><input type="checkbox" checked={onlyMatch} onChange={(e) => setOnlyMatch(e.target.checked)} /> Only strong skill matches</label>
-        <p className="ml-auto pb-2 text-sm text-slate-500">{jobs.length} job{jobs.length === 1 ? "" : "s"}</p>
-      </Card>
+      {/* Filters: one swipeable row of chips */}
+      <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)} className={chip(!!city)}><option value="">All cities</option>{cities.map((c) => <option key={c}>{c}</option>)}</select>
+        <select aria-label="Salary" value={slab} onChange={(e) => setSlab(e.target.value)} className={cx(chip(!!slab), "max-w-44")}><option value="">Any salary</option>{SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
+        <button onClick={() => setOnlyMatch(!onlyMatch)} className={chip(onlyMatch)} aria-pressed={onlyMatch}>{onlyMatch ? "✓ " : ""}Strong matches</button>
+        <p className="ml-auto shrink-0 pl-2 text-sm text-slate-500">{jobs.length} job{jobs.length === 1 ? "" : "s"}</p>
+      </div>
 
       <div className="grid gap-5 md:grid-cols-2">
         {jobs.map(({ r, score, app }) => {
@@ -78,3 +75,6 @@ export default function Jobs() {
     </div>
   );
 }
+
+/** A filter chip (select or button). Dark when a filter is on. */
+const chip = (on: boolean) => cx("min-h-11 shrink-0 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-slate-900 !bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700");

@@ -12,6 +12,8 @@ import { StagePill } from "@/components/HiringRoom";
 import { IJoinedCard } from "@/components/JoinTracker";
 import { MyPayRequests } from "@/components/MyPayRequests";
 import { fmtSlot, nextAction } from "@/lib/hiring";
+import { resumeStrength } from "@/lib/resumeStrength";
+import type { DbState } from "@/lib/types";
 
 const PREP = [
   "Keep Tally or Busy open with a sample company",
@@ -88,10 +90,23 @@ export default function Dashboard() {
     { label: "Hired", done: db.shortlist.some((s) => s.candidateId === me.id && s.status === "Hired") || db.hirings.some((h) => h.candidateId === me.id && h.stage === "Joined") },
   ];
 
+  const next = doNext(me, db);
+
   return (
     <div className="space-y-6">
+      {/* The one step that matters most right now */}
+      {next && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-orange-300 bg-orange-50 p-5">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-orange-700">Do this next</p>
+            <p className="mt-1 text-base font-bold text-slate-900 sm:text-lg">{next.text}</p>
+          </div>
+          <Link href={next.href} className="inline-flex min-h-11 items-center rounded-full bg-gradient-to-r from-amber-400 to-orange-500 px-5 text-sm font-bold text-slate-950">{next.cta}</Link>
+        </div>
+      )}
+
       {/* Header */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-8 text-white sm:p-10">
+      <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-6 text-white sm:p-10">
         <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-amber-500/25 blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-6">
           <div className="flex items-center gap-4">
@@ -111,7 +126,7 @@ export default function Dashboard() {
             
           </div>
         </div>
-        <div className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="relative mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-4">
           <Stat n={inr(me.expectedSalary)} l="Expected in-hand salary" />
           <Stat n={String(activeCards)} l="Active hiring cards" />
           <Stat n={String(shortlists + me.verificationRequests)} l="Employers interested" />
@@ -194,8 +209,8 @@ export default function Dashboard() {
               </div>
             </Card>
           ) : (
-            <Card>
-              <h2 className="text-lg font-bold">Book your live interview</h2>
+            <Card className="scroll-mt-24">
+              <h2 id="book-test" className="scroll-mt-24 text-lg font-bold">Book your live interview</h2>
               <p className="mb-4 mt-1 text-sm text-slate-600">You&apos;re <b>Untested</b>. Employers can&apos;t see your name or contact yet. Get tested to earn a badge and see the market salary standard for your profile.</p>
               <SlotPicker candidateId={me.id} />
             </Card>
@@ -399,4 +414,15 @@ function EditProfile({ c, onSave }: { c: Candidate; onSave: (p: Partial<Candidat
 
 function L({ label, children }: { label: string; children: React.ReactNode }) {
   return <div className="flex flex-col gap-1.5"><label>{label}</label>{children}</div>;
+}
+
+/** Picks the single most useful next step for the job seeker's home page. */
+function doNext(me: Candidate, db: DbState): { text: string; cta: string; href: string } | undefined {
+  const waiting = db.hirings.find((h) => h.candidateId === me.id && ["Interview proposed", "Offer sent", "Offer accepted"].includes(h.stage) && nextAction(h).candidate && !(h.stage === "Offer accepted" && h.docsShared));
+  if (waiting) return { text: `${waiting.company}: ${nextAction(waiting).candidate}`, cta: "Open", href: `/candidate/hiring/${waiting.id}` };
+  if (!me.resume) return { text: "Build your resume. It takes about 5 minutes.", cta: "Build resume", href: "/candidate/resume" };
+  if (me.status === "Untested" && !me.slot) return { text: "Book your live interview to earn a verified badge", cta: "Book interview", href: "#book-test" };
+  const todo = resumeStrength(me, me.resume).items.find((i) => !i.done);
+  if (todo) return { text: `${todo.label} to make your resume stronger`, cta: "Do it now", href: "/candidate/resume" };
+  return { text: "See the jobs that match your skills", cta: "See jobs", href: "/jobs" };
 }

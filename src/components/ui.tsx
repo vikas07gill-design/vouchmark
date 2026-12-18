@@ -46,7 +46,7 @@ export function Button({
     gold: "bg-amber-500 text-slate-900 hover:bg-amber-400 disabled:bg-amber-200",
   }[variant];
   return (
-    <button {...rest} className={cx("inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed", v, className)}>
+    <button {...rest} className={cx("inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition sm:min-h-9 disabled:cursor-not-allowed", v, className)}>
       {children}
     </button>
   );
@@ -70,15 +70,7 @@ export function ScoreBar({ label, value }: { label: string; value: number }) {
   );
 }
 
-export function PageHeader({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub?: string }) {
-  return (
-    <div className="mb-8">
-      {eyebrow && <p className="text-xs font-semibold uppercase tracking-wider text-amber-600">{eyebrow}</p>}
-      <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{title}</h1>
-      {sub && <p className="mt-2 max-w-3xl text-slate-600">{sub}</p>}
-    </div>
-  );
-}
+export { PageHeader } from "./PageHeader";
 
 export function Lock() {
   return (
