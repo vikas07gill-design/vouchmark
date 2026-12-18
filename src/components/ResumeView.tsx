@@ -209,7 +209,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 p-4 text-sm ring-1 ring-amber-200">
           <p><b>{BRAND} verified profile.</b> {docs.length > 0 ? `${verified} of ${docs.length} documents checked by our team.` : "Documents not yet uploaded."}</p>
-          <p className="break-all text-xs text-slate-500">{DOMAIN}{sharePath(c)}</p>
+          {c.shareCode && <p className="break-all text-xs text-slate-500">{DOMAIN}{sharePath(c)}</p>}
         </div>
       </div>
     </article>
