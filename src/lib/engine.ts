@@ -271,6 +271,8 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
   const a = args as unknown[];
   const hiring = (hid: unknown) => d.hirings.find((h) => h.id === hid) ?? deny("Hiring card not found.");
   const asCompanyOn = (hid: unknown) => { const h = hiring(hid); if (!w.owner && h.companyId !== w.co?.id) deny(); return h; };
+  /** Interview, result and offer steps: only after the application is accepted (contact unlocked). */
+  const pastApplied = (h: Hiring) => { if (h.stage === "Applied") deny("Accept the application (unlock the contact) first."); if (h.stage === "Not selected" || h.stage === "Withdrawn") deny("This hiring card is closed."); return h; };
   const asCandidateOn = (hid: unknown) => { const h = hiring(hid); if (h.candidateId !== w.me?.id) deny(); return h; };
   const selfOrOwner = (id: unknown) => { if (!w.owner && w.me?.id !== id) deny(); return id as string; };
   const needCompany = () => w.co ?? deny("Log in as an employer.");
@@ -440,15 +442,10 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const note = str(raw, 300);
       return { db: onCard(d, x, hid, "company", `Company did not confirm the joining${note ? `: "${note}"` : "."}`, (y) => ({ ...y, joinClaim: { ...y.joinClaim!, status: "Not confirmed", note } })) };
     }
-    case "markHired": {
-      const co = needCompany();
-      // Only while the paid unlock is still open: "Hired" keeps contacts open for good,
-      // so it must not revive an expired unlock (hires normally go through confirmJoined).
-      const s0 = d.shortlist.find((s) => s.candidateId === a[0] && s.companyId === co.id);
-      if (!s0 || s0.status === "Hired") return { db: d };
-      if (!unlockActive(s0, x.today)) deny("Unlock this profile first.");
-      return { db: { ...d, shortlist: d.shortlist.map((s) => (s === s0 ? { ...s, status: "Hired" } : s)) } };
-    }
+    case "markHired":
+      // Closed: "Hired" kept contacts open for good without a joining fee. A hire now goes
+      // through "Confirm joining" on the hiring card, which raises the joining fee.
+      return deny("Confirm the joining on the hiring card instead.");
     case "addRequirement": {
       const co = needCompany();
       if (!w.canAct) deny("Your employer account isn't active.");
@@ -519,7 +516,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       };
     case "proposeSlots": {
       const [hid, slots] = a as Actions["proposeSlots"];
-      asCompanyOn(hid);
+      pastApplied(asCompanyOn(hid));
       if (!Array.isArray(slots) || !slots.length) deny("Add at least one slot.");
       const clean = slots.slice(0, 5).map((s) => ({ date: str(s.date, 10), time: str(s.time, 5), mode: s.mode, place: str(s.place, 300) }));
       return {
@@ -551,7 +548,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     }
     case "markResult": {
       const [hid, outcome, raw] = a as Actions["markResult"];
-      asCompanyOn(hid);
+      pastApplied(asCompanyOn(hid));
       const note = str(raw, 500);
       return {
         db: onCard(d, x, hid, "company", `Interview result: ${outcome}.`, (h) => ({
@@ -563,7 +560,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     }
     case "sendOffer": {
       const [hid, o] = a as Actions["sendOffer"];
-      asCompanyOn(hid);
+      pastApplied(asCompanyOn(hid));
       const offer: Offer = { monthlySalary: Math.max(0, num(o.monthlySalary)), joiningDate: str(o.joiningDate, 10), designation: str(o.designation, 80), note: str(o.note, 500) };
       return { db: onCard(d, x, hid, "company", `Offer sent: ${offer.designation}, joining ${offer.joiningDate}.`, (h) => ({ ...h, offer, stage: "Offer sent" }), "offer") };
     }
