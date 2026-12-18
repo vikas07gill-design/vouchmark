@@ -7,6 +7,8 @@ import { BRAND } from "./config";
 export type Note = { id: string; at: string; text: string; href: string; urgent?: boolean };
 
 const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+/** Short stable tag for a set of ids, so a summary alert only comes back as unread when what it counts changes (not every new day). */
+const tag = (ids: string[]) => { let h = 0; for (const ch of [...ids].sort().join("|")) h = (h * 31 + ch.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
 const recent = (at: string | undefined, today: string, n = 14) => !!at && days(at.slice(0, 10), today) <= n;
 
 /** Messages from the owner stay in the bell for 30 days (all of them are on /messages). */
@@ -33,10 +35,10 @@ export function notificationsFor(v: View, today: string): Note[] {
     }
     for (const p of v.payments.filter((x) => !x.paidAt)) {
       const left = days(today, p.dueDate);
-      if (left <= 7) out.push({ id: `due-${p.id}-${left < 0 ? "late" : left}`, at: today, text: left < 0 ? `${p.kind} of ₹${p.amount.toLocaleString("en-IN")} is ${-left} days overdue.` : `${p.kind} of ₹${p.amount.toLocaleString("en-IN")} is due on ${p.dueDate}.`, href: `/invoice/${p.id}`, urgent: left < 0 });
+      if (left <= 7) out.push({ id: `due-${p.id}-${left < 0 ? "late" : "soon"}`, at: today, text: left < 0 ? `${p.kind} of ₹${p.amount.toLocaleString("en-IN")} is ${-left} days overdue.` : `${p.kind} of ₹${p.amount.toLocaleString("en-IN")} is due on ${p.dueDate}.`, href: `/invoice/${p.id}`, urgent: left < 0 });
     }
     const late = overdueDays(v, co.id, today);
-    if (late > OVERDUE_PAUSE_DAYS) out.push({ id: `paused-${today}`, at: today, text: "New unlocks are paused until your overdue invoice is settled.", href: "/employer/billing-and-unlocks", urgent: true });
+    if (late > OVERDUE_PAUSE_DAYS) out.push({ id: `paused-${co.id}`, at: today, text: "New unlocks are paused until your overdue invoice is settled.", href: "/employer/billing-and-unlocks", urgent: true });
     for (const h of v.hirings) {
       if (h.stage === "Applied") out.push({ id: `app-${h.id}`, at: h.createdAt.slice(0, 10), text: `${name(h.candidateId)} applied for ${h.role}.`, href: `/employer/hiring/${h.id}` });
       if (h.joinClaim?.status === "Submitted") out.push({ id: `joined-${h.id}`, at: h.joinClaim.submittedAt, text: `${name(h.candidateId)} says they have joined. Please confirm.`, href: `/employer/hiring/${h.id}`, urgent: true });
@@ -81,13 +83,15 @@ export function notificationsFor(v: View, today: string): Note[] {
     for (const c of v.candidates.filter((x) => recent(x.createdAt, today, 3))) out.push({ id: `signup-${c.id}`, at: c.createdAt, text: `New job seeker: ${c.contact.fullName} (${c.city}).`, href: "/admin" });
     for (const p of v.payments.filter((x) => x.paidAt && recent(x.paidAt, today, 3) && x.companyId)) out.push({ id: `paid-${p.id}`, at: p.paidAt!, text: `Received ₹${p.amount.toLocaleString("en-IN")}: ${p.kind}.`, href: "/admin" });
     const overdue = v.payments.filter((x) => !x.paidAt && x.dueDate < today);
-    if (overdue.length) out.push({ id: `overdue-${today}-${overdue.length}`, at: today, text: `${overdue.length} invoice${overdue.length > 1 ? "s are" : " is"} overdue (₹${overdue.reduce((a, p) => a + p.amount, 0).toLocaleString("en-IN")}).`, href: "/admin", urgent: true });
-    const docs = v.candidates.reduce((n, c) => n + Object.values(c.resume?.docs ?? {}).filter((m) => !m.verified && !m.sample && m.kind !== "photo").length, 0);
-    if (docs) out.push({ id: `docs-${today}-${docs}`, at: today, text: `${docs} document${docs > 1 ? "s" : ""} to check.`, href: "/admin" });
+    if (overdue.length) out.push({ id: `overdue-${tag(overdue.map((p) => p.id))}`, at: today, text: `${overdue.length} invoice${overdue.length > 1 ? "s are" : " is"} overdue (₹${overdue.reduce((a, p) => a + p.amount, 0).toLocaleString("en-IN")}).`, href: "/admin", urgent: true });
+    const docIds = v.candidates.flatMap((c) => Object.values(c.resume?.docs ?? {}).filter((m) => !m.verified && !m.sample && m.kind !== "photo").map((m) => m.id));
+    const docs = docIds.length;
+    if (docs) out.push({ id: `docs-${tag(docIds)}`, at: today, text: `${docs} document${docs > 1 ? "s" : ""} to check.`, href: "/admin" });
     for (const h of v.hirings.filter((x) => x.joinClaim?.status === "Employer Confirmed")) out.push({ id: `fee-${h.id}`, at: h.joinClaim!.confirmedAt ?? today, text: `${name(h.candidateId)} joined ${h.company}. Joining fee awaited, then release the coupon.`, href: "/admin/evaluate" });
     for (const h of v.hirings.filter((x) => x.joinClaim?.status === "Submitted")) out.push({ id: `claim-${h.id}`, at: h.joinClaim!.submittedAt, text: `${name(h.candidateId)} says they joined ${h.company}. Waiting for the company to confirm.`, href: "/admin" });
-    const evals = v.candidates.filter((c) => c.status === "Pending Review").length;
-    if (evals) out.push({ id: `evals-${today}-${evals}`, at: today, text: `${evals} interview${evals > 1 ? "s" : ""} waiting for evaluation.`, href: "/admin/evaluate" });
+    const evalIds = v.candidates.filter((c) => c.status === "Pending Review").map((c) => c.id);
+    const evals = evalIds.length;
+    if (evals) out.push({ id: `evals-${tag(evalIds)}`, at: today, text: `${evals} interview${evals > 1 ? "s" : ""} waiting for evaluation.`, href: "/admin/evaluate" });
   }
   return out.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent) || b.at.localeCompare(a.at));
 }
