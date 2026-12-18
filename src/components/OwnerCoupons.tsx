@@ -139,7 +139,6 @@ export function OwnerCoupons() {
     <div className="space-y-6">
       <Card>
         <h2 className="text-lg font-bold">New coupon code</h2>
-        <p className="text-sm text-slate-500">Customers type the code in the coupon box when they pay. Each company or job seeker can use a code once. The discount is taken off before GST.</p>
 
         <p className="mt-4 text-sm font-semibold">Who can use it</p>
         <div className="mt-2 flex flex-wrap gap-2">

@@ -115,7 +115,6 @@ function VideoEditor({ courseId }: { courseId: CourseId }) {
   const [msg, setMsg] = useState("");
   return (
     <div className="space-y-2">
-      <p className="text-sm text-slate-600">Paste a YouTube link for each lesson. Videos play inside the site with YouTube&apos;s own player, so views, watch time and ads count on your channel. A lesson is marked done when the job seeker has watched about 90% of it.{c.price ? " This is a paid course: its videos are shown only to enrolled job seekers, without a YouTube link. Upload them as Unlisted (not Public). Note: anyone enrolled can still copy an Unlisted link, so YouTube can't fully stop sharing." : ""}</p>
       {c.lessons.map((l, i) => (
         <label key={i} className="grid items-center gap-2 text-sm sm:grid-cols-[1fr_1.3fr]">
           <span>{i + 1}. {l}</span>
