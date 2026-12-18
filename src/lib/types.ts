@@ -384,6 +384,8 @@ export type Enrollment = {
   /** Which lessons are finished (0-based). Older records only have the count, meaning the first N. */
   doneLessons?: number[];
   completedAt?: string;
+  /** When the last lesson was finished (lessons can't be ticked off faster than they can be watched). */
+  lastDoneAt?: string;
 };
 /** Owner's YouTube video id for each lesson of each course (same order as the lesson names). */
 export type CourseMedia = Partial<Record<CourseId, string[]>>;

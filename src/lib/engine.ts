@@ -133,6 +133,8 @@ export function priceOf(d: DbState, x: Ctx, buyer: Buyer, base: number, use: Cou
 }
 const codeNote = (cp?: PlanCoupon) => (cp ? ` · code ${cp.code} (${couponLabel(cp)})` : "");
 /** Observation notes: long enough to be useful, short enough to read on a phone. */
+/** Shortest time between two finished lessons. */
+export const LESSON_GAP_MS = 3 * 60000;
 export const NOTE_LIMITS = { minNotes: 20, notes: 1200, evaluator: 60 };
 
 const str = (v: unknown, max = 500) => (typeof v === "string" ? v.slice(0, max) : "");
@@ -256,11 +258,19 @@ function cleanSelfPatch(c: Candidate, p: Partial<Candidate>): Partial<Candidate>
       ...(isIdDoc(m.kind) ? { private: true } : {}),
       shares: Array.isArray(m.shares) ? m.shares.slice(0, 20).map((s) => ({ companyId: str(s.companyId, 40), company: str(s.company, 120), until: str(s.until, 10) })) : undefined,
     }]; }));
-    const keepVerified = new Set((c.resume?.jobs ?? []).filter((j) => j.verifiedBy).map((j) => j.id));
-    const jobs = (p.resume.jobs ?? []).map((j) => (keepVerified.has(j.id) ? { ...j, verifiedBy: c.resume!.jobs.find((o) => o.id === j.id)!.verifiedBy } : { ...j, verifiedBy: undefined }));
+    // A platform-verified job keeps its company, title and start month: only duties and end date can change.
+    const verifiedJobs = new Map((c.resume?.jobs ?? []).filter((j) => j.verifiedBy).map((j) => [j.id, j]));
+    const jobs = (p.resume.jobs ?? []).map((j) => {
+      const v = verifiedJobs.get(j.id);
+      return v ? { ...j, company: v.company, title: v.title, from: v.from, verifiedBy: v.verifiedBy } : { ...j, verifiedBy: undefined };
+    });
+    // "<Brand> certificate: ..." lines are added by the platform when a course is finished; they can't be typed in.
+    const ours = (t: unknown) => typeof t === "string" && t.trim().toLowerCase().startsWith(`${BRAND} certificate`.toLowerCase());
+    const earned = (c.resume?.certifications ?? []).filter(ours);
+    const certifications = [...(Array.isArray(p.resume.certifications) ? p.resume.certifications : []).filter((t) => !ours(t)), ...earned];
     // The profile photo is public, so it may only point at an actual photo (never an ID card).
     const photoDocId = p.resume.photoDocId && docs[p.resume.photoDocId]?.kind === "photo" ? p.resume.photoDocId : undefined;
-    out.resume = { ...p.resume, docs, jobs, photoDocId };
+    out.resume = { ...p.resume, docs, jobs, certifications, photoDocId };
   }
   return out;
 }
@@ -645,6 +655,10 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       let en = d.enrollments.find((e) => e.candidateId === me.id && e.courseId === courseId);
       if (!en && course.price > 0) deny("Enrol in this course first.");
       if (!en) en = { candidateId: me.id, courseId, enrolledAt: x.today, done: 0 };
+      // The certificate goes on the resume, so lessons can't be ticked off faster than a short video.
+      const lessonIdx = typeof lesson === "number" ? lesson : undefined;
+      if (en.lastDoneAt && Date.parse(x.now) - Date.parse(en.lastDoneAt) < LESSON_GAP_MS && !(lessonIdx !== undefined && doneLessonsOf(en).includes(lessonIdx)))
+        deny("Please watch the lesson to the end first.");
       return { db: finishLesson(d, x, me.id, courseId, en, typeof lesson === "number" ? lesson : undefined) };
     }
     case "joinSeminar": {
@@ -769,7 +783,7 @@ function finishLesson(d: DbState, x: Ctx, candidateId: string, courseId: CourseI
   if (idx === undefined || idx < 0 || idx >= n || en.completedAt) return d;
   const doneLessons = have.includes(idx) ? have : [...have, idx].sort((p, q) => p - q);
   const finished = doneLessons.length >= n;
-  const next: Enrollment = { ...en, doneLessons, done: doneLessons.length, completedAt: finished ? x.today : undefined };
+  const next: Enrollment = { ...en, doneLessons, done: doneLessons.length, completedAt: finished ? x.today : undefined, lastDoneAt: x.now };
   const exists = d.enrollments.some((e) => e.candidateId === candidateId && e.courseId === courseId);
   const enrollments = exists ? d.enrollments.map((e) => (e.candidateId === candidateId && e.courseId === courseId ? next : e)) : [...d.enrollments, next];
   const cert = `${BRAND} certificate: ${course.title}`;
