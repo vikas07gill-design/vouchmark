@@ -102,7 +102,7 @@ export default function Dashboard() {
   const copyLink = () => { navigator.clipboard?.writeText(`${location.origin}${sharePath(me)}`); setCopied(true); setTimeout(() => setCopied(false), 1800); };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto max-w-4xl space-y-5">
       {/* 3D profile card */}
       <TiltCard>
         <div className="flex items-start gap-4">

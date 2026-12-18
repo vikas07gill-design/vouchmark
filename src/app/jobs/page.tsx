@@ -77,4 +77,4 @@ export default function Jobs() {
 }
 
 /** A filter chip (select or button). Dark when a filter is on. */
-const chip = (on: boolean) => cx("min-h-11 shrink-0 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-slate-900 !bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700");
+const chip = (on: boolean) => cx("min-h-11 shrink-0 md:min-h-9 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-slate-900 !bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700");

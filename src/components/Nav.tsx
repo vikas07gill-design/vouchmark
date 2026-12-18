@@ -124,12 +124,12 @@ export function Nav() {
   const who = r === "candidate" ? me?.contact.fullName : r === "company" ? company?.name : r === "owner" ? "Owner" : undefined;
   const badge = r ? ROLE_LABEL[r] : "";
   const linkCls = (on: boolean) =>
-    cx("rounded-full px-3.5 py-2 text-sm font-medium transition", on ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900");
+    cx("whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition lg:px-3.5 lg:py-2", on ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900");
   // A shared resume link (/r/...) shows only the resume: no menu, no bell, no login details.
   if (path.startsWith("/r/")) {
     return (
       <header className="border-b border-slate-200/70 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center px-4 py-3"><Logo /></div>
+        <div className="mx-auto flex max-w-6xl items-center px-4 py-3"><Logo /></div>
       </header>
     );
   }
@@ -143,9 +143,9 @@ export function Nav() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-lg">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
         <Logo />
-        <nav className="ml-6 hidden flex-1 items-center gap-1 lg:flex">
+        <nav className="ml-4 hidden flex-1 items-center gap-0.5 md:flex lg:ml-6 lg:gap-1">
           {r ? (
             <>
               {MAIN[r].map((l) => (
@@ -172,15 +172,15 @@ export function Nav() {
             GUEST.map((l) => <Link key={l.href} href={l.href} className={linkCls(active(l.href))}>{l.label}</Link>)
           )}
         </nav>
-        <div className="ml-auto hidden items-center gap-3 lg:flex">
+        <div className="ml-auto hidden items-center gap-2 md:flex lg:gap-3">
           {who ? (
             <>
               <Bell />
-              <span className="text-right leading-tight">
+              <span className="hidden text-right leading-tight lg:block">
                 <span className="block max-w-56 truncate text-sm font-semibold text-slate-900">{who}</span>
                 <span className="block text-xs text-slate-500">{badge} login</span>
               </span>
-              <button onClick={out} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300 hover:bg-slate-50">Log out</button>
+              <button onClick={out} className="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-slate-300 hover:bg-slate-50 lg:px-4 lg:py-2">Log out</button>
             </>
           ) : (
             <Link href="/login" className="press rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-700">Log in</Link>
@@ -188,15 +188,15 @@ export function Nav() {
         </div>
         {/* Phone: logged-in users get the bottom bar, so the top only needs the bell. */}
         {who ? (
-          <span className="ml-auto lg:hidden"><Bell /></span>
+          <span className="ml-auto md:hidden"><Bell /></span>
         ) : (
-          <button className="ml-auto grid h-11 w-11 place-items-center rounded-xl ring-1 ring-slate-200 lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
+          <button className="ml-auto grid h-11 w-11 place-items-center rounded-xl ring-1 ring-slate-200 md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
             <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor"><path d="M3 5h14v2H3zm0 4h14v2H3zm0 4h14v2H3z" /></svg>
           </button>
         )}
       </div>
       {open && !who && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden" onClick={() => setOpen(false)}>
+        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden" onClick={() => setOpen(false)}>
           {GUEST.map((l) => <Link key={l.href} href={l.href} className="block rounded-lg px-2 py-3 text-slate-700 hover:bg-slate-50">{l.label}</Link>)}
           <Link href="/login" className="mt-1 block rounded-lg px-2 py-3 font-semibold text-slate-900 hover:bg-slate-50">Log in</Link>
         </div>
@@ -225,9 +225,9 @@ export function BottomBar() {
 
   return (
     <>
-      <div className="h-20 lg:hidden" aria-hidden />
+      <div className="h-20 md:hidden" aria-hidden />
       {sheet && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 lg:hidden" onClick={() => setSheet(false)}>
+        <div className="fixed inset-0 z-50 bg-slate-950/50 md:hidden" onClick={() => setSheet(false)}>
           <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200" />
             <p className="px-3 pb-2 text-sm"><b>{who}</b> <span className="text-slate-500">· {ROLE_LABEL[role]} login</span></p>
@@ -238,7 +238,7 @@ export function BottomBar() {
           </div>
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-800 bg-[#111827] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-800 bg-[#111827] px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
         {MAIN[role].map((l) => (
           <Link key={l.href} href={l.href} className={cx(tab(active(l.href)), "relative")}>
             <Icon name={l.icon} />

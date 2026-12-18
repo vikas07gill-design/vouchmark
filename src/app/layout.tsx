@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${inter.className} min-h-screen bg-slate-50 text-slate-900 antialiased`}>
         <StoreProvider>
           <Nav />
-          <main className="mx-auto max-w-7xl px-4 py-6 sm:py-12"><RoleGate>{children}</RoleGate></main>
+          <main className="mx-auto max-w-6xl px-4 py-6 sm:py-10"><RoleGate>{children}</RoleGate></main>
           <Footer />
           <BottomBar />
         </StoreProvider>

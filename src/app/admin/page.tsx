@@ -93,7 +93,7 @@ export default function OwnerDashboard() {
       {section.tabs.length > 1 && (
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {section.tabs.map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={cx("min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold", tab === t ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700")}>
+            <button key={t} onClick={() => setTab(t)} className={cx("min-h-11 shrink-0 md:min-h-9 rounded-full border px-4 text-sm font-semibold", tab === t ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700")}>
               {t}
               {t === "Payments" && overdue.length > 0 && <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 text-xs text-white">{overdue.length}</span>}
             </button>

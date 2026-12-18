@@ -57,11 +57,11 @@ export default function TalentPage() {
       {/* Phone: one row with Verified/All and a Filters button that opens the filter list */}
       <div className="-mx-4 mb-4 flex items-center gap-2 overflow-x-auto px-4 lg:hidden">
         {(["tested", "all"] as const).map((v) => (
-          <button key={v} onClick={() => setView(v)} className={cx("min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold", view === v ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700")}>
+          <button key={v} onClick={() => setView(v)} className={cx("min-h-11 shrink-0 md:min-h-9 rounded-full border px-4 text-sm font-semibold", view === v ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700")}>
             {v === "tested" ? `Verified (${testedCount})` : `All (${db.candidates.length})`}
           </button>
         ))}
-        <button onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters} className={cx("min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold", activeFilters ? "border-orange-500 bg-orange-50 text-orange-700" : "border-slate-300 bg-white text-slate-700")}>
+        <button onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters} className={cx("min-h-11 shrink-0 md:min-h-9 rounded-full border px-4 text-sm font-semibold", activeFilters ? "border-orange-500 bg-orange-50 text-orange-700" : "border-slate-300 bg-white text-slate-700")}>
           Filters{activeFilters ? ` (${activeFilters})` : ""} {showFilters ? "▴" : "▾"}
         </button>
       </div>
