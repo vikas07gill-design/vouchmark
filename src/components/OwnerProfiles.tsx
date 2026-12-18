@@ -54,7 +54,6 @@ export function OwnerProfiles() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold">Profile review</h2>
-            <p className="text-sm text-slate-500">Every {kind === "candidate" ? "job seeker" : "company"}, what is missing, and a message by bell and email to one or many.</p>
           </div>
           <div className="flex gap-1 rounded-full bg-slate-100 p-1">
             {(["candidate", "company"] as const).map((k) => (

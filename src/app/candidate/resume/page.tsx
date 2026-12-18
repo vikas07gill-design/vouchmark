@@ -286,7 +286,6 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
                 <p className="text-base font-bold">✓ Your resume is ready</p>
                 {r.updatedAt && <p className="text-xs text-slate-500">Last updated {new Date(r.updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>}
               </div>
-              <p className="text-sm text-slate-600">Changed job, got a new course or a raise? Edit any part below. Your share link updates by itself, so companies always see the latest.</p>
               <div className="grid grid-cols-2 gap-2">
                 {STEPS.slice(0, -1).map((s, i) => (
                   <button key={s.title} type="button" onClick={() => go(i)}

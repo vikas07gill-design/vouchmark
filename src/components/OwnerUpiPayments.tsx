@@ -70,7 +70,6 @@ export function OwnerUpiPayments() {
     <div className="space-y-6">
       <Card>
         <h2 className="text-lg font-bold">UPI payments</h2>
-        <p className="text-sm text-slate-500">Customers pay straight to your UPI ID (no gateway fee), then type their UPI reference number (UTR). Upload your bank statement and every payment found in it opens automatically. If a customer forgot the UTR, press <b>Add UTR</b> and type the reference from your bank yourself.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label className="block text-sm"><span className="font-semibold">Your UPI ID</span>
             <input className="mt-1 w-full" placeholder="e.g. careerchinta@okhdfcbank" value={f.upiId} onChange={(e) => { setF({ ...f, upiId: e.target.value }); setMsg(""); }} /></label>

@@ -56,8 +56,7 @@ export default function BillingAndUnlocks() {
       <MyPayRequests />
 
       <Fold title="Prices" note={`${inr(BROWSE_FEE)} / month`}>
-        <p className="text-sm text-slate-600">The plan shows every verified and unverified profile: badge, expected in-hand salary, evaluator notes and skills. Mobile number and email stay hidden until you unlock a profile.</p>
-        <ul className="mt-3 space-y-2 text-sm">
+        <ul className="space-y-2 text-sm">
           <li className="flex justify-between"><span>Browsing plan</span><b>{inr(BROWSE_FEE)} / month</b></li>
           <li className="flex justify-between"><span>Unlock verified profile</span><b>{inr(UNLOCK_FEE_VERIFIED)}</b></li>
           <li className="flex justify-between"><span>Unlock unverified profile</span><b>{inr(UNLOCK_FEE_UNVERIFIED)}</b></li>
@@ -87,7 +86,6 @@ export default function BillingAndUnlocks() {
 
       {ended.length > 0 && (
         <Fold title="Ended unlocks" note={`${ended.length}`}>
-          <p className="text-sm text-slate-500">Mobile and email are hidden again. Unlock again from the profile for another {UNLOCK_DAYS} days.</p>
           <Table head={["Profile", "Type", "Ended", ""]}>
             {ended.map(({ s, end, c }) => (
               <tr key={s.candidateId} className="border-t border-slate-100">
@@ -102,7 +100,6 @@ export default function BillingAndUnlocks() {
       )}
 
       <Fold title="Invoices" note={`${invoices.filter((p) => !p.paidAt).length} due · ${invoices.length} total`} open={invoices.some((p) => !p.paidAt)}>
-        <p className="text-sm text-slate-500">Plan, unlock and joining fee invoices. A joining fee is raised when you confirm that a candidate has joined; part of it pays for the candidate&apos;s movie or food coupon.</p>
         {invoices.length === 0 ? <p className="mt-3 text-sm text-slate-500">No invoices yet.</p> : (
           <Table head={["For", "Amount", "Raised", "Due", "Status", ""]}>
             {invoices.map((p) => {
