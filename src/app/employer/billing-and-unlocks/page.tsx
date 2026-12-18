@@ -158,16 +158,18 @@ function CompanyDetails() {
   const [f, setF] = useState({ name: company?.name ?? "", contactName: company?.contactName ?? "", city: company?.city ?? "", address: company?.address ?? "", gst: company?.gst ?? "" });
   const [msg, setMsg] = useState("");
   if (!company) return null;
+  // Name and GST were checked at approval: the employer can't change them afterwards (a missing GST can be added).
+  const locked = (k: keyof typeof f) => company.approved && (k === "name" || (k === "gst" && !!company.gst));
   const field = (k: keyof typeof f, label: string, wide = false) => (
     <label className={cx("block text-sm", wide && "sm:col-span-2")}>
       <span className="font-semibold">{label}</span>
-      <input className="mt-1 w-full" value={f[k]} onChange={(e) => { setF({ ...f, [k]: e.target.value }); setMsg(""); }} />
+      <input className={cx("mt-1 w-full", locked(k) && "opacity-60")} readOnly={locked(k)} value={f[k]} onChange={(e) => { setF({ ...f, [k]: e.target.value }); setMsg(""); }} />
     </label>
   );
   return (
     <Card>
       <h2 id="company-details" className="text-lg font-bold">Company details</h2>
-      <p className="text-sm text-slate-500">Used on your invoices. Phone and email are your login, so write to us to change them.</p>
+      <p className="text-sm text-slate-500">Used on your invoices. Phone and email are your login{company.approved ? ", and the company name and GST number were checked at approval" : ""}, so write to us to change them.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {field("name", "Company name")}
         {field("contactName", "Contact person")}

@@ -756,6 +756,9 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       if (p?.gst !== undefined) patch.gst = str(p.gst, 20).toUpperCase().trim();
       if (p?.contactName !== undefined) patch.contactName = str(p.contactName, 80);
       if (patch.gst && !/^[0-9A-Z]{15}$/.test(patch.gst)) deny("GST number should be 15 letters and digits.");
+      // We approved this name and GST number: after approval only the owner changes them (a GST number can still be added once).
+      if (!w.owner && co.approved && ((patch.name !== undefined && patch.name !== co.name) || (patch.gst !== undefined && co.gst && patch.gst !== co.gst)))
+        deny("Your company name and GST number were checked when we approved you. Write to support@careerchinta.com to change them.");
       return { db: { ...d, companies: d.companies.map((c) => (c.id === cid ? { ...c, ...patch } : c)) } };
     }
   }
