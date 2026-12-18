@@ -37,7 +37,7 @@ export default function PublicResume() {
           <p className="text-sm text-slate-400">Log in as an employer to shortlist and unlock phone, email and documents.</p>
         </div>
         <div className="flex gap-2">
-          {c.status === "Tested" && <Link href={role === "company" ? `/talent/${c.id}` : "/login?as=hire"} className="rounded-full bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950">Contact via {BRAND}</Link>}
+          {c.status === "Tested" && <Link href={role === "company" ? `/talent/${c.id}` : "/login?as=hire"} className="press rounded-full bg-amber-400 [--press:#b45309] px-5 py-2.5 text-sm font-semibold text-slate-950">Contact via {BRAND}</Link>}
           <Link href="/talent" className="rounded-full px-5 py-2.5 text-sm font-semibold ring-1 ring-white/25">Browse talent</Link>
         </div>
       </div>

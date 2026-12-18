@@ -6,7 +6,7 @@ import { fmtDate, inr, todayISO } from "@/lib/format";
 import { JOIN_STEPS, type DocMeta, type Hiring } from "@/lib/types";
 import { addDays } from "@/lib/engine";
 import { DocChip, DocUpload } from "./Docs";
-import { Button, Card, cx } from "./ui";
+import { Button, cx } from "./ui";
 
 /** Submitted → Employer Confirmed → Fee Settled & Coupon Issued */
 export function JoinSteps({ h }: { h: Hiring }) {
@@ -106,9 +106,14 @@ export function IJoinedCard() {
   if (!tracked.length && !eligible.length && !rejected.length) return null;
   const chosen = eligible.find((h) => h.id === pick) ?? (eligible.length === 1 ? eligible[0] : undefined);
   return (
-    <Card className="space-y-4">
+    <details open={tracked.length > 0} className="rise group rounded-3xl bg-white shadow-[0_8px_24px_-16px_rgba(15,23,42,.35)] ring-1 ring-slate-200">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+        <h2 className="flex-1 text-base font-bold sm:text-lg">I Joined 🎉</h2>
+        <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">{tracked.length ? "Coupon status" : `Get a ${inr(COUPON_VALUE)} coupon`}</span>
+        <span className="shrink-0 text-slate-400 transition-transform group-open:rotate-180">▾</span>
+      </summary>
+      <div className="space-y-4 px-5 pb-5">
       <div>
-        <h2 className="text-lg font-bold">I Joined 🎉</h2>
         <p className="text-sm text-slate-600">Joined a company you met here? Tell us. When the company confirms and settles its joining fee, you get a free movie or food coupon.</p>
       </div>
       {tracked.map((h) => (
@@ -132,6 +137,7 @@ export function IJoinedCard() {
           {chosen ? <IJoinedForm key={chosen.id} h={chosen} /> : <p className="text-sm text-slate-500">Choose the company you joined.</p>}
         </div>
       )}
-    </Card>
+      </div>
+    </details>
   );
 }

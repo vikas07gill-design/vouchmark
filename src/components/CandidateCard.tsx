@@ -17,7 +17,7 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
   const tested = c.status === "Tested";
   const slab = slabById(c.evaluation?.slabId);
   return (
-    <Card className={cx("flex flex-col gap-4 transition hover:-translate-y-0.5 hover:shadow-lg", tested ? "border-emerald-200" : "border-dashed bg-slate-50/60")}>
+    <Card className={cx("lift flex flex-col gap-4", tested ? "border-emerald-200" : "border-dashed bg-slate-50/60")}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">

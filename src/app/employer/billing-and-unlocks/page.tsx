@@ -5,8 +5,9 @@ import { useStore } from "@/lib/store";
 import { BROWSE_DAYS, BROWSE_FEE, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
 import { unlockEnd } from "@/lib/engine";
 import { fmtDate, inr, todayISO } from "@/lib/format";
-import { Button, Card, PageHeader, cx } from "@/components/ui";
+import { Button, Card, cx } from "@/components/ui";
 import { MyPayRequests } from "@/components/MyPayRequests";
+import { Fold, GlassStat, Ring, TiltCard } from "@/components/depth";
 
 const daysLeft = (end: string, today: string) => Math.round((Date.parse(end) - Date.parse(today)) / 86400000) + 1;
 
@@ -28,62 +29,64 @@ export default function BillingAndUnlocks() {
   const spent = db.payments.filter((p) => p.paidAt).reduce((n, p) => n + p.amount, 0);
 
   return (
-    <div className="space-y-8">
-      <PageHeader eyebrow={company.name} title="Billing" sub="Your browsing plan, every contact you've unlocked and joining fees, in one place." />
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className={cx("lg:col-span-2", companyAccess === "active" ? "border-emerald-200" : "border-amber-300")}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Browsing plan</p>
-          <p className="mt-1 text-3xl font-extrabold">{inr(BROWSE_FEE)} <span className="text-base font-semibold text-slate-500">/ month</span></p>
-          <p className="mt-2 text-sm text-slate-600">See every verified and unverified profile: badge, expected in-hand salary, evaluator notes and skills. Mobile number and email stay hidden until you unlock a profile.</p>
-          <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm">
-            {companyAccess === "pending" && <p><b>Awaiting approval.</b> We check your GST details first, usually within one working day. You can buy the plan after that.</p>}
-            {companyAccess === "none" && <p><b>No plan yet.</b> Start the plan to browse all profiles.</p>}
-            {companyAccess === "expired" && sub && <p><b>Your {sub.plan} ended on {fmtDate(sub.end)}.</b> Your shortlist and hiring cards are safe. Renew to browse and unlock again.</p>}
-            {companyAccess === "active" && sub && <p><b>Active</b> · {sub.plan} · runs until <b>{fmtDate(sub.end)}</b> ({daysLeft(sub.end, today)} days left)</p>}
+    <div className="space-y-5">
+      <TiltCard>
+        <div className="flex items-start gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">{company.name}</p>
+            <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Billing</h1>
+            <p className="mt-1 text-sm text-slate-300">
+              {companyAccess === "pending" && "Awaiting approval. We check your GST details first, usually within one working day."}
+              {companyAccess === "none" && "No plan yet. Start the plan to browse all profiles."}
+              {companyAccess === "expired" && sub && `Your ${sub.plan} ended on ${fmtDate(sub.end)}. Your shortlist and hiring cards are safe.`}
+              {companyAccess === "active" && sub && `${sub.plan} · runs until ${fmtDate(sub.end)}`}
+            </p>
           </div>
-          {companyAccess !== "pending" && <BuyPlan renew={companyAccess === "active"} />}
-          <p className="mt-2 text-xs text-slate-500">{db.upiPay ? "Pay by UPI (Google Pay, PhonePe, Paytm or any bank app). Your plan starts as soon as we see the payment." : "Payments are not open yet, so the plan can only be started with a 100% discount code from us. Please write to support@careerchinta.com."}</p>
-        </Card>
-        <Card>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Prices</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li className="flex justify-between"><span>Browsing plan</span><b>{inr(BROWSE_FEE)} / month</b></li>
-            <li className="flex justify-between"><span>Unlock verified profile</span><b>{inr(UNLOCK_FEE_VERIFIED)}</b></li>
-            <li className="flex justify-between"><span>Unlock unverified profile</span><b>{inr(UNLOCK_FEE_UNVERIFIED)}</b></li>
-            <li className="flex justify-between"><span>Each unlock open for</span><b>{UNLOCK_DAYS} days</b></li>
-            <li className="flex justify-between gap-3"><span>Joining fee</span><b className="text-right">{joiningFeeLabel(db.joiningFee)}</b></li>
-          </ul>
-          <p className="mt-4 text-xs text-slate-500">Total paid so far: <b>{inr(spent)}</b></p>
-        </Card>
-      </div>
+          {companyAccess === "active" && sub && <Ring pct={Math.min(100, Math.round((daysLeft(sub.end, today) / BROWSE_DAYS) * 100))} label={`${daysLeft(sub.end, today)}d`} sub="left" />}
+        </div>
+        <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+          <GlassStat n={`${inr(BROWSE_FEE)}`} l="Plan per month" />
+          <GlassStat n={active.length} l="Open unlocks" />
+          <GlassStat n={inr(spent)} l="Paid so far" />
+        </div>
+        {companyAccess !== "pending" && <BuyPlan renew={companyAccess === "active"} />}
+        <p className="mt-2 text-xs text-slate-400">{db.upiPay ? "Pay by UPI (Google Pay, PhonePe, Paytm or any bank app). Your plan starts as soon as we see the payment." : "Payments are not open yet, so the plan can only be started with a 100% discount code from us. Please write to support@careerchinta.com."}</p>
+      </TiltCard>
 
       <MyPayRequests />
 
-      <Card>
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">Open unlocks ({active.length})</h2>
-          <Link href="/talent" className="text-sm font-semibold text-amber-700 underline">Find more profiles</Link>
-        </div>
+      <Fold title="Prices" note={`${inr(BROWSE_FEE)} / month`}>
+        <p className="text-sm text-slate-600">The plan shows every verified and unverified profile: badge, expected in-hand salary, evaluator notes and skills. Mobile number and email stay hidden until you unlock a profile.</p>
+        <ul className="mt-3 space-y-2 text-sm">
+          <li className="flex justify-between"><span>Browsing plan</span><b>{inr(BROWSE_FEE)} / month</b></li>
+          <li className="flex justify-between"><span>Unlock verified profile</span><b>{inr(UNLOCK_FEE_VERIFIED)}</b></li>
+          <li className="flex justify-between"><span>Unlock unverified profile</span><b>{inr(UNLOCK_FEE_UNVERIFIED)}</b></li>
+          <li className="flex justify-between"><span>Each unlock open for</span><b>{UNLOCK_DAYS} days</b></li>
+          <li className="flex justify-between gap-3"><span>Joining fee</span><b className="text-right">{joiningFeeLabel(db.joiningFee)}</b></li>
+        </ul>
+      </Fold>
+
+      <Fold title="Open unlocks" note={`${active.length}`} open={active.length > 0}>
+        <Link href="/talent" className="text-sm font-semibold text-orange-600">Find more profiles →</Link>
         {active.length === 0 ? <p className="mt-3 text-sm text-slate-500">No open unlocks.</p> : (
-          <Table head={["Profile", "Type", "Paid", "Unlocked", "Open until", ""]}>
+          <ul className="mt-3 space-y-2">
             {active.map(({ s, end, c }) => (
-              <tr key={s.candidateId} className="border-t border-slate-100">
-                <td className="py-2 pr-3 font-semibold">{name(s.candidateId)}</td>
-                <td className="py-2 pr-3">{c?.status === "Tested" ? "Verified" : "Unverified"}</td>
-                <td className="py-2 pr-3">{s.fee ? inr(s.fee) : "—"}</td>
-                <td className="py-2 pr-3">{s.unlockedAt ? fmtDate(s.unlockedAt) : "—"}</td>
-                <td className="py-2 pr-3">{s.status === "Hired" ? "Hired · stays open" : `${fmtDate(end)} (${daysLeft(end, today)} days left)`}</td>
-                <td className="py-2"><Link href={`/talent/${s.candidateId}`} className="font-semibold underline">Open</Link></td>
-              </tr>
+              <li key={s.candidateId}>
+                <Link href={`/talent/${s.candidateId}`} className="lift flex items-center justify-between gap-3 rounded-2xl border border-slate-200 p-3 text-sm">
+                  <span className="min-w-0">
+                    <b className="block truncate">{name(s.candidateId)}</b>
+                    <span className="text-slate-500">{c?.status === "Tested" ? "Verified" : "Unverified"} · {s.fee ? inr(s.fee) : "—"}{s.unlockedAt ? ` · unlocked ${fmtDate(s.unlockedAt)}` : ""}</span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">{s.status === "Hired" ? "Hired · stays open" : `${daysLeft(end, today)} days left`}</span>
+                </Link>
+              </li>
             ))}
-          </Table>
+          </ul>
         )}
-      </Card>
+      </Fold>
 
       {ended.length > 0 && (
-        <Card>
-          <h2 className="text-lg font-bold">Ended unlocks ({ended.length})</h2>
+        <Fold title="Ended unlocks" note={`${ended.length}`}>
           <p className="text-sm text-slate-500">Mobile and email are hidden again. Unlock again from the profile for another {UNLOCK_DAYS} days.</p>
           <Table head={["Profile", "Type", "Ended", ""]}>
             {ended.map(({ s, end, c }) => (
@@ -95,11 +98,10 @@ export default function BillingAndUnlocks() {
               </tr>
             ))}
           </Table>
-        </Card>
+        </Fold>
       )}
 
-      <Card>
-        <h2 className="text-lg font-bold">Invoices</h2>
+      <Fold title="Invoices" note={`${invoices.filter((p) => !p.paidAt).length} due · ${invoices.length} total`} open={invoices.some((p) => !p.paidAt)}>
         <p className="text-sm text-slate-500">Plan, unlock and joining fee invoices. A joining fee is raised when you confirm that a candidate has joined; part of it pays for the candidate&apos;s movie or food coupon.</p>
         {invoices.length === 0 ? <p className="mt-3 text-sm text-slate-500">No invoices yet.</p> : (
           <Table head={["For", "Amount", "Raised", "Due", "Status", ""]}>
@@ -122,7 +124,7 @@ export default function BillingAndUnlocks() {
           </Table>
         )}
         <p className="mt-3 text-xs text-slate-500">{db.upiPay ? "Settle a joining fee with Pay by UPI next to the invoice. It shows as paid once we see the money." : "To settle a joining fee, pay by bank transfer to the account on your invoice. Our team marks it as received."}</p>
-      </Card>
+      </Fold>
       <CompanyDetails />
     </div>
   );
@@ -144,8 +146,8 @@ function BuyPlan({ renew }: { renew: boolean }) {
   return (
     <div className="mt-4 space-y-2">
       <Button variant="gold" disabled={busy} onClick={buy}>{open ? "Payment pending · Enter UTR" : renew ? `Add ${BROWSE_DAYS} more days · ${inr(BROWSE_FEE)}${plusGst}` : `Buy plan · ${inr(BROWSE_FEE)}${plusGst}`}</Button>
-      <p className="text-xs text-slate-500">Have a coupon code? Enter it at checkout.</p>
-      {msg && <p className="text-sm text-emerald-700">{msg}</p>}
+      <p className="text-xs text-slate-400">Have a coupon code? Enter it at checkout.</p>
+      {msg && <p className="text-sm text-emerald-400">{msg}</p>}
     </div>
   );
 }

@@ -46,7 +46,7 @@ export function RoleGate({ children }: { children: React.ReactNode }) {
         <h1 className="text-xl font-bold">This page is for {rule.roles.map((r) => ROLE_LABEL[r]).join(" / ")} logins</h1>
         <p className="text-sm text-slate-600">You are logged in as {ROLE_LABEL[role]}. Each side of {BRAND} only sees its own pages.</p>
         <div className="flex justify-center gap-2">
-          <Link href={homeFor(role)} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Go to my dashboard</Link>
+          <Link href={homeFor(role)} className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Go to my dashboard</Link>
           <button onClick={async () => { await logout(); router.push("/login"); }} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Switch login</button>
         </div>
       </Card>

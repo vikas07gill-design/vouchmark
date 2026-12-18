@@ -12,7 +12,7 @@ export function Footer() {
   if (path.startsWith("/r/")) {
     return (
       <footer className="mt-16 border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500">
           <p>© 2026 {DOMAIN}</p>
           <p className="flex gap-3"><Link href="/privacy" className="hover:text-slate-800">Privacy Policy</Link><Link href="/terms" className="hover:text-slate-800">Terms of Use</Link></p>
         </div>
@@ -21,7 +21,7 @@ export function Footer() {
   }
   return (
     <footer className="mt-24 border-t border-slate-200 bg-white">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-3">
           <Logo />
           <p className="text-sm text-slate-500">Verified accountants. Transparent salaries. Built for Indian SMEs and CA firms.</p>
@@ -31,7 +31,7 @@ export function Footer() {
         <FooterCol title="Company" links={[["/contact", "Contact us"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Use"], ["/refund-policy", "Refund & Cancellation"]]} />
       </div>
       <div className="border-t border-slate-100">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500">
           <p>© 2026 {DOMAIN} · Chapter 1: Accounting &amp; Finance</p>
           <p className="flex items-center gap-3">
             {db.demoMode && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Demo · sample data</span>}

@@ -48,7 +48,7 @@ export function ResumeImport({ onApply, applyLabel = "Fill my resume", compact }
           <p className="text-sm text-slate-600">Upload it and we fill in the form for you. You check and edit everything before it shows on your link.</p>
         </div>
         <button type="button" disabled={busy} onClick={() => ref.current?.click()}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300 disabled:opacity-60">
+          className="inline-flex shrink-0 items-center gap-1.5 press rounded-full bg-amber-400 [--press:#b45309] px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300 disabled:opacity-60">
           {busy ? "Reading your resume…" : found ? "Upload another PDF" : "⬆ Upload resume PDF"}
         </button>
         <input ref={ref} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void read(f); }} />

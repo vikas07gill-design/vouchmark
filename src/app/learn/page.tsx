@@ -54,7 +54,7 @@ export default function Learn() {
       {!seeker && (
         <Card className="flex flex-wrap items-center justify-between gap-3 bg-amber-50 ring-1 ring-amber-200">
           <p className="text-sm text-amber-900">{role ? "You can watch the free courses. Progress and certificates are for job seeker logins." : "Free courses are open to everyone. Log in as a job seeker to save your progress and get the certificate on your resume."}</p>
-          {!role && <Link href="/login?next=/learn" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Log in</Link>}
+          {!role && <Link href="/login?next=/learn" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Log in</Link>}
         </Card>
       )}
 
@@ -201,7 +201,7 @@ function CourseCard({ c, enrolled, seeker, lessonsWithVideo, onEnroll, onOpen, h
         ) : seeker ? (
           <Button className="w-full" variant={highlight ? "gold" : "primary"} onClick={onEnroll}>{pending ? "Payment pending · Enter UTR" : `Enrol · ${inr(c.price)}`}</Button>
         ) : (
-          <Link href="/login?next=/learn" className="block rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white">Log in to enrol · {inr(c.price)}</Link>
+          <Link href="/login?next=/learn" className="block press rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white">Log in to enrol · {inr(c.price)}</Link>
         )}
       </div>
     </Card>
@@ -240,7 +240,7 @@ function SeminarCard({ s, now, seeker, loggedIn, meId, onToggle, onJoin, onRecor
       {!ended && (
         <div className="flex flex-wrap items-center gap-2">
           {!loggedIn ? (
-            <Link href="/login?next=/learn" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Log in to register</Link>
+            <Link href="/login?next=/learn" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Log in to register</Link>
           ) : !seeker ? null : joinable && s.link && (isIn || s.price === 0) ? (
             <Button className="!bg-red-600 !text-white" onClick={onJoin}>Join live class</Button>
           ) : isIn ? (

@@ -33,20 +33,20 @@ export function StatusPill({ status }: { status: ProfileStatus }) {
 }
 
 export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cx("rounded-3xl border border-slate-200 bg-white p-6 shadow-sm", className)}>{children}</div>;
+  return <div className={cx("rise rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_10px_28px_-18px_rgba(15,23,42,.45),0_1px_0_rgba(15,23,42,.04)] sm:p-6", className)}>{children}</div>;
 }
 
 export function Button({
   children, variant = "primary", className, ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "gold" }) {
   const v = {
-    primary: "bg-slate-900 text-white hover:bg-slate-800 disabled:bg-slate-300",
-    secondary: "bg-white text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50 disabled:text-slate-400",
+    primary: "press bg-gradient-to-b from-slate-700 to-slate-900 text-white [--press:#020617] hover:from-slate-600 disabled:from-slate-300 disabled:to-slate-300",
+    secondary: "press bg-white text-slate-900 ring-1 ring-slate-300 [--press:#cbd5e1] hover:bg-slate-50 disabled:text-slate-400",
     ghost: "text-slate-700 hover:bg-slate-100",
-    gold: "bg-amber-500 text-slate-900 hover:bg-amber-400 disabled:bg-amber-200",
+    gold: "press bg-gradient-to-b from-amber-300 to-orange-500 text-slate-950 [--press:#c2410c] hover:from-amber-200 disabled:from-amber-200 disabled:to-amber-200",
   }[variant];
   return (
-    <button {...rest} className={cx("inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed", v, className)}>
+    <button {...rest} className={cx("inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition sm:min-h-9 disabled:cursor-not-allowed", v, className)}>
       {children}
     </button>
   );
@@ -70,15 +70,7 @@ export function ScoreBar({ label, value }: { label: string; value: number }) {
   );
 }
 
-export function PageHeader({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub?: string }) {
-  return (
-    <div className="mb-8">
-      {eyebrow && <p className="text-xs font-semibold uppercase tracking-wider text-amber-600">{eyebrow}</p>}
-      <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{title}</h1>
-      {sub && <p className="mt-2 max-w-3xl text-slate-600">{sub}</p>}
-    </div>
-  );
-}
+export { PageHeader } from "./PageHeader";
 
 export function Lock() {
   return (

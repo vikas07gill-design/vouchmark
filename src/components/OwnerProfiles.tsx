@@ -297,7 +297,7 @@ function Line({ k, v }: { k: string; v: React.ReactNode }) {
   return <p className="flex justify-between gap-3 py-0.5 text-sm"><span className="text-slate-500">{k}</span><span className="text-right font-medium">{v}</span></p>;
 }
 function Stat({ n, l, warn }: { n: string; l: string; warn?: boolean }) {
-  return <div className={cx("rounded-xl p-3", warn ? "bg-amber-50" : "bg-slate-50")}><p className="text-xl font-extrabold">{n}</p><p className="text-xs text-slate-500">{l}</p></div>;
+  return <div className={cx("tile3d rounded-xl p-3 ring-1", warn ? "bg-amber-50 ring-amber-200" : "bg-white ring-slate-200")}><p className="text-xl font-extrabold">{n}</p><p className="text-xs text-slate-500">{l}</p></div>;
 }
 function Meter({ v }: { v: number }) {
   return (
