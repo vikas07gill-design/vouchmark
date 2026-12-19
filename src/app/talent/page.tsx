@@ -8,8 +8,8 @@ import { BROWSE_FEE, SALARY_SLABS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED } 
 import { inr } from "@/lib/format";
 import { CandidateCard } from "@/components/CandidateCard";
 import { Card, PageHeader, cx } from "@/components/ui";
+import { ROLE_GROUPS, roleGroupOf } from "@/lib/roles";
 
-const CAPS: Skill[] = ["Tally", "Busy", "GST", "TDS", "Book Closing", "Reconciliation"];
 
 export default function TalentPage() {
   const { db, toggleShortlist, requestVerification, isUnlocked, myShortlist, role, companyAccess } = useStore();
@@ -18,12 +18,14 @@ export default function TalentPage() {
   const [slab, setSlab] = useState<string>("");
   const [skills, setSkills] = useState<Skill[]>([]);
   const [city, setCity] = useState("");
+  const [field, setField] = useState("");
   const [requested, setRequested] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
 
   const list = useMemo(() => {
     return db.candidates
       .filter((c) => (view === "tested" ? c.status === "Tested" : true))
+      .filter((c) => !field || roleGroupOf(c.role) === field)
       .filter((c) => !tiers.length || (c.evaluation && tiers.includes(c.evaluation.tier)))
       .filter((c) => {
         if (!slab) return true;
@@ -34,15 +36,23 @@ export default function TalentPage() {
       .filter((c) => !city || c.city.toLowerCase().includes(city.toLowerCase()))
       .sort((a, b) => Number(b.status === "Tested") - Number(a.status === "Tested"))
       .map((c) => toPublic(c, isUnlocked(c.id)));
-  }, [db.candidates, view, tiers, slab, skills, city, isUnlocked]);
+  }, [db.candidates, view, tiers, slab, skills, city, field, isUnlocked]);
+  // Skill chips: the chosen field's list, else the skills people on the site actually have.
+  const caps = useMemo(() => {
+    const g = ROLE_GROUPS.find((x) => x.label === field);
+    if (g) return g.skills;
+    const count = new Map<string, number>();
+    db.candidates.forEach((c) => c.skills.forEach((s) => count.set(s, (count.get(s) ?? 0) + 1)));
+    return [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([s]) => s);
+  }, [field, db.candidates]);
 
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const testedCount = db.candidates.filter((c) => c.status === "Tested").length;
-  const activeFilters = tiers.length + skills.length + (slab ? 1 : 0) + (city ? 1 : 0);
+  const activeFilters = tiers.length + skills.length + (slab ? 1 : 0) + (city ? 1 : 0) + (field ? 1 : 0);
 
   return (
     <div>
-      <PageHeader eyebrow="Talent directory · Accounting & Finance" title="Find verified accountants"
+      <PageHeader eyebrow="Talent directory · All jobs" title="Find verified candidates"
         sub={`Verified profiles show a badge, the market salary standard and evaluator notes. Unverified profiles show self-declared skills. Mobile and email stay hidden until you unlock: ${inr(UNLOCK_FEE_VERIFIED)} verified, ${inr(UNLOCK_FEE_UNVERIFIED)} unverified, open for 30 days.`} />
       {role === "company" && companyAccess !== "active" && (
         <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 border-amber-300 bg-amber-50">
@@ -74,17 +84,23 @@ export default function TalentPage() {
               </button>
             ))}
           </div>
+          <Filter title="Field">
+            <select className="w-full" value={field} onChange={(e) => { setField(e.target.value); setSkills([]); }}>
+              <option value="">All fields</option>
+              {ROLE_GROUPS.map((g) => <option key={g.label} value={g.label}>{g.label}</option>)}
+            </select>
+          </Filter>
           <Filter title="Badge tier">
             {BADGE_TIERS.map((t) => <Check key={t} label={t} on={tiers.includes(t)} onClick={() => setTiers(toggle(tiers, t))} />)}
           </Filter>
           <Filter title="Expected in-hand salary">
             <select className="w-full" value={slab} onChange={(e) => setSlab(e.target.value)}>
               <option value="">Any slab</option>
-              {SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}{s.id === "s40" ? " ★ focus" : ""}</option>)}
+              {SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
           </Filter>
-          <Filter title="Software & capability">
-            {CAPS.map((s) => <Check key={s} label={s} on={skills.includes(s)} onClick={() => setSkills(toggle(skills, s))} />)}
+          <Filter title="Skills">
+            {caps.map((s) => <Check key={s} label={s} on={skills.includes(s)} onClick={() => setSkills(toggle(skills, s))} />)}
           </Filter>
           <Filter title="City">
             <input className="w-full" placeholder="e.g. Gurugram" value={city} onChange={(e) => setCity(e.target.value)} />

@@ -1,7 +1,8 @@
 "use client";
 import { sharePath } from "@/lib/format";
 import type { Candidate, DocMeta, Skill } from "@/lib/types";
-import { DOC_LABELS, SCORE_LABELS, type ScoreKey } from "@/lib/types";
+import { DOC_LABELS, scoreLabels, type ScoreKey } from "@/lib/types";
+import { isFinanceRole } from "@/lib/roles";
 import { slabById, BRAND, DOMAIN } from "@/lib/config";
 import { inr } from "@/lib/format";
 import { splitSummary } from "@/lib/resumeStrength";
@@ -114,7 +115,9 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
               {r.competencies.map((x) => <span key={x} className="press rounded-full bg-slate-900 px-3 py-1 text-sm font-medium text-white">{x}</span>)}
             </div>
           )}
-          <div className="grid gap-3 sm:grid-cols-3">
+          {!isFinanceRole(c.role) ? (
+            c.skills.length > 0 && <div className="flex flex-wrap gap-2">{c.skills.map((x) => <span key={x} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-800 ring-1 ring-slate-200">{x}</span>)}</div>
+          ) : <div className="grid gap-3 sm:grid-cols-3">
             {GROUPS.map(([g, list]) => {
               const has = list.filter((s) => c.skills.includes(s));
               return (
@@ -124,12 +127,12 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
                 </div>
               );
             })}
-          </div>
+          </div>}
           {ev && (
             <div className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-2">
-              {(Object.keys(SCORE_LABELS) as ScoreKey[]).map((k) => (
+              {(Object.keys(scoreLabels(isFinanceRole(c.role))) as ScoreKey[]).map((k) => (
                 <div key={k} className="flex items-center gap-3 text-sm">
-                  <span className="min-w-0 flex-1 text-slate-600 sm:w-44 sm:flex-none">{SCORE_LABELS[k]}</span>
+                  <span className="min-w-0 flex-1 text-slate-600 sm:w-44 sm:flex-none">{scoreLabels(isFinanceRole(c.role))[k]}</span>
                   <span className="flex shrink-0 gap-0.5">{[1, 2, 3, 4, 5].map((i) => <span key={i} className={cx("h-2.5 w-5 rounded-sm", i <= ev.scores[k] ? "bg-emerald-500" : "bg-slate-200")} />)}</span>
                 </div>
               ))}

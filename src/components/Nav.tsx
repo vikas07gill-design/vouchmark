@@ -50,7 +50,7 @@ const MORE: Record<Role, { href: string; label: string }[]> = {
     { href: "/admin/training", label: "Training" },
     { href: "/admin/offers", label: "Offers" },
     { href: "/employer/hiring", label: "All hiring boards" },
-    { href: "/talent", label: "All accountants" },
+    { href: "/talent", label: "All candidates" },
   ],
 };
 const GUEST = [

@@ -15,6 +15,7 @@ import { SharePanel } from "@/components/SharePanel";
 import { ResumeImport, pendingImport } from "@/components/ResumeImport";
 import { mergeIntoResume, type ParsedResume } from "@/lib/resumeParse";
 import { DutyPicker } from "@/components/DutyPicker";
+import { isFinanceRole, skillsForRole } from "@/lib/roles";
 import { buildSummary, joinSummary, resumeStrength, splitSummary, strengthLabel } from "@/lib/resumeStrength";
 import { cx } from "@/components/ui";
 
@@ -149,7 +150,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
 
             <Card className="space-y-3">
               <label>Headline (one line under your name)</label>
-              <input className="w-full" maxLength={120} placeholder={`e.g. ${c.role || "Accountant"} | GST & TDS | Tally Prime | Month-end closing`}
+              <input className="w-full" maxLength={120} placeholder={`e.g. ${c.role || "Sales Executive"} | ${skillsForRole(c.role).slice(0, 3).join(" | ")}`}
                 value={r.headline ?? ""} onChange={(e) => set({ headline: e.target.value })} />
               <p className="text-xs text-slate-500">Your role and 3 to 4 strengths, separated by |. Companies read this first.</p>
               <label className="flex items-center gap-2 text-sm font-normal">
@@ -189,7 +190,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Company {n + 1}</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <input placeholder="Company name" value={j.company} onChange={(e) => setJob(j.id, { company: e.target.value })} />
-                  <input placeholder="Position (e.g. Senior Accountant)" value={j.title} onChange={(e) => setJob(j.id, { title: e.target.value })} />
+                  <input placeholder="Position (e.g. Sales Manager)" value={j.title} onChange={(e) => setJob(j.id, { title: e.target.value })} />
                   <div className="flex flex-col gap-1"><label className="text-xs">Joined</label><input type="month" value={j.from} onChange={(e) => setJob(j.id, { from: e.target.value })} /></div>
                   <div className="flex flex-col gap-1"><label className="text-xs">Relieved (empty = current)</label><input type="month" value={j.to ?? ""} onChange={(e) => setJob(j.id, { to: e.target.value })} /></div>
                 </div>
@@ -236,14 +237,16 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
             <Button variant="secondary" className="w-full sm:w-auto" onClick={() => set({ education: [...r.education, { id: uid("edu"), degree: "", institute: "", year: "", score: "" }] })}>+ Add {r.education.length ? "another" : "a"} degree</Button>
             <Card className="space-y-3">
               <label>Key skills & software</label>
-              <p className="text-xs text-slate-500">Anything beyond Tally and GST that companies search for.</p>
+              <p className="text-xs text-slate-500">Courses, certificates and tools that companies search for.</p>
               <ChipList value={r.competencies ?? []} onChange={(v) => set({ competencies: v })} placeholder="Type a skill and press Enter"
-                suggestions={["Advanced Excel", "MIS reporting", "Budgeting & forecasting", "FP&A", "Costing", "Ind AS", "Internal audit", "IFC & SOPs", "Treasury", "SAP", "MS Dynamics 365", "Zoho Books", "Income tax", "Payroll"]} />
+                suggestions={isFinanceRole(c.role) ? ["Advanced Excel", "MIS reporting", "Budgeting & forecasting", "FP&A", "Costing", "Ind AS", "Internal audit", "IFC & SOPs", "Treasury", "SAP", "MS Dynamics 365", "Zoho Books", "Income tax", "Payroll"]
+                  : [...skillsForRole(c.role), "MS Office", "Advanced Excel", "English communication", "Team handling"]} />
             </Card>
             <Card className="space-y-3">
               <label>Courses & certifications</label>
               <ChipList value={r.certifications} onChange={(v) => set({ certifications: v })} placeholder="Type a course and press Enter"
-                suggestions={["Tally Prime", "GST Practitioner", "Advanced Excel", "Busy Accounting", "SAP FICO", "Zoho Books", "CA Inter", "CMA Inter", "Income Tax Return filing"]} />
+                suggestions={isFinanceRole(c.role) ? ["Tally Prime", "GST Practitioner", "Advanced Excel", "Busy Accounting", "SAP FICO", "Zoho Books", "CA Inter", "CMA Inter", "Income Tax Return filing"]
+                  : ["Advanced Excel", "MS Office", "Digital Marketing", "Google Analytics", "Spoken English", "Python", "Full Stack Development", "Six Sigma", "ITI", "Diploma"]} />
             </Card>
           </>}
 
@@ -262,16 +265,16 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
               </div>
               <div className="space-y-1.5">
                 <label>About you (2 to 3 lines)</label>
-                <textarea rows={7} className="w-full" placeholder="e.g. Accountant with 5 years handling GST, TDS and month-end closing for trading and manufacturing SMEs."
+                <textarea rows={7} className="w-full" placeholder="e.g. Sales executive with 5 years of B2B field sales, meeting monthly targets across Delhi NCR."
                   value={sum.intro} onChange={(e) => { setUndoSummary(undefined); set({ summary: joinSummary(e.target.value.replace(/\r?\n/g, " "), sum.points) }); }} />
               </div>
               <div className="space-y-2">
                 <label>Work performed (shown under its own heading)</label>
-                <PointsInput placeholder="e.g. Filed GSTR-1 and 3B for 40 parties every month" value={sum.points.join("\n")}
+                <PointsInput placeholder="e.g. Handled 40 client accounts every month" value={sum.points.join("\n")}
                   onChange={(v) => { setUndoSummary(undefined); set({ summary: joinSummary(sum.intro, v.split("\n")) }); }} />
               </div>
-              <DutyPicker title={r.jobs.find((j) => !j.to)?.title || c.role} value={sum.points.join("\n")}
-                onChange={(v) => { setUndoSummary(undefined); set({ summary: joinSummary(sum.intro, v.split("\n")) }); }} />
+              {isFinanceRole(c.role || r.jobs.find((j) => !j.to)?.title || "") && <DutyPicker title={r.jobs.find((j) => !j.to)?.title || c.role} value={sum.points.join("\n")}
+                onChange={(v) => { setUndoSummary(undefined); set({ summary: joinSummary(sum.intro, v.split("\n")) }); }} />}
             </Card>
             <Card className="space-y-3">
               <label>Languages you speak</label>

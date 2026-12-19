@@ -44,7 +44,7 @@ export function OwnerOutsideJobs() {
           <span className={cx("rounded-full px-3 py-1 text-xs font-bold", data.setting.on ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600")}>{data.setting.on ? "ON" : "OFF"}</span>
         </div>
         <p className="text-sm text-slate-600">
-          Shows accounting and finance jobs from Adzuna and Jooble under &quot;More jobs from other sites&quot; on the Jobs page. Apply opens the job on their site. Both give a free key:
+          Shows jobs from Adzuna and Jooble under &quot;More jobs from other sites&quot; on the Jobs page. Apply opens the job on their site. Both give a free key:
           {" "}<a className="font-semibold underline" href="https://developer.adzuna.com/signup" target="_blank" rel="noopener">Adzuna sign-up</a> (App ID + App Key) and
           {" "}<a className="font-semibold underline" href="https://in.jooble.org/api/about" target="_blank" rel="noopener">Jooble API key</a>. One of the two is enough.
         </p>

@@ -23,7 +23,7 @@ export function candidateIssues(c: Candidate): Issue[] {
   if (!r?.summary?.trim()) add("summary", "No summary", "Write a 2-3 line summary of your work");
   if (!r?.jobs?.length && c.experienceYears > 0) add("jobs", "No work history", "Add your work history (company, role, dates)");
   if (!r?.education?.length) add("education", "No education", "Add your education");
-  if (!c.skills.length) add("skills", "No skills", "Pick your skills (Tally, GST, TDS...)");
+  if (!c.skills.length) add("skills", "No skills", "Pick the skills you have for your job");
   if (!c.expectedSalary) add("salary", "No expected salary", "Set your expected monthly salary");
   if (!c.contact.email) add("email", "No email", "Add your email address");
   if (!c.city.trim()) add("city", "No city", "Add your city");
@@ -44,9 +44,9 @@ export function companyIssues(co: Company, d: Pick<DbState, "requirements" | "pa
   if (!co.contactName.trim()) add("contact", "No contact person", "Add a contact person's name");
   if (!co.email.trim()) add("email", "No email", "Add an email address");
   const access = companyAccess(co, today);
-  if (co.approved && access === "none") add("plan", "No browsing plan", "Start the browsing plan to see all verified accountants");
+  if (co.approved && access === "none") add("plan", "No browsing plan", "Start the browsing plan to see all verified candidates");
   if (access === "expired") add("expired", "Plan expired", "Renew your browsing plan to keep browsing and unlocking");
-  if (co.approved && !d.requirements.some((r) => r.companyId === co.id)) add("jobs", "No job posted", "Post your opening so matching accountants can apply");
+  if (co.approved && !d.requirements.some((r) => r.companyId === co.id)) add("jobs", "No job posted", "Post your opening so matching job seekers can apply");
   const late = overdueDays(d as DbState, co.id, today);
   if (late > 0) add("overdue", `Invoice ${late} days overdue`, "Settle your overdue invoice on the Billing page");
   if (co.lastLogin && daysBetween(co.lastLogin, today) > 30) add("inactive", `Not seen for ${daysBetween(co.lastLogin, today)} days`, "");

@@ -145,7 +145,7 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
       return (
         <Card className="space-y-3 ring-2 ring-amber-300">
           <h2 className="text-lg font-bold">How did the interview go?</h2>
-          <textarea rows={2} placeholder="Private note (e.g. strong on GST, weak on TDS returns)" value={note} onChange={(e) => setNote(e.target.value)} className="w-full" />
+          <textarea rows={2} placeholder="Private note (e.g. strong on client handling, needs work on reports)" value={note} onChange={(e) => setNote(e.target.value)} className="w-full" />
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => s.markResult(h.id, "Selected", note)}>Selected</Button>
             <Button variant="secondary" onClick={() => s.markResult(h.id, "Next round", note)}>Next round</Button>

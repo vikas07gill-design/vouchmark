@@ -62,7 +62,7 @@ export function SlotPicker({ candidateId, onBooked }: { candidateId: string; onB
         const r = bookSlot(candidateId, day, time);
         if (!r.ok) setErr(r.reason ?? "Could not book."); else onBooked?.();
       }}>Confirm interview slot</Button>
-      <p className="text-xs text-slate-500">Live observation interview, about 45 minutes on video. You&apos;ll share your screen and work through real GST, TDS, Tally/Busy and closing scenarios.</p>
+      <p className="text-xs text-slate-500">Live observation interview, about 45 minutes on video. You&apos;ll share your screen and work through real tasks from your own job.</p>
     </div>
   );
 }

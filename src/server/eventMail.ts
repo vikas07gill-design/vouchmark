@@ -60,7 +60,7 @@ export function eventMails(prev: DbState, next: DbState, name: ActionName, args:
       const c = cand(String(a[0]));
       const was = prev.candidates.find((x) => x.id === a[0]);
       if (c?.slot && c.status === "Pending Review" && (was?.slot?.date !== c.slot.date || was?.slot?.time !== c.slot.time)) {
-        if (c.contact.email) out.push({ to: c.contact.email, subject: `Skill interview booked: ${c.slot.date} at ${c.slot.time}`, text: `${hi(c.contact.fullName)}Your live skill interview is booked for ${c.slot.date} at ${c.slot.time}. Keep Tally/Busy and a stable internet connection ready. We'll remind you a day before.\n\n${site}/candidate/dashboard${sig}` });
+        if (c.contact.email) out.push({ to: c.contact.email, subject: `Skill interview booked: ${c.slot.date} at ${c.slot.time}`, text: `${hi(c.contact.fullName)}Your live skill interview is booked for ${c.slot.date} at ${c.slot.time}. Keep the tools you use for your job and a stable internet connection ready. We'll remind you a day before.\n\n${site}/candidate/dashboard${sig}` });
         out.push({ to: ownerEmail(), subject: `Interview booked: ${c.contact.fullName}, ${c.slot.date} ${c.slot.time}`, text: `${c.contact.fullName} (${c.role}, ${c.city}) booked a skill interview.\n\n${site}/admin/evaluate` });
       }
       break;

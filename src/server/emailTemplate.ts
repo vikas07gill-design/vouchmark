@@ -48,7 +48,7 @@ export function renderEmail(m: Mail): string {
     ${m.note ? `<tr><td style="padding:16px 32px 0"><div style="background:#f8fafc;border-left:4px solid #f59e0b;border-radius:8px;padding:12px 14px;font:400 13px/1.5 ${FONT};color:#475569">${esc(m.note)}</div></td></tr>` : ""}
     <tr><td style="padding:28px 32px 26px">
       <div style="border-top:1px solid #e2e8f0;padding-top:18px;font:400 12px/1.6 ${FONT};color:#94a3b8">
-        Verified accountants. Transparent salaries.<br>
+        Verified candidates for every job. Transparent salaries.<br>
         <a href="${SITE}" style="color:#64748b">${DOMAIN}</a> · <a href="${SITE}/contact" style="color:#64748b">Help</a> · <a href="${SITE}/privacy" style="color:#64748b">Privacy</a> · <a href="${SITE}/terms" style="color:#64748b">Terms</a>
       </div>
     </td></tr>

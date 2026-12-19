@@ -59,15 +59,15 @@ export const SEED_CANDIDATES: Candidate[] = [
     contact: { fullName: "Divya Reddy", phone: "+91 99000 12874", email: "divya.r@example.in", currentEmployer: "Sai Infra Projects", resumeFile: "divya-reddy-cv.pdf" },
     slot: { date: "2026-12-14", time: "15:00" }, createdAt: "2026-12-09" },
   // Untested listings
-  { ...base, id: "vm110", role: "Accountant", city: "Lucknow", experienceYears: 3, skills: ["Tally", "GST", "Entry Work"], expectedSalary: 30000, status: "Untested",
+  { ...base, id: "vm110", role: "Sales Executive", city: "Lucknow", experienceYears: 3, skills: ["Field sales", "Lead generation", "Negotiation", "CRM"], expectedSalary: 30000, status: "Untested",
     contact: { fullName: "Amit Srivastava", phone: "+91 94150 33671", email: "amit.sri@example.in", currentEmployer: "Awadh Hardware", resumeFile: "amit-cv.pdf" }, verificationRequests: 1, createdAt: "2026-12-07" },
   { ...base, id: "vm111", role: "Accountant", city: "Hyderabad", experienceYears: 5, skills: ["Tally", "Busy", "GST", "TDS", "Reconciliation", "Book Closing"], expectedSalary: 45000, status: "Untested",
     contact: { fullName: "Mohammed Faizan", phone: "+91 98490 22145", email: "faizan.m@example.in", currentEmployer: "Deccan Electricals", resumeFile: "faizan-cv.pdf" }, createdAt: "2026-12-10" },
-  { ...base, id: "vm112", role: "Accounts Executive", city: "Kolkata", experienceYears: 1, skills: ["Tally", "Excel", "Entry Work"], expectedSalary: 20000, status: "Untested",
+  { ...base, id: "vm112", role: "Customer Support Executive", city: "Kolkata", experienceYears: 1, skills: ["Voice process", "English communication", "Hindi communication", "CRM"], expectedSalary: 20000, status: "Untested",
     contact: { fullName: "Riya Das", phone: "+91 98300 44512", email: "riya.das@example.in", currentEmployer: "Das Printers", resumeFile: "riya-cv.pdf" }, createdAt: "2026-12-10" },
   { ...base, id: "vm113", role: "Senior Accountant", city: "Indore", experienceYears: 9, skills: ["Tally", "Busy", "Excel", "GST", "TDS", "Book Closing", "Reconciliation"], expectedSalary: 52000, status: "Untested",
     contact: { fullName: "Vikram Joshi", phone: "+91 94250 66780", email: "vikram.j@example.in", currentEmployer: "Malwa Steel", resumeFile: "vikram-cv.pdf" }, verificationRequests: 3, createdAt: "2026-12-11" },
-  { ...base, id: "vm114", role: "Accountant", city: "Gurugram", experienceYears: 4, skills: ["Tally", "GST", "TDS", "Reconciliation"], expectedSalary: 40000, status: "Untested",
+  { ...base, id: "vm114", role: "Software Developer", city: "Gurugram", experienceYears: 4, skills: ["JavaScript", "React", "Node.js", "SQL"], expectedSalary: 40000, status: "Untested",
     contact: { fullName: "Simran Kaur", phone: "+91 98100 55432", email: "simran.k@example.in", currentEmployer: "NextGen Retail", resumeFile: "simran-cv.pdf" }, createdAt: "2026-12-11" },
 ];
 
@@ -94,7 +94,7 @@ export const SEED_PAYMENTS: Payment[] = [
 
 export const SEED_SEMINARS: Seminar[] = [
   { id: "sm1", title: "GST changes this quarter: what accountants must do", about: "New return rules, e-invoicing limits and common notices, with live Q&A.", courseId: "gst", date: "2026-12-16", time: "19:00", mins: 60, trainer: "CA Ritu Mehra", seats: 200, price: 0, registered: ["vm101", "vm103", "vm105", "vm110", "vm112"] },
-  { id: "sm2", title: "Crack the accountant interview", about: "What evaluators look for in the live test: Tally, GST and closing tasks, with a mock round.", date: "2026-12-18", time: "18:30", mins: 90, trainer: `${BRAND} evaluation team`, seats: 100, price: 0, registered: ["vm110", "vm111", "vm113", "vm114"] },
+  { id: "sm2", title: "Crack the skill interview", about: "What evaluators look for in the live test for your job, with a mock round.", date: "2026-12-18", time: "18:30", mins: 90, trainer: `${BRAND} evaluation team`, seats: 100, price: 0, registered: ["vm110", "vm111", "vm113", "vm114"] },
   { id: "sm3", title: "Year-end closing masterclass", about: "Hands-on session: accruals, provisions and TB to final accounts on a sample company.", courseId: "closing", date: "2026-12-21", time: "11:00", mins: 120, trainer: "CA Ritu Mehra", seats: 50, price: 299, registered: ["vm102"] },
   { id: "sm4", title: "TDS returns live workshop", about: "File a 26Q start to finish, fix a default notice and do a correction return.", courseId: "tds", date: "2026-12-27", time: "11:00", mins: 90, trainer: "CA Sandeep Rao", seats: 50, price: 199, registered: [] },
 ];
@@ -166,8 +166,8 @@ export const SEED_STATE: DbState = {
   requirements: [
     { id: "rq1", companyId: "co1", company: "Sharma & Co. Chartered Accountants", city: "Delhi", role: "Accountant", tier: "Mid", slabId: "s40", skills: ["Tally", "GST", "TDS"], openings: 2, urgency: "Immediate", contactName: "A. Sharma", phone: "+91 98100 00000", createdAt: "2026-12-10" },
     { id: "rq2", companyId: "co2", company: "Northline Logistics", city: "Gurugram", role: "Senior Accountant", tier: "Top", slabId: "s40", skills: ["Tally", "GST", "TDS", "Book Closing"], openings: 1, urgency: "Within 30 days", contactName: "P. Nair", phone: "+91 98100 00001", createdAt: "2026-12-11" },
-    { id: "rq3", companyId: "co3", company: "Kiran Retail Pvt Ltd", city: "Pune", role: "Accounts Executive", tier: "Starting", slabId: "s20", skills: ["Tally", "Entry Work", "GST"], openings: 3, urgency: "Immediate", contactName: "K. Joshi", phone: "+91 98100 00002", createdAt: "2026-12-12" },
-    { id: "rq4", companyId: "co4", company: "Bharat Busy Traders", city: "Jaipur", role: "Accountant", tier: "Any", slabId: "s30", skills: ["Busy", "GST", "TDS"], openings: 1, urgency: "Exploring", contactName: "M. Agarwal", phone: "+91 98100 00003", createdAt: "2026-12-12" },
+    { id: "rq3", companyId: "co3", company: "Kiran Retail Pvt Ltd", city: "Pune", role: "Sales Associate", tier: "Starting", slabId: "s20", skills: ["Customer service", "Billing / POS"], openings: 3, urgency: "Immediate", contactName: "K. Joshi", phone: "+91 98100 00002", createdAt: "2026-12-12" },
+    { id: "rq4", companyId: "co4", company: "Bharat Busy Traders", city: "Jaipur", role: "Telecaller", tier: "Any", slabId: "s20", skills: ["Voice process", "Hindi communication"], openings: 1, urgency: "Exploring", contactName: "M. Agarwal", phone: "+91 98100 00003", createdAt: "2026-12-12" },
   ],
   candidates: SEED_CANDIDATES,
   shortlist: [

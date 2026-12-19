@@ -43,7 +43,7 @@ export async function runDailyReminders(today = todayISO()) {
     for (const c of d.candidates.filter((x) => x.contact.email)) {
       if (c.slot && c.status === "Pending Review") {
         const n = inDays(today, c.slot.date);
-        if (n === 1 || n === 0) mails.push({ to: c.contact.email, subject: `Your ${BRAND} skill interview is ${when(n)} at ${c.slot.time}`, text: `Hello ${c.contact.fullName},\n\nYour live skill interview is on ${c.slot.date} at ${c.slot.time}. Keep Tally/Busy and a stable internet connection ready.\n\n${link}/candidate/dashboard\n\n${BRAND}` });
+        if (n === 1 || n === 0) mails.push({ to: c.contact.email, subject: `Your ${BRAND} skill interview is ${when(n)} at ${c.slot.time}`, text: `Hello ${c.contact.fullName},\n\nYour live skill interview is on ${c.slot.date} at ${c.slot.time}. Keep the tools you use for your job and a stable internet connection ready.\n\n${link}/candidate/dashboard\n\n${BRAND}` });
       }
     }
     const b = await backend();

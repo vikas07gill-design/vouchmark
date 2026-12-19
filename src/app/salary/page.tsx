@@ -4,7 +4,7 @@ import { RoleOptions } from "@/components/RoleOptions";
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { SALARY_SLABS } from "@/lib/config";
-import { roleLevel } from "@/lib/roles";
+import { isFinanceRole, roleLevel, skillsForRole } from "@/lib/roles";
 import type { Skill } from "@/lib/types";
 import { Card, PageHeader, TierBadge, cx } from "@/components/ui";
 
@@ -15,19 +15,21 @@ const EXP = [
   { id: "7+", label: "7+ yrs", min: 7, max: 40, base: 3 },
 ];
 const METROS = ["Mumbai", "Delhi", "Gurugram", "Noida", "Bengaluru", "Pune", "Hyderabad", "Chennai", "Kolkata", "Ahmedabad"];
-const PREMIUM: Skill[] = ["GST", "TDS", "Book Closing"];
 
 export default function SalaryGuide() {
   const { db } = useStore();
-  const [role, setRole] = useState("Accountant");
+  const [role, setRole] = useState("Sales Executive");
   const [exp, setExp] = useState("4-7");
   const [metro, setMetro] = useState(true);
-  const [skills, setSkills] = useState<Skill[]>(["Tally", "GST", "TDS"]);
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const finance = isFinanceRole(role);
+  const chips = skillsForRole(role);
 
   const e = EXP.find((x) => x.id === exp)!;
   const level = roleLevel(role);
-  const skillBump = PREMIUM.every((s) => skills.includes(s)) ? 1 : 0;
-  // Accounts roles stay within ₹20k–₹65k; manager and leadership roles reach the higher slabs.
+  // Accounts: GST + TDS + Book Closing together move up one slab. Other jobs: 4 or more of the field's key skills.
+  const skillBump = (finance ? ["GST", "TDS", "Book Closing"].every((s) => skills.includes(s)) : skills.filter((s) => chips.includes(s)).length >= 4) ? 1 : 0;
+  // Junior and standard roles stay within ₹20k–₹65k; manager and leadership roles reach the higher slabs.
   const top = level <= 2 ? SALARY_SLABS.findIndex((s) => s.id === "s50") : SALARY_SLABS.length - 1;
   const idx = Math.max(0, Math.min(top, e.base + level - 1 + skillBump - (metro ? 0 : 1)));
   const isLast = idx === SALARY_SLABS.length - 1;
@@ -41,25 +43,25 @@ export default function SalaryGuide() {
 
   return (
     <div>
-      <PageHeader eyebrow="Salary Guide · Accounting & Finance" title="What should an accounts or finance professional earn?"
+      <PageHeader eyebrow="Salary Guide · All jobs" title="What should you earn in your job?"
         sub="Pick a role, experience and skills to see the market standard salary for that profile in India. For reference only: each job seeker sets their own expected in-hand salary." />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         <Card className="space-y-6">
           <div>
             <p className="mb-2 text-sm font-semibold text-slate-700">Role</p>
-            <select value={role} onChange={(ev) => setRole(ev.target.value)} className="block w-full"><RoleOptions current={role} /></select>
+            <select value={role} onChange={(ev) => { setRole(ev.target.value); setSkills([]); }} className="block w-full"><RoleOptions current={role} /></select>
           </div>
           <Choice label="Experience" opts={EXP.map((x) => x.label)} value={e.label} onChange={(l) => setExp(EXP.find((x) => x.label === l)!.id)} />
           <Choice label="City type" opts={["Metro / Tier 1", "Tier 2 / 3"]} value={metro ? "Metro / Tier 1" : "Tier 2 / 3"} onChange={(v) => setMetro(v.startsWith("Metro"))} />
           <div>
             <p className="mb-2 text-sm font-semibold text-slate-700">Hands-on skills</p>
             <div className="flex flex-wrap gap-2">
-              {(["Tally", "Busy", "Excel", "GST", "TDS", "Book Closing", "Reconciliation"] as Skill[]).map((s) => (
+              {chips.map((s) => (
                 <button key={s} onClick={() => setSkills(skills.includes(s) ? skills.filter((x) => x !== s) : [...skills, s])}
                   className={cx("rounded-full px-3 py-1.5 text-sm ring-1", skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>{s}</button>
               ))}
             </div>
-            <p className="mt-2 text-xs text-slate-500">GST + TDS + Book Closing together move a profile up one slab.</p>
+            <p className="mt-2 text-xs text-slate-500">{finance ? "GST + TDS + Book Closing together move a profile up one slab." : "4 or more of these skills move a profile up one slab."}</p>
           </div>
         </Card>
 
@@ -76,7 +78,7 @@ export default function SalaryGuide() {
           </div>
           <Card>
             <div className="flex items-center justify-between">
-              <h2 className="font-bold">Tested accountants with {e.label}</h2>
+              <h2 className="font-bold">Tested candidates with {e.label}</h2>
               <Link href="/talent" className="text-sm font-semibold text-amber-700">See all →</Link>
             </div>
             {peers.length === 0 ? <p className="mt-3 text-sm text-slate-500">None tested in this band yet.</p> : (

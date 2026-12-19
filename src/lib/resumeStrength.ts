@@ -19,7 +19,7 @@ export function resumeStrength(c: Candidate, r: Resume): { score: number; items:
     { id: "edu", label: "Add your education", done: r.education.length > 0, weight: 10, step: 2 },
     { id: "cert", label: "Upload a degree or certificate copy", done: r.education.some((e) => e.certDocId), weight: 5, step: 2 },
     { id: "skills", label: "Add your key skills and software", done: (r.competencies ?? []).length >= 3, weight: 5, step: 2 },
-    { id: "certs", label: "List courses like Tally or GST", done: r.certifications.length > 0, weight: 5, step: 2 },
+    { id: "certs", label: "List courses and certificates you have", done: r.certifications.length > 0, weight: 5, step: 2 },
     { id: "summary", label: "Write your professional summary", done: splitSummary(r.summary).intro.trim().length >= 60, weight: 10, step: 3 },
     { id: "lang", label: "Add languages you speak", done: r.languages.length > 0, weight: 5, step: 3 },
   ];
@@ -59,7 +59,7 @@ export function draftSummary(c: Candidate, r: Resume): string {
   const current = jobs.find((j) => !j.to);
   const past = [...new Set(jobs.filter((j) => j !== current).map((j) => j.company.trim()))].slice(0, 3);
   const degree = r.education[0]?.degree;
-  const role = c.role || "Accounts professional";
+  const role = c.role || "Professional";
   const parts: string[] = [];
   if (c.experienceYears > 0) parts.push(`${role} with ${c.experienceYears} year${c.experienceYears === 1 ? "" : "s"} of experience${skills ? ` in ${skills}` : ""}${c.city ? `, based in ${c.city}` : ""}.`);
   else parts.push(`${degree ? `${degree} graduate` : "Fresher"} looking to start as ${/^[aeiou]/i.test(role) ? "an" : "a"} ${role}${skills ? `, skilled in ${skills}` : ""}.`);

@@ -9,15 +9,15 @@ import { BADGE_TIERS, type BadgeTier, type Requirement, type Skill } from "@/lib
 import { Button, Card, PageHeader, PostedAgo, cx } from "@/components/ui";
 import { CandidateCard } from "@/components/CandidateCard";
 import { PointsInput } from "@/components/PointsInput";
+import { skillsForRole } from "@/lib/roles";
 import type { ImportedJob } from "@/lib/jobImport";
 
-const SKILLS: Skill[] = ["Tally", "Busy", "GST", "TDS", "Book Closing", "Reconciliation", "Excel"];
 
 export default function PostRequirement() {
   const { db, addRequirement, toggleShortlist, isUnlocked, company, myShortlist, companyAccess } = useStore();
   const [f, setF] = useState({
-    company: company?.name ?? "", city: company?.city ?? "", role: "Accountant", tier: "Any" as BadgeTier | "Any", slabId: "s40",
-    skills: ["Tally", "GST", "TDS"] as Skill[], openings: 1, urgency: "Immediate" as Requirement["urgency"], contactName: company?.contactName ?? "", phone: company?.phone ?? "", details: "",
+    company: company?.name ?? "", city: company?.city ?? "", role: "Sales Executive", tier: "Any" as BadgeTier | "Any", slabId: "s40",
+    skills: [] as Skill[], openings: 1, urgency: "Immediate" as Requirement["urgency"], contactName: company?.contactName ?? "", phone: company?.phone ?? "", details: "",
   });
   const [posted, setPosted] = useState(false);
   const mine = (db.requirements ?? []).filter((r) => r.companyId === company?.id);
@@ -36,14 +36,14 @@ export default function PostRequirement() {
   return (
     <div>
       <PageHeader eyebrow="For employers" title="Post a job"
-        sub="Your job goes live for accountants to apply, and we show matching tested accountants right away." />
+        sub="Your job goes live for job seekers to apply, and we show matching tested candidates right away." />
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
         <Card className="space-y-4 self-start">
           {posted ? (
             <div className="space-y-3 py-6 text-center">
               <p className="text-4xl">✓</p>
               <h2 className="text-xl font-bold">Your job is live</h2>
-              <p className="text-sm text-slate-600">Accountants can now see it on their Jobs page and apply. Applications arrive on your hiring board. Meanwhile, shortlist the matches on the right.</p>
+              <p className="text-sm text-slate-600">Job seekers can now see it on their Jobs page and apply. Applications arrive on your hiring board. Meanwhile, shortlist the matches on the right.</p>
               <Button variant="secondary" onClick={() => setPosted(false)}>Post another</Button>
             </div>
           ) : (
@@ -54,7 +54,7 @@ export default function PostRequirement() {
                 skills: j.skills.length ? j.skills : cur.skills, details: j.details.length ? j.details.join("\n") : cur.details,
               }))} />
               <div className="grid gap-3 sm:grid-cols-2">
-                <F label="Company / CA firm"><input value={f.company} readOnly className="bg-slate-50" /></F>
+                <F label="Company"><input value={f.company} readOnly className="bg-slate-50" /></F>
                 <F label="City"><input value={f.city} onChange={(e) => set("city", e.target.value)} /></F>
                 <F label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}><RoleOptions current={f.role} /></select></F>
                 <F label="Openings"><input type="number" min={1} max={20} value={f.openings} onChange={(e) => set("openings", Number(e.target.value))} /></F>
@@ -63,14 +63,14 @@ export default function PostRequirement() {
               </div>
               <F label="Must-have skills">
                 <div className="flex flex-wrap gap-2">
-                  {SKILLS.map((s) => (
+                  {[...new Set([...skillsForRole(f.role), ...f.skills])].map((s) => (
                     <button key={s} type="button" onClick={() => set("skills", f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s])}
                       className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>{s}</button>
                   ))}
                 </div>
               </F>
               <F label="Duties and requirements (optional)">
-                <PointsInput value={f.details} onChange={(v) => set("details", v)} placeholder="e.g. Monthly GST returns (GSTR-1, 3B)" max={15} />
+                <PointsInput value={f.details} onChange={(v) => set("details", v)} placeholder="e.g. Meet 5 new clients every week" max={15} />
               </F>
               <F label="How soon?">
                 <div className="flex flex-wrap gap-2">

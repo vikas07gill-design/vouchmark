@@ -83,7 +83,7 @@ export function mailsFor(kind: string, h: Hiring, c: Candidate, extra: Record<st
       ] : [];
     case "applied":
       return [
-        { to: "company", subject: `New application: ${c.role}, ${c.experienceYears} yrs, ${c.city}`, body: `A ${c.status === "Tested" ? "tested" : "new"} accountant applied to your ${h.role} job. Accepting the application opens their contact details and hiring card.${sig}` },
+        { to: "company", subject: `New application: ${c.role}, ${c.experienceYears} yrs, ${c.city}`, body: `A ${c.status === "Tested" ? "tested" : "new"} candidate applied to your ${h.role} job. Accepting the application opens their contact details and hiring card.${sig}` },
         { to: "candidate", subject: `Application sent to ${h.company}`, body: `Hi ${name},\n\nYour ${BRAND} resume was sent to ${h.company} for the ${h.role} role. We'll email you as soon as they respond.${sig}` },
       ];
     case "reschedule":
