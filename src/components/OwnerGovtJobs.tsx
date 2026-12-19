@@ -9,7 +9,7 @@ import { GovtStatusPill } from "./GovtJobs";
 type Form = Omit<GovtJob, "id" | "createdAt" | "updatedAt" | "posts"> & { posts: string };
 const EMPTY: Form = {
   title: "", org: "", category: "Banking", state: ALL_INDIA, posts: "", qualification: "", ageLimit: "", fee: "", salary: "",
-  startDate: "", lastDate: "", examDate: "", selection: "", details: "", applyUrl: "", notificationUrl: "", forAccountants: false,
+  startDate: "", lastDate: "", examDate: "", selection: "", details: "", applyUrl: "", notificationUrl: "", featured: false,
 };
 const toForm = (j: GovtJob): Form => ({ ...j, posts: j.posts ? String(j.posts) : "" });
 
@@ -76,7 +76,7 @@ export function OwnerGovtJobs() {
                 <select className="mt-1 w-full" value={f.state} onChange={(e) => set("state", e.target.value)}>{STATES.map((s) => <option key={s}>{s}</option>)}</select></label>
               <label className="block text-sm"><span className="font-semibold">Total posts</span>
                 <input inputMode="numeric" className="mt-1 w-full" placeholder="e.g. 17727 (empty = not announced)" value={f.posts} onChange={(e) => set("posts", e.target.value.replace(/\D/g, "").slice(0, 7))} /></label>
-              {input("qualification", "Qualification", "e.g. Graduate in any subject; B.Com / CA Inter preferred", true)}
+              {input("qualification", "Qualification", "e.g. Graduate in any subject", true)}
               {input("ageLimit", "Age limit", "e.g. 18–32 years (relaxation as per rules)")}
               {input("fee", "Application fee", "e.g. ₹100; SC/ST/Women: free")}
               {input("salary", "Pay", "e.g. Level 4–7 (₹25,500 – ₹1,51,100)")}
@@ -88,9 +88,9 @@ export function OwnerGovtJobs() {
               {input("applyUrl", "Official apply link *", "https://ssc.gov.in/…", true)}
               {input("notificationUrl", "Official notification PDF", "https://…/notice.pdf", true)}
               <label className="block text-sm sm:col-span-2"><span className="font-semibold">Other points (one per line)</span>
-                <textarea rows={4} className="mt-1 w-full" placeholder={"Posts include Assistant Audit Officer and Accountant\nApply online only"} value={f.details} onChange={(e) => set("details", e.target.value)} /></label>
+                <textarea rows={4} className="mt-1 w-full" placeholder={"Posts include Clerk, Assistant and Inspector\nApply online only"} value={f.details} onChange={(e) => set("details", e.target.value)} /></label>
               <label className="flex items-center gap-2 text-sm font-semibold sm:col-span-2">
-                <input type="checkbox" checked={f.forAccountants} onChange={(e) => set("forAccountants", e.target.checked)} /> Good for accountants (shows a tag and comes first)
+                <input type="checkbox" checked={f.featured} onChange={(e) => set("featured", e.target.checked)} /> Featured (shows a ★ tag and comes first)
               </label>
             </div>
             <div className="flex flex-wrap gap-2">

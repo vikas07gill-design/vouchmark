@@ -42,8 +42,8 @@ export type GovtJob = {
   applyUrl: string;
   /** Official notification PDF (optional). */
   notificationUrl: string;
-  /** Shown with a "Good for accountants" tag and first in the list. */
-  forAccountants: boolean;
+  /** Owner's pick: shown with a "Featured" tag and first in the list. */
+  featured: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -112,18 +112,18 @@ export function cleanGovtJob(raw: Partial<GovtJob>, prev?: GovtJob): { job: Omit
       title, org, category, state, posts,
       qualification: txt(raw.qualification, 300), ageLimit: txt(raw.ageLimit, 200), fee: txt(raw.fee, 200), salary: txt(raw.salary, 200),
       startDate, lastDate, examDate: date(raw.examDate), selection: txt(raw.selection, 300), details: txt(raw.details, 3000),
-      applyUrl, notificationUrl: notificationUrl ?? "", forAccountants: raw.forAccountants === true,
+      applyUrl, notificationUrl: notificationUrl ?? "", featured: raw.featured === true,
     },
   };
 }
 
-/** Order for the public list: open ones first (good-for-accountants first, then nearest last date), then upcoming, then closed. */
+/** Order for the public list: open ones first (featured first, then nearest last date), then upcoming, then closed. */
 export function sortGovt(list: GovtJob[], now = new Date()) {
   const rank: Record<GovtStatus, number> = { closing: 0, open: 0, upcoming: 1, closed: 2 };
   return [...list].sort((a, b) => {
     const r = rank[govtStatus(a, now)] - rank[govtStatus(b, now)];
     if (r) return r;
-    if (a.forAccountants !== b.forAccountants) return a.forAccountants ? -1 : 1;
+    if (a.featured !== b.featured) return a.featured ? -1 : 1;
     return govtStatus(a, now) === "closed" ? b.lastDate.localeCompare(a.lastDate) : a.lastDate.localeCompare(b.lastDate);
   });
 }

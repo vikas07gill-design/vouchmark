@@ -58,7 +58,7 @@ export default async function GovtJobPage({ params }: Props) {
       <Card className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <GovtStatusPill j={j} />
-          {j.forAccountants && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">Good for accountants</span>}
+          {j.featured && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">★ Featured</span>}
         </div>
         <p className="text-sm font-semibold text-slate-500">{j.org}</p>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{j.title}</h1>

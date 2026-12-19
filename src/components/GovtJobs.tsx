@@ -21,7 +21,6 @@ export function GovtJobsList({ jobs }: { jobs: GovtJob[] }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [state, setState] = useState("");
-  const [acc, setAcc] = useState(false);
   const [closed, setClosed] = useState(false);
   const [shown, setShown] = useState(PAGE);
 
@@ -36,16 +35,14 @@ export function GovtJobsList({ jobs }: { jobs: GovtJob[] }) {
       .filter((j) => !cat || j.category === cat)
       // A state filter also keeps All India notices: anyone in that state can apply.
       .filter((j) => !state || j.state === state || j.state === ALL_INDIA)
-      .filter((j) => !acc || j.forAccountants)
       .filter((j) => words.every((w) => `${j.title} ${j.org} ${j.qualification} ${j.category} ${j.state}`.toLowerCase().includes(w)));
-  }, [jobs, q, cat, state, acc, closed]);
+  }, [jobs, q, cat, state, closed]);
   const reset = () => setShown(PAGE);
 
   return (
     <div className="space-y-5">
       <input aria-label="Search government jobs" placeholder="Search post, department, qualification…" value={q} onChange={(e) => { setQ(e.target.value); reset(); }} className="w-full" />
       <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-        <button onClick={() => { setAcc(!acc); reset(); }} className={chip(acc)} aria-pressed={acc}>{acc ? "✓ " : ""}Good for accountants</button>
         <select aria-label="Category" value={cat} onChange={(e) => { setCat(e.target.value); reset(); }} className={chip(!!cat)}><option value="">All categories</option>{cats.map((c) => <option key={c}>{c}</option>)}</select>
         <select aria-label="State" value={state} onChange={(e) => { setState(e.target.value); reset(); }} className={cx(chip(!!state), "max-w-48")}><option value="">All states</option>{states.map((s) => <option key={s}>{s}</option>)}</select>
         {closedCount > 0 && <button onClick={() => { setClosed(!closed); reset(); }} className={chip(closed)} aria-pressed={closed}>{closed ? "✓ " : ""}Show closed ({closedCount})</button>}
@@ -66,7 +63,7 @@ export function GovtJobsList({ jobs }: { jobs: GovtJob[] }) {
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">{j.category}</span>
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">{j.state}</span>
                 {j.posts > 0 && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">{j.posts.toLocaleString("en-IN")} posts</span>}
-                {j.forAccountants && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900">Good for accountants</span>}
+                {j.featured && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900">★ Featured</span>}
               </div>
               {j.qualification && <p className="line-clamp-2 text-sm text-slate-600"><b className="text-slate-800">Qualification:</b> {j.qualification}</p>}
               <p className="text-sm"><b>Last date:</b> {fmtDate(j.lastDate)}</p>
