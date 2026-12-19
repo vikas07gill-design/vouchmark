@@ -1,11 +1,29 @@
 import { randomBytes } from "node:crypto";
-import { KEEP_CLOSED_DAYS, cleanGovtJob, daysLeft, sortGovt, type GovtJob } from "@/lib/govtJobs";
+import { KEEP_CLOSED_DAYS, cleanGovtJob, daysLeft, sortGovt, todayIST, type GovtJob } from "@/lib/govtJobs";
+import { STARTER_GOVT_JOBS } from "@/lib/govtStarter";
 import { delRecord, getRecord, listRecords, setRecord, withLock } from "./storage";
 
 const KIND = "govtjob";
 export const newGovtId = () => randomBytes(6).toString("hex").slice(0, 8);
 
+/** First run only: add the starter notices that are still open, so the page isn't empty. Never again after that. */
+async function seedOnce() {
+  if (await getRecord<boolean>("setting", "govt_seeded")) return;
+  await withLock(async () => {
+    if (await getRecord<boolean>("setting", "govt_seeded")) return;
+    await setRecord("setting", "govt_seeded", true);
+    if ((await listRecords<GovtJob>(KIND)).length) return;
+    const now = new Date().toISOString();
+    for (const s of STARTER_GOVT_JOBS) {
+      if (s.lastDate < todayIST()) continue;
+      const id = newGovtId();
+      await setRecord(KIND, id, { ...s, id, featured: false, createdAt: now, updatedAt: now } satisfies GovtJob);
+    }
+  });
+}
+
 export async function allGovtJobs(): Promise<GovtJob[]> {
+  await seedOnce();
   const all = await listRecords<GovtJob>(KIND);
   // Notices waiting for review come first for the owner.
   return [...all.filter((j) => j.draft).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), ...sortGovt(all.filter((j) => !j.draft))];

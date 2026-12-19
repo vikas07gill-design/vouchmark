@@ -104,8 +104,8 @@ export function cleanGovtJob(raw: Partial<GovtJob>, prev?: GovtJob): { job: Omit
   if (!title) return { error: "Add the post name." };
   if (!org) return { error: "Add the department or recruiting body." };
   if (!lastDate) return { error: "Add the last date to apply." };
-  if (!applyUrl) return { error: applyUrl === null ? "The apply link must be a web link starting with https://" : "Add the official apply link." };
-  if (notificationUrl === null) return { error: "The notification link must be a web link starting with https://" };
+  if (!applyUrl) return { error: applyUrl === null ? "The apply link must be a web link (http:// or https://)" : "Add the official apply link." };
+  if (notificationUrl === null) return { error: "The notification link must be a web link (http:// or https://)" };
   const startDate = date(raw.startDate);
   if (startDate && startDate > lastDate) return { error: "The start date is after the last date." };
   const category = GOVT_CATEGORIES.includes(raw.category as GovtCategory) ? (raw.category as GovtCategory) : (prev?.category ?? "Other");
