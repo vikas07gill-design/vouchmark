@@ -3,6 +3,7 @@ import { BRAND } from "@/lib/config";
 import { PageHeader } from "@/components/PageHeader";
 import { GovtJobsList } from "@/components/GovtJobs";
 import { publicGovtJobs } from "@/server/govtJobs";
+import { refreshGovtFeeds } from "@/server/govtFeeds";
 
 export const metadata: Metadata = {
   title: `Government Jobs (Sarkari Naukri) · Last dates, posts, eligibility · ${BRAND}`,
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function GovtJobsPage() {
+  void refreshGovtFeeds().catch(() => {}); // checks the feeds in the background when the last check is old
   const jobs = await publicGovtJobs().catch(() => []);
   return (
     <div>

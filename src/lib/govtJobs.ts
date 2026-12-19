@@ -44,6 +44,10 @@ export type GovtJob = {
   notificationUrl: string;
   /** Owner's pick: shown with a "Featured" tag and first in the list. */
   featured: boolean;
+  /** Found automatically from a feed and not checked yet: only the owner sees it. */
+  draft?: boolean;
+  /** Where it was found (feed item link), for auto-found notices. */
+  sourceUrl?: string;
   createdAt: string;
   updatedAt: string;
 };

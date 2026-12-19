@@ -12,7 +12,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 async function load(slug: string) {
   const j = await govtJob(idFromSlug(slug)).catch(() => undefined);
-  return j && daysLeft(j.lastDate) >= -KEEP_CLOSED_DAYS ? j : undefined;
+  return j && !j.draft && daysLeft(j.lastDate) >= -KEEP_CLOSED_DAYS ? j : undefined;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

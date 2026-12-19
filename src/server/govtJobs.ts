@@ -3,21 +3,24 @@ import { KEEP_CLOSED_DAYS, cleanGovtJob, daysLeft, sortGovt, type GovtJob } from
 import { delRecord, getRecord, listRecords, setRecord, withLock } from "./storage";
 
 const KIND = "govtjob";
+export const newGovtId = () => randomBytes(6).toString("hex").slice(0, 8);
 
 export async function allGovtJobs(): Promise<GovtJob[]> {
-  return sortGovt(await listRecords<GovtJob>(KIND));
+  const all = await listRecords<GovtJob>(KIND);
+  // Notices waiting for review come first for the owner.
+  return [...all.filter((j) => j.draft).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), ...sortGovt(all.filter((j) => !j.draft))];
 }
 
-/** What everyone sees: open and upcoming notices, plus ones that closed in the last 30 days. */
+/** What everyone sees: checked notices that are open, upcoming, or closed in the last 30 days. */
 export async function publicGovtJobs(): Promise<GovtJob[]> {
-  return (await allGovtJobs()).filter((j) => daysLeft(j.lastDate) >= -KEEP_CLOSED_DAYS);
+  return (await allGovtJobs()).filter((j) => !j.draft && daysLeft(j.lastDate) >= -KEEP_CLOSED_DAYS);
 }
 
 export async function govtJob(id: string): Promise<GovtJob | undefined> {
   return /^[a-z0-9]{6,16}$/.test(id) ? getRecord<GovtJob>(KIND, id) : undefined;
 }
 
-/** Add a new notice (no id) or change one. */
+/** Add a new notice (no id) or change one. Saving a notice that was waiting for review publishes it. */
 export async function saveGovtJob(raw: Partial<GovtJob>, id?: string): Promise<{ job: GovtJob } | { error: string }> {
   return withLock(async () => {
     const prev = id ? await govtJob(id) : undefined;
@@ -25,10 +28,15 @@ export async function saveGovtJob(raw: Partial<GovtJob>, id?: string): Promise<{
     const r = cleanGovtJob(raw, prev);
     if ("error" in r) return r;
     const now = new Date().toISOString();
-    const job: GovtJob = { ...r.job, id: prev?.id ?? randomBytes(6).toString("hex").slice(0, 8), createdAt: prev?.createdAt ?? now, updatedAt: now };
+    const job: GovtJob = { ...r.job, id: prev?.id ?? newGovtId(), createdAt: prev?.createdAt ?? now, updatedAt: now, ...(prev?.sourceUrl ? { sourceUrl: prev.sourceUrl } : {}) };
     await setRecord(KIND, job.id, job);
     return { job };
   });
+}
+
+/** Store an auto-found notice as it is (a draft, or published when it already passed the checks). */
+export async function putGovtJob(job: GovtJob) {
+  await setRecord(KIND, job.id, job);
 }
 
 export async function removeGovtJob(id: string) {
