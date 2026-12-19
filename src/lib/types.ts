@@ -155,6 +155,8 @@ export type Candidate = {
   moneyNotify?: ("account" | "card" | "health")[];
   /** Messages from the owner (profile update requests etc.), newest last. Shown in the bell and on /messages. */
   notices?: Notice[];
+  /** Job posts (requirement ids) this job seeker saved with the ♥ button. */
+  savedJobs?: string[];
   createdAt: string;
 };
 

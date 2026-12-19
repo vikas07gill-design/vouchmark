@@ -255,6 +255,7 @@ function cleanSelfPatch(c: Candidate, p: Partial<Candidate>): Partial<Candidate>
   if (p.expectedSalary !== undefined) out.expectedSalary = Math.max(0, num(p.expectedSalary));
   if (p.skills !== undefined && c.status === "Untested" && Array.isArray(p.skills)) out.skills = p.skills.slice(0, 20);
   if (p.moneyNotify !== undefined && Array.isArray(p.moneyNotify)) out.moneyNotify = [...new Set(p.moneyNotify.filter((v) => MONEY_OFFER_IDS.includes(v)))];
+  if (p.savedJobs !== undefined && Array.isArray(p.savedJobs)) out.savedJobs = [...new Set(p.savedJobs.map((v) => str(v, 40)))].slice(0, 200);
   if (p.prepDone !== undefined && Array.isArray(p.prepDone)) out.prepDone = p.prepDone.map((v) => str(v, 120)).slice(0, 50);
   if (p.contact) out.contact = { ...c.contact, fullName: str(p.contact.fullName, 80) || c.contact.fullName, email: c.contact.email || str(p.contact.email, 120), currentEmployer: str(p.contact.currentEmployer, 120), resumeFile: str(p.contact.resumeFile, 200) };
   if ("slot" in p && p.slot === undefined && c.status === "Pending Review") { out.slot = undefined; out.status = c.evaluation ? "Tested" : "Untested"; }

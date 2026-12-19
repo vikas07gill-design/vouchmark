@@ -1,77 +1,96 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { SALARY_SLABS, BRAND } from "@/lib/config";
-import { Button, Card, PageHeader, PostedAgo, SkillTag, cx } from "@/components/ui";
+import { Card, PageHeader, PostedAgo, cx } from "@/components/ui";
 import { StagePill } from "@/components/HiringRoom";
+import { CompanyLogo, SaveHeart, matchScore, matchTone } from "@/components/JobBits";
+
+type View = "all" | "match" | "saved";
 
 export default function Jobs() {
-  const { ready, db, me, applyToJob } = useStore();
-  const router = useRouter();
+  const { ready, db, me, updateCandidate } = useStore();
+  const [q, setQ] = useState("");
   const [city, setCity] = useState("");
   const [slab, setSlab] = useState("");
-  const [onlyMatch, setOnlyMatch] = useState(false);
+  const [view, setView] = useState<View>("all");
+  const saved = useMemo(() => new Set(me?.savedJobs ?? []), [me]);
 
   const jobs = useMemo(() => {
     if (!me) return [];
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     return db.requirements
       .filter((r) => db.companies.find((c) => c.id === r.companyId)?.approved)
-      .map((r) => {
-        const hit = r.skills.filter((s) => me.skills.includes(s)).length;
-        const score = Math.round((hit / Math.max(1, r.skills.length)) * 100);
-        return { r, score, app: db.hirings.find((h) => h.candidateId === me.id && h.companyId === r.companyId) };
-      })
+      .map((r) => ({ r, score: matchScore(r, me), app: db.hirings.find((h) => h.candidateId === me.id && h.companyId === r.companyId) }))
+      .filter(({ r }) => words.every((w) => [r.role, r.company, r.city, ...r.skills].join(" ").toLowerCase().includes(w)))
       .filter((x) => !city || x.r.city === city)
       .filter((x) => !slab || x.r.slabId === slab)
-      .filter((x) => !onlyMatch || x.score >= 60)
-      .sort((a, b) => b.score - a.score);
-  }, [db, me, city, slab, onlyMatch]);
+      .filter((x) => view !== "match" || x.score >= 60)
+      .filter((x) => view !== "saved" || saved.has(x.r.id))
+      .sort((a, b) => b.score - a.score || b.r.createdAt.localeCompare(a.r.createdAt));
+  }, [db, me, q, city, slab, view, saved]);
 
   if (!ready || !me) return null;
   const cities = [...new Set(db.requirements.map((r) => r.city))].sort();
+  const toggleSave = (id: string) => updateCandidate(me.id, { savedJobs: saved.has(id) ? [...saved].filter((x) => x !== id) : [...saved, id] });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader eyebrow="For accountants" title="Jobs for you" sub={`Jobs from verified companies. Apply with your ${BRAND} resume in one tap; your phone and email stay private until the company accepts.`} />
+
+      {/* Search: role, company, skill or city */}
+      <label className="flex min-h-12 min-w-0 items-center gap-3 rounded-full border border-slate-300 bg-white px-4 shadow-sm focus-within:border-slate-900">
+        <span aria-hidden className="text-slate-400">🔍</span>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search role, company, skill or city" aria-label="Search jobs"
+          className="h-12 w-full min-w-0 !border-0 !bg-transparent !px-0 !text-base !ring-0 placeholder:text-slate-400" />
+        {q && <button onClick={() => setQ("")} className="text-sm font-semibold text-slate-500" aria-label="Clear search">✕</button>}
+      </label>
+
       {/* Filters: one swipeable row of chips */}
       <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <button onClick={() => setView("all")} className={chip(view === "all")} aria-pressed={view === "all"}>All</button>
+        <button onClick={() => setView(view === "match" ? "all" : "match")} className={chip(view === "match")} aria-pressed={view === "match"}>Strong matches</button>
+        <button onClick={() => setView(view === "saved" ? "all" : "saved")} className={chip(view === "saved")} aria-pressed={view === "saved"}>♥ Saved{saved.size ? ` (${saved.size})` : ""}</button>
         <select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)} className={chip(!!city)}><option value="">All cities</option>{cities.map((c) => <option key={c}>{c}</option>)}</select>
         <select aria-label="Salary" value={slab} onChange={(e) => setSlab(e.target.value)} className={cx(chip(!!slab), "max-w-44")}><option value="">Any salary</option>{SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
-        <button onClick={() => setOnlyMatch(!onlyMatch)} className={chip(onlyMatch)} aria-pressed={onlyMatch}>{onlyMatch ? "✓ " : ""}Strong matches</button>
-        <p className="ml-auto shrink-0 pl-2 text-sm text-slate-500">{jobs.length} job{jobs.length === 1 ? "" : "s"}</p>
       </div>
+      <p className="text-sm text-slate-500">{jobs.length} job{jobs.length === 1 ? "" : "s"}</p>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      {/* Short cards: about four per phone screen. Tap a card for the full job. */}
+      <div className="grid gap-3 md:grid-cols-2">
         {jobs.map(({ r, score, app }) => {
-          const co = db.companies.find((c) => c.id === r.companyId);
+          const extra = r.skills.length - 3;
           return (
-            <Card key={r.id} className="lift flex flex-col gap-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-slate-500">{r.company} <span className="text-emerald-600" title="Verified company">✓</span></p>
-                  <h2 className="text-xl font-bold">{r.role}</h2>
-                  <p className="text-sm text-slate-500">{r.city} · {r.openings} opening{r.openings > 1 ? "s" : ""}</p>
-                  <PostedAgo date={r.createdAt} className="mt-1.5" />
+            <Link key={r.id} href={`/jobs/${r.id}`} className="lift rise flex min-w-0 gap-3 rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_10px_28px_-18px_rgba(15,23,42,.45)]">
+              <CompanyLogo name={r.company} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate text-base font-bold leading-snug">{r.role}</h2>
+                    <p className="truncate text-sm text-slate-500">{r.company} <span className="text-emerald-600" title="Verified company">✓</span> · {r.city}</p>
+                  </div>
+                  <SaveHeart on={saved.has(r.id)} onToggle={() => toggleSave(r.id)} className="-mr-2 -mt-2" />
                 </div>
-                <span className={cx("rounded-full px-3 py-1 text-sm font-bold", score >= 80 ? "bg-emerald-100 text-emerald-800" : score >= 50 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600")}>{score}% match</span>
+                <p className="mt-1 text-sm font-semibold">{SALARY_SLABS.find((s) => s.id === r.slabId)?.label}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  {r.skills.slice(0, 3).map((s) => <span key={s} className={cx("rounded-full border px-2 py-0.5 text-xs", me.skills.includes(s) ? "border-slate-300 text-slate-700" : "border-slate-200 text-slate-400")}>{s}</span>)}
+                  {extra > 0 && <span className="rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-500">+{extra}</span>}
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className={cx("rounded-full px-2 py-0.5 text-xs font-bold", matchTone(score))}>{score}% match</span>
+                  {app ? <span className="flex items-center gap-1 text-xs font-semibold">Applied · <StagePill stage={app.stage} /></span> : <PostedAgo date={r.createdAt} />}
+                </div>
               </div>
-              <p className="text-lg font-semibold">{SALARY_SLABS.find((s) => s.id === r.slabId)?.label}</p>
-              <div className="flex flex-wrap gap-1.5">{r.skills.map((s) => <SkillTag key={s} on={me.skills.includes(s)}>{s}</SkillTag>)}</div>
-              <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                <span className="text-xs text-slate-500">{r.urgency}{co ? ` · ${co.city}` : ""}</span>
-                {app ? (
-                  <Link href={`/candidate/hiring/${app.id}`} className="flex items-center gap-2 text-sm font-semibold">Applied · <StagePill stage={app.stage} /> →</Link>
-                ) : (
-                  <Button variant="gold" onClick={() => { const id = applyToJob(r.id); if (id) router.push(`/candidate/hiring/${id}`); }}>Apply with my resume</Button>
-                )}
-              </div>
-            </Card>
+            </Link>
           );
         })}
       </div>
-      {jobs.length === 0 && <Card className="text-center text-slate-500">No jobs match these filters yet.</Card>}
+      {jobs.length === 0 && (
+        <Card className="text-center text-slate-500">
+          {view === "saved" ? "No saved jobs yet. Tap ♡ on a job to keep it here." : "No jobs match this search yet."}
+        </Card>
+      )}
     </div>
   );
 }
