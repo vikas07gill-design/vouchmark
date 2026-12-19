@@ -27,7 +27,7 @@ export function Footer() {
           <p className="text-sm text-slate-500">Jobs in every field. Verified candidates. Transparent salaries. Built for Indian job seekers and companies.</p>
         </div>
         <FooterCol title="Employers" links={[["/login?as=hire", "Employer login"], ["/about", "How it works"], ["/salary", "Salary Guide"]]} />
-        <FooterCol title="Job seekers" links={[["/login", "Job seeker login"], ["/candidate/onboarding", "Create free profile"], ["/salary", "Check your market salary"]]} />
+        <FooterCol title="Job seekers" links={[["/login", "Job seeker login"], ["/candidate/onboarding", "Create free profile"], ["/govt-jobs", "Government jobs"], ["/salary", "Check your market salary"]]} />
         <FooterCol title="Company" links={[["/contact", "Contact us"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Use"], ["/refund-policy", "Refund & Cancellation"]]} />
       </div>
       <div className="border-t border-slate-100">
