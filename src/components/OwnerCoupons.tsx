@@ -195,7 +195,7 @@ export function OwnerCoupons() {
               <input type="number" min={0} className="mt-1 w-full" value={f.maxUses} onChange={(e) => setF({ ...f, maxUses: Number(e.target.value) })} /></label>
           )}
           <label className="block text-sm sm:col-span-2 lg:col-span-3"><span className="font-semibold">Note for yourself (optional)</span>
-            <input className="mt-1 w-full" placeholder="e.g. Launch offer for CA firms" maxLength={120} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
+            <input className="mt-1 w-full" placeholder="e.g. Launch offer for new companies" maxLength={120} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button variant="gold" disabled={busy} onClick={add}>Create code</Button>

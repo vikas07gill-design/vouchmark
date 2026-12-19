@@ -2,7 +2,8 @@
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { COURSES, DAILY_INTERVIEW_CAP, SALARY_SLABS, slabById } from "@/lib/config";
-import { BADGE_TIERS, SCORE_LABELS, type BadgeTier, type Candidate, type CourseId, type ScoreKey, type Scores } from "@/lib/types";
+import { isFinanceRole } from "@/lib/roles";
+import { BADGE_TIERS, SCORE_LABELS, scoreLabels, type BadgeTier, type Candidate, type CourseId, type ScoreKey, type Scores } from "@/lib/types";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { Button, Card, PageHeader, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
 import { ResumeView } from "@/components/ResumeView";
@@ -130,7 +131,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
   const setScore = (k: ScoreKey, v: number) => {
     const next = { ...scores, [k]: v };
     setScores(next);
-    const course = SCORE_TO_COURSE[k];
+    const course = isFinanceRole(c.role) ? SCORE_TO_COURSE[k] : undefined;
     if (course) setCourses((cs) => (v <= 2 ? (cs.includes(course) ? cs : [...cs, course]) : cs.filter((x) => x !== course)));
   };
 
@@ -176,7 +177,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {KEYS.map((k) => (
             <div key={k}>
-              <div className="flex justify-between text-sm"><span>{SCORE_LABELS[k]}</span><b>{scores[k]}</b></div>
+              <div className="flex justify-between text-sm"><span>{scoreLabels(isFinanceRole(c.role))[k]}</span><b>{scores[k]}</b></div>
               <div className="mt-1 flex gap-1">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} onClick={() => setScore(k, n)}
@@ -208,7 +209,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
         </Card>
         <Card className="space-y-2">
           <h3 className="font-semibold">Prescribe modules</h3>
-          <p className="text-xs text-slate-500">Auto-ticked when a related score is 2 or below.</p>
+          <p className="text-xs text-slate-500">{isFinanceRole(c.role) ? "Auto-ticked when a related score is 2 or below." : `${c.role}: tick only the modules that fit this job.`}</p>
           {COURSES.map((co) => (
             <label key={co.id} className="flex items-center gap-2 font-normal">
               <input type="checkbox" checked={courses.includes(co.id)} onChange={() => setCourses(courses.includes(co.id) ? courses.filter((x) => x !== co.id) : [...courses, co.id])} />

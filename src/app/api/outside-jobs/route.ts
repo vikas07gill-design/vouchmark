@@ -34,7 +34,7 @@ export async function POST(req: Request) {
       searches, location: txt(n.location, 60), hidden: cur.hidden,
     };
     if (next.on && !((next.adzunaId && next.adzunaKey) || next.joobleKey)) return fail("Add an Adzuna App ID and key, or a Jooble key, before switching outside jobs on.");
-    if (next.on && !searches.length) return fail("Add at least one search, like accountant.");
+    if (next.on && !searches.length) return fail("Add at least one search, like sales executive.");
     await setRecord("setting", "outside_jobs", next);
     if (next.on) await refreshOutside(true);
     return json({ ok: true, ...(await ownerView()) });

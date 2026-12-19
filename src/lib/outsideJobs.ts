@@ -25,7 +25,7 @@ export type OutsideSetting = {
   adzunaId: string;
   adzunaKey: string;
   joobleKey: string;
-  /** What to search, one per line, e.g. "accountant", "GST", "finance manager". */
+  /** What to search, one per line, e.g. "sales executive", "software developer", "accountant". */
   searches: string[];
   /** Where, e.g. "India", "Delhi". Empty = all India. */
   location: string;
@@ -35,7 +35,7 @@ export type OutsideSetting = {
 
 export const DEFAULT_OUTSIDE: OutsideSetting = {
   on: false, adzunaId: "", adzunaKey: "", joobleKey: "",
-  searches: ["accountant", "accounts executive", "GST", "finance manager"],
+  searches: ["sales executive", "customer support", "software developer", "accountant", "hr executive", "data entry"],
   location: "", hidden: [],
 };
 

@@ -85,7 +85,7 @@ export default function Login() {
               <li key={t} className="flex gap-3"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/20 text-xs text-emerald-300">✓</span>{t}</li>
             ))}
           </ul>
-          <p className="mt-auto pt-10 text-xs text-slate-500">Starting with accounting &amp; finance roles. More fields coming.</p>
+          <p className="mt-auto pt-10 text-xs text-slate-500">For every kind of job: sales, IT, support, operations, HR, accounts and more.</p>
         </div>
       </div>
 

@@ -9,7 +9,7 @@ export function SharePanel({ c, dark = false }: { c: Candidate; dark?: boolean }
   const [copied, setCopied] = useState(false);
   useEffect(() => setOrigin(window.location.origin), []);
   const url = `${origin}${sharePath(c)}`;
-  const text = `Hi, please find my verified accountant profile on ${BRAND}: ${c.contact.fullName}, ${c.role}, ${c.experienceYears} yrs. ${url}`;
+  const text = `Hi, please find my verified profile on ${BRAND}: ${c.contact.fullName}, ${c.role}, ${c.experienceYears} yrs. ${url}`;
   const btn = "inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition";
   return (
     <div className={dark ? "space-y-3" : "space-y-3 rounded-3xl bg-white p-5 ring-1 ring-slate-200"}>
