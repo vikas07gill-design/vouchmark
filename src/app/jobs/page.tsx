@@ -78,6 +78,10 @@ export default function Jobs() {
         })}
       </div>
       {jobs.length === 0 && <Card className="text-center text-slate-500">No jobs match these filters yet.</Card>}
+      <Link href="/govt-jobs" className="lift flex items-center justify-between gap-3 rounded-3xl bg-slate-900 p-5 text-white">
+        <span><b className="block text-lg">Government jobs</b><span className="text-sm text-slate-300">Sarkari naukri notices with last dates and official apply links</span></span>
+        <span className="shrink-0 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950">See all →</span>
+      </Link>
       <OutsideJobs city={city} />
     </div>
   );
