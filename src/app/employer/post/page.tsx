@@ -8,6 +8,8 @@ import { SALARY_SLABS } from "@/lib/config";
 import { BADGE_TIERS, type BadgeTier, type Requirement, type Skill } from "@/lib/types";
 import { Button, Card, PageHeader, PostedAgo, cx } from "@/components/ui";
 import { CandidateCard } from "@/components/CandidateCard";
+import { PointsInput } from "@/components/PointsInput";
+import type { ImportedJob } from "@/lib/jobImport";
 
 const SKILLS: Skill[] = ["Tally", "Busy", "GST", "TDS", "Book Closing", "Reconciliation", "Excel"];
 
@@ -15,7 +17,7 @@ export default function PostRequirement() {
   const { db, addRequirement, toggleShortlist, isUnlocked, company, myShortlist, companyAccess } = useStore();
   const [f, setF] = useState({
     company: company?.name ?? "", city: company?.city ?? "", role: "Accountant", tier: "Any" as BadgeTier | "Any", slabId: "s40",
-    skills: ["Tally", "GST", "TDS"] as Skill[], openings: 1, urgency: "Immediate" as Requirement["urgency"], contactName: company?.contactName ?? "", phone: company?.phone ?? "",
+    skills: ["Tally", "GST", "TDS"] as Skill[], openings: 1, urgency: "Immediate" as Requirement["urgency"], contactName: company?.contactName ?? "", phone: company?.phone ?? "", details: "",
   });
   const [posted, setPosted] = useState(false);
   const mine = (db.requirements ?? []).filter((r) => r.companyId === company?.id);
@@ -46,6 +48,11 @@ export default function PostRequirement() {
             </div>
           ) : (
             <>
+              <ImportBox onFill={(j) => setF((cur) => ({
+                ...cur,
+                role: j.role || cur.role, city: j.city || cur.city, slabId: j.slabId || cur.slabId, openings: j.openings || cur.openings,
+                skills: j.skills.length ? j.skills : cur.skills, details: j.details.length ? j.details.join("\n") : cur.details,
+              }))} />
               <div className="grid gap-3 sm:grid-cols-2">
                 <F label="Company / CA firm"><input value={f.company} readOnly className="bg-slate-50" /></F>
                 <F label="City"><input value={f.city} onChange={(e) => set("city", e.target.value)} /></F>
@@ -62,6 +69,9 @@ export default function PostRequirement() {
                   ))}
                 </div>
               </F>
+              <F label="Duties and requirements (optional)">
+                <PointsInput value={f.details} onChange={(v) => set("details", v)} placeholder="e.g. Monthly GST returns (GSTR-1, 3B)" max={15} />
+              </F>
               <F label="How soon?">
                 <div className="flex flex-wrap gap-2">
                   {(["Immediate", "Within 30 days", "Exploring"] as const).map((u) => (
@@ -73,7 +83,7 @@ export default function PostRequirement() {
                 <F label="Your name"><input value={f.contactName} onChange={(e) => set("contactName", e.target.value)} /></F>
                 <F label="Mobile"><input placeholder="+91 98xxx xxxxx" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></F>
               </div>
-              <Button className="w-full" disabled={!valid || companyAccess !== "active"} onClick={() => { addRequirement({ ...f, companyId: company?.id ?? "" }); setPosted(true); }}>Publish job</Button>
+              <Button className="w-full" disabled={!valid || companyAccess !== "active"} onClick={() => { addRequirement({ ...f, companyId: company?.id ?? "" }); setPosted(true); setF((cur) => ({ ...cur, details: "" })); }}>Publish job</Button>
             </>
           )}
           {mine.length > 0 && (
@@ -114,4 +124,46 @@ export default function PostRequirement() {
 
 function F({ label, children }: { label: string; children: React.ReactNode }) {
   return <div className="flex flex-col gap-1.5"><label>{label}</label>{children}</div>;
+}
+
+/** Fill the form from the company's own job ad elsewhere (Naukri, LinkedIn, Indeed, careers page): a link, or its pasted text. */
+function ImportBox({ onFill }: { onFill: (j: ImportedJob) => void }) {
+  const [open, setOpen] = useState(false);
+  const [url, setUrl] = useState("");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const run = async (body: { url?: string; text?: string }) => {
+    setBusy(true); setMsg(null);
+    try {
+      const r = await fetch("/api/job-import", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const d = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; job?: ImportedJob };
+      if (!d.ok || !d.job) { setMsg({ ok: false, text: d.error ?? "Something went wrong. Please try again." }); if (body.url) setOpen(true); return; }
+      onFill(d.job);
+      const got = [d.job.role && "role", d.job.city && "city", d.job.slabId && "salary", d.job.skills.length && "skills", d.job.details.length && `${d.job.details.length} duty points`].filter(Boolean);
+      setMsg({ ok: true, text: got.length ? `Filled ${got.join(", ")}${d.job.title ? ` from "${d.job.title}"` : ""}. Check everything below before you publish.` : "We read the job but found little to fill. Please fill the form below." });
+    } catch {
+      setMsg({ ok: false, text: "No internet connection. Please try again." });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="space-y-2 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+      <p className="text-sm font-semibold">Already posted this job on Naukri, LinkedIn or your website?</p>
+      <p className="text-xs text-slate-600">Paste its link and we fill the form for you. Only use your own company&apos;s job.</p>
+      <div className="flex gap-2">
+        <input className="min-w-0 flex-1" inputMode="url" placeholder="https://www.naukri.com/job-listings-..." value={url} onChange={(e) => setUrl(e.target.value)} />
+        <Button disabled={busy || url.trim().length < 8} onClick={() => run({ url })}>{busy && !open ? "Reading…" : "Fill"}</Button>
+      </div>
+      {!open && <button type="button" className="text-xs font-semibold text-amber-800 underline" onClick={() => setOpen(true)}>Or paste the job text</button>}
+      {open && (
+        <div className="space-y-2">
+          <textarea rows={5} className="w-full" placeholder="Open your job, select all its text (title, location, salary, duties), copy and paste it here." value={text} onChange={(e) => setText(e.target.value)} />
+          <Button variant="secondary" disabled={busy || text.trim().length < 30} onClick={() => run({ text })}>{busy ? "Reading…" : "Fill from text"}</Button>
+        </div>
+      )}
+      {msg && <p className={cx("text-sm", msg.ok ? "text-emerald-700" : "text-red-700")}>{msg.text}</p>}
+    </div>
+  );
 }

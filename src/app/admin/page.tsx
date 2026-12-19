@@ -14,16 +14,17 @@ import { OwnerProfiles } from "@/components/OwnerProfiles";
 import { OwnerCoupons } from "@/components/OwnerCoupons";
 import { OwnerUpiPayments } from "@/components/OwnerUpiPayments";
 import { OwnerTax } from "@/components/OwnerTax";
+import { OwnerOutsideJobs } from "@/components/OwnerOutsideJobs";
 import { COUPON_VALUE, type JoiningFee } from "@/lib/config";
 import { sameBuyer } from "@/lib/engine";
 
-type Tab = "Overview" | "Profiles" | "Payments" | "Subscriptions" | "Coupons" | "Hiring" | "Companies" | "Accountants" | "Settings";
+type Tab = "Overview" | "Profiles" | "Payments" | "Subscriptions" | "Coupons" | "Hiring" | "Companies" | "Accountants" | "Settings" | "Outside jobs";
 /** Owner sections (bottom bar on phones, ?s= in the address). Money and People have small sub-tabs. */
 const SECTIONS: Record<string, { title: string; tabs: Tab[] }> = {
   "": { title: "Today", tabs: ["Overview"] },
   money: { title: "Money", tabs: ["Payments", "Subscriptions", "Coupons"] },
   people: { title: "People", tabs: ["Profiles", "Companies", "Accountants"] },
-  hiring: { title: "Hiring", tabs: ["Hiring"] },
+  hiring: { title: "Hiring", tabs: ["Hiring", "Outside jobs"] },
   settings: { title: "Settings & backups", tabs: ["Settings"] },
 };
 
@@ -208,6 +209,8 @@ export default function OwnerDashboard() {
       {tab === "Profiles" && <OwnerProfiles />}
 
       {tab === "Coupons" && <OwnerCoupons />}
+
+      {tab === "Outside jobs" && <OwnerOutsideJobs />}
 
       {tab === "Payments" && (
         <div className="space-y-6">
