@@ -111,7 +111,7 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
         // Documents: photo, anything shared with this company, and non-private ones on an unlocked verified profile.
         const r = r0 && { ...r0, docs: Object.fromEntries(Object.entries(r0.docs).filter(([, m]) => companyCanSeeDoc(c, m, co.id, open, today)).map(([k, m]) => [k, { ...m, shares: undefined }])) };
         // No share-link code: the public resume shows the full name, which an unlock pays for.
-        const base = { ...c, shareCode: undefined, salaryVerified: salaryVerifiedOf(c), slot: undefined, gaps: [], prepDone: undefined, moneyNotify: undefined, notices: undefined };
+        const base = { ...c, shareCode: undefined, salaryVerified: salaryVerifiedOf(c), slot: undefined, gaps: [], prepDone: undefined, moneyNotify: undefined, notices: undefined, savedJobs: undefined };
         // Unverified unlock (₹99) opens mobile and email only, not the resume (shared documents still show).
         if (open) return { ...base, resume: c.status === "Tested" ? r : r && { summary: "", education: [], jobs: [], certifications: [], languages: [], docs: r.docs, photoDocId: r.photoDocId } };
         return {
@@ -159,7 +159,7 @@ export function publicResume(d: DbState, code: string): Candidate | undefined {
   return {
     ...c,
     contact: { ...blankContact(c.contact.fullName), currentEmployer: c.contact.currentEmployer },
-    slot: undefined, prepDone: undefined, gaps: [], verificationRequests: 0, retestRequested: false, moneyNotify: undefined, notices: undefined,
+    slot: undefined, prepDone: undefined, gaps: [], verificationRequests: 0, retestRequested: false, moneyNotify: undefined, notices: undefined, savedJobs: undefined,
     // The share link never shows observation notes, so they are not sent either.
     evaluation: c.evaluation && { ...c.evaluation, notes: "" },
     resume: r && maskResumeText({ ...r, showContact: false, docs: Object.fromEntries(Object.entries(r.docs).filter(([k]) => k === r.photoDocId)) }),
