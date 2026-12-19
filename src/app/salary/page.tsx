@@ -4,7 +4,7 @@ import { RoleOptions } from "@/components/RoleOptions";
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { SALARY_SLABS } from "@/lib/config";
-import { isFinanceRole, roleLevel, skillsForRole } from "@/lib/roles";
+import { isFinanceRole, roleGroupOf, roleLevel, skillsForRole } from "@/lib/roles";
 import type { Skill } from "@/lib/types";
 import { Card, PageHeader, TierBadge, cx } from "@/components/ui";
 
@@ -36,8 +36,8 @@ export default function SalaryGuide() {
   const slab = SALARY_SLABS[idx];
 
   const peers = useMemo(
-    () => db.market.filter((c) => c.status === "Tested" && c.experienceYears >= e.min && c.experienceYears < e.max + (e.id === "7+" ? 1 : 0)),
-    [db.market, e],
+    () => db.market.filter((c) => c.status === "Tested" && roleGroupOf(c.role) === roleGroupOf(role) && c.experienceYears >= e.min && c.experienceYears < e.max + (e.id === "7+" ? 1 : 0)),
+    [db.market, e, role],
   );
   const tierCounts = (["Starting", "Mid", "Top"] as const).map((t) => [t, db.market.filter((c) => c.evaluation?.tier === t)] as const);
 

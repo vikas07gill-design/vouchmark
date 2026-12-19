@@ -91,7 +91,7 @@ export default function Dashboard() {
     const skillHit = r.skills.filter((s) => me.skills.includes(s)).length;
     const tierOk = r.tier === "Any" || (ev && ["Starting", "Mid", "Top"].indexOf(ev.tier) >= ["Starting", "Mid", "Top"].indexOf(r.tier));
     const slabOk = SALARY_SLABS.find((s) => s.id === r.slabId)!.max >= me.expectedSalary;
-    const score = Math.round(((skillHit / r.skills.length) * 60) + (tierOk ? 20 : 0) + (slabOk ? 20 : 0));
+    const score = Math.round(((r.skills.length ? skillHit / r.skills.length : 1) * 60) + (tierOk ? 20 : 0) + (slabOk ? 20 : 0));
     return { r, score };
   }).sort((a, b) => b.score - a.score);
   const prepDone = me.prepDone ?? [];
