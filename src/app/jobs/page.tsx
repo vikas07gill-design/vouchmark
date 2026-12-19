@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import { SALARY_SLABS, BRAND } from "@/lib/config";
 import { Button, Card, PageHeader, PostedAgo, SkillTag, cx } from "@/components/ui";
 import { StagePill } from "@/components/HiringRoom";
+import { OutsideJobs } from "@/components/OutsideJobs";
 
 export default function Jobs() {
   const { ready, db, me, applyToJob } = useStore();
@@ -59,6 +60,11 @@ export default function Jobs() {
               </div>
               <p className="text-lg font-semibold">{SALARY_SLABS.find((s) => s.id === r.slabId)?.label}</p>
               <div className="flex flex-wrap gap-1.5">{r.skills.map((s) => <SkillTag key={s} on={me.skills.includes(s)}>{s}</SkillTag>)}</div>
+              {r.details && (
+                <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+                  {r.details.split("\n").slice(0, 5).map((d, i) => <li key={i}>{d}</li>)}
+                </ul>
+              )}
               <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
                 <span className="text-xs text-slate-500">{r.urgency}{co ? ` · ${co.city}` : ""}</span>
                 {app ? (
@@ -72,6 +78,7 @@ export default function Jobs() {
         })}
       </div>
       {jobs.length === 0 && <Card className="text-center text-slate-500">No jobs match these filters yet.</Card>}
+      <OutsideJobs city={city} />
     </div>
   );
 }

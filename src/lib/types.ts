@@ -181,6 +181,8 @@ export type Requirement = {
   contactName: string;
   phone: string;
   createdAt: string;
+  /** Duties and requirements, one point per line (optional). */
+  details?: string;
 };
 
 export type DbState = {
