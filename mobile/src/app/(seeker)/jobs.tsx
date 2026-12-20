@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { api } from "../../lib/api";
@@ -11,7 +11,15 @@ import { Card, Chip, Empty, Err, Field, H2, Muted, Screen } from "../../componen
 export default function Jobs() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [q, setQ] = useState("");
-  const load = useCallback(async () => setJobs((await api<{ jobs: Job[] }>(`/jobs?q=${encodeURIComponent(q)}`)).jobs), [q]);
+  // Search runs when you press Search on the keyboard (not on every letter); only the latest answer is shown.
+  const query = useRef("");
+  query.current = q;
+  const seq = useRef(0);
+  const load = useCallback(async () => {
+    const n = ++seq.current;
+    const r = await api<{ jobs: Job[] }>(`/jobs?q=${encodeURIComponent(query.current)}`);
+    if (n === seq.current) setJobs(r.jobs);
+  }, []);
   const { refreshing, error, onRefresh } = useRefresh(load);
 
   return (
