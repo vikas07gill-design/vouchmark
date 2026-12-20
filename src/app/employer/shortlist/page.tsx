@@ -28,7 +28,7 @@ export default function Shortlist() {
         <div className="space-y-4">
           {rows.length === 0 && (
             <Card className="text-center text-slate-500">
-              No one shortlisted yet. <Link href="/talent" className="font-semibold text-slate-900 underline">Browse accountants</Link>
+              No one shortlisted yet. <Link href="/talent" className="font-semibold text-slate-900 underline">Browse candidates</Link>
             </Card>
           )}
           {rows.map(({ s, p }) => {

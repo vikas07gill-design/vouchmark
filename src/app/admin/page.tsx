@@ -14,16 +14,18 @@ import { OwnerProfiles } from "@/components/OwnerProfiles";
 import { OwnerCoupons } from "@/components/OwnerCoupons";
 import { OwnerUpiPayments } from "@/components/OwnerUpiPayments";
 import { OwnerTax } from "@/components/OwnerTax";
+import { OwnerOutsideJobs } from "@/components/OwnerOutsideJobs";
+import { OwnerGovtJobs } from "@/components/OwnerGovtJobs";
 import { COUPON_VALUE, type JoiningFee } from "@/lib/config";
 import { sameBuyer } from "@/lib/engine";
 
-type Tab = "Overview" | "Profiles" | "Payments" | "Subscriptions" | "Coupons" | "Hiring" | "Companies" | "Accountants" | "Settings";
+type Tab = "Overview" | "Profiles" | "Payments" | "Subscriptions" | "Coupons" | "Hiring" | "Companies" | "Job seekers" | "Settings" | "Outside jobs" | "Govt jobs";
 /** Owner sections (bottom bar on phones, ?s= in the address). Money and People have small sub-tabs. */
 const SECTIONS: Record<string, { title: string; tabs: Tab[] }> = {
   "": { title: "Today", tabs: ["Overview"] },
   money: { title: "Money", tabs: ["Payments", "Subscriptions", "Coupons"] },
-  people: { title: "People", tabs: ["Profiles", "Companies", "Accountants"] },
-  hiring: { title: "Hiring", tabs: ["Hiring"] },
+  people: { title: "People", tabs: ["Profiles", "Companies", "Job seekers"] },
+  hiring: { title: "Hiring", tabs: ["Hiring", "Outside jobs", "Govt jobs"] },
   settings: { title: "Settings & backups", tabs: ["Settings"] },
 };
 
@@ -171,7 +173,7 @@ export default function OwnerDashboard() {
               </Todo>
             )}
             {toEvaluate.length > 0 && (
-              <Todo tone="violet" text={<>{toEvaluate.length} accountant interview{toEvaluate.length > 1 ? "s" : ""} waiting for evaluation</>}>
+              <Todo tone="violet" text={<>{toEvaluate.length} candidate interview{toEvaluate.length > 1 ? "s" : ""} waiting for evaluation</>}>
                 <Link href="/admin/evaluate" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
               </Todo>
             )}
@@ -193,7 +195,7 @@ export default function OwnerDashboard() {
             </ul>
             <div className="mt-6 grid grid-cols-2 gap-3 text-center text-sm">
               <Mini n={db.companies.length} l="Companies" />
-              <Mini n={db.candidates.length} l="Accountants" />
+              <Mini n={db.candidates.length} l="Job seekers" />
               <Mini n={db.requirements.length} l="Job posts" />
               <Mini n={db.candidates.filter((c) => c.status === "Tested").length} l="Tested" />
             </div>
@@ -208,6 +210,9 @@ export default function OwnerDashboard() {
       {tab === "Profiles" && <OwnerProfiles />}
 
       {tab === "Coupons" && <OwnerCoupons />}
+
+      {tab === "Outside jobs" && <OwnerOutsideJobs />}
+      {tab === "Govt jobs" && <OwnerGovtJobs />}
 
       {tab === "Payments" && (
         <div className="space-y-6">
@@ -339,9 +344,9 @@ export default function OwnerDashboard() {
         </Card>
       )}
 
-      {tab === "Accountants" && (
+      {tab === "Job seekers" && (
         <Card className="overflow-x-auto">
-          <h2 className="text-lg font-bold">Accountants · contact details</h2>
+          <h2 className="text-lg font-bold">Job seekers · contact details</h2>
           <Table head={["Name", "ID", "Phone", "Email", "City", "Exp.", "Status", "Badge", "Applications", "Joined site"]}>
             {db.candidates.map((c) => (
               <tr key={c.id}>

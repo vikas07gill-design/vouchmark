@@ -4,7 +4,9 @@ import { RoleOptions } from "@/components/RoleOptions";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { SALARY_SLABS, courseById, slabById } from "@/lib/config";
-import { SCORE_LABELS, SKILLS, type Candidate, type ScoreKey, type Skill } from "@/lib/types";
+import { scoreLabels } from "@/lib/types";
+import { isFinanceRole, skillsForRole } from "@/lib/roles";
+import { type Candidate, type ScoreKey, type Skill } from "@/lib/types";
 import { fmtDate, inr, sharePath } from "@/lib/format";
 import { Button, Card, PostedAgo, ScoreBar, SkillTag, StatusPill, TierBadge, cx } from "@/components/ui";
 import { SlotPicker } from "@/components/SlotPicker";
@@ -16,7 +18,15 @@ import { resumeStrength } from "@/lib/resumeStrength";
 import { DoNext, Fold, Ring, Tile, TiltCard } from "@/components/depth";
 import type { DbState } from "@/lib/types";
 
-const PREP = [
+const PREP_GENERAL = [
+  "Be ready to walk through your current job, day by day",
+  "Pick two pieces of work you are proud of and explain the result",
+  "Keep the tools or software you use for your job open and ready",
+  "Practise one real task from your job (a sales pitch, a support call, a small coding task...)",
+  "Know your notice period and expected in-hand salary",
+  "Stable internet, camera on, screen sharing tested",
+];
+const PREP_FINANCE = [
   "Keep Tally or Busy open with a sample company",
   "Have one month's GSTR-1 and GSTR-3B ready to walk through",
   "Revise TDS sections 194C, 194J, 194I and due dates",
@@ -24,6 +34,8 @@ const PREP = [
   "Be ready to explain one month-end or year-end closing you did",
   "Stable internet, camera on, screen sharing tested",
 ];
+
+const prepFor = (role: string) => (isFinanceRole(role) ? PREP_FINANCE : PREP_GENERAL);
 
 function strength(c: Candidate) {
   const checks: [string, boolean][] = [
@@ -50,12 +62,12 @@ export default function Dashboard() {
     return (
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="rounded-[2rem] bg-slate-950 p-10 text-center text-white">
-          <h1 className="text-3xl font-extrabold">Your accountant dashboard</h1>
+          <h1 className="text-3xl font-extrabold">Your job seeker dashboard</h1>
           <p className="mt-2 text-slate-300">Track your badge, market salary standard, interview and job matches in one place.</p>
           <Link href="/candidate/onboarding" className="mt-6 inline-flex press rounded-full bg-amber-400 [--press:#b45309] px-6 py-3 font-semibold text-slate-950">Create my free profile</Link>
         </div>
         {db.demoMode && <Card>
-          <p className="mb-3 text-sm font-semibold text-slate-700">Demo: view as a sample accountant</p>
+          <p className="mb-3 text-sm font-semibold text-slate-700">Demo: view as a sample job seeker</p>
           <div className="flex flex-wrap gap-2">
             {db.demoAccounts.filter((a) => a.role === "candidate").map((a) => (
               <Button key={a.id} variant="secondary" onClick={() => signInAs(a.id)}>{a.title}</Button>
@@ -79,7 +91,7 @@ export default function Dashboard() {
     const skillHit = r.skills.filter((s) => me.skills.includes(s)).length;
     const tierOk = r.tier === "Any" || (ev && ["Starting", "Mid", "Top"].indexOf(ev.tier) >= ["Starting", "Mid", "Top"].indexOf(r.tier));
     const slabOk = SALARY_SLABS.find((s) => s.id === r.slabId)!.max >= me.expectedSalary;
-    const score = Math.round(((skillHit / r.skills.length) * 60) + (tierOk ? 20 : 0) + (slabOk ? 20 : 0));
+    const score = Math.round(((r.skills.length ? skillHit / r.skills.length : 1) * 60) + (tierOk ? 20 : 0) + (slabOk ? 20 : 0));
     return { r, score };
   }).sort((a, b) => b.score - a.score);
   const prepDone = me.prepDone ?? [];
@@ -228,16 +240,16 @@ export default function Dashboard() {
           <p className="text-xs text-slate-500">{fmtDate(ev.date)} · by {ev.evaluator} · market standard {slab.label}</p>
           <p className="mt-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-700">“{ev.notes}”</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            {(Object.keys(SCORE_LABELS) as ScoreKey[]).map((k) => <ScoreBar key={k} label={SCORE_LABELS[k]} value={ev.scores[k]} />)}
+            {(Object.keys(scoreLabels(isFinanceRole(me.role))) as ScoreKey[]).map((k) => <ScoreBar key={k} label={scoreLabels(isFinanceRole(me.role))[k]} value={ev.scores[k]} />)}
           </div>
         </Fold>
       )}
 
       {/* Prep checklist */}
       {me.status !== "Tested" && (
-        <Fold title="Interview prep checklist" note={`${prepDone.length}/${PREP.length} ready`}>
+        <Fold title="Interview prep checklist" note={`${prepDone.filter((p) => prepFor(me.role).includes(p)).length}/${prepFor(me.role).length} ready`}>
           <ul className="space-y-2">
-            {PREP.map((p) => {
+            {prepFor(me.role).map((p) => {
               const on = prepDone.includes(p);
               return (
                 <li key={p}>
@@ -370,7 +382,7 @@ function EditProfile({ c, onSave }: { c: Candidate; onSave: (p: Partial<Candidat
       </div>
       <L label={c.status === "Tested" ? "Skills (locked after your test)" : "Skills"}>
         <div className="flex flex-wrap gap-2">
-          {SKILLS.map((s: Skill) => (
+          {[...new Set([...skillsForRole(f.role), ...f.skills])].map((s: Skill) => (
             <button key={s} type="button" disabled={c.status === "Tested"} onClick={() => setF({ ...f, skills: f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s] })}
               className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>{s}</button>
           ))}

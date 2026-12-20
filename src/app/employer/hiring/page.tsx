@@ -35,8 +35,8 @@ export default function HiringBoard() {
     : needsMe[0] ? { text: `${name(db, needsMe[0])}: ${nextAction(needsMe[0]).company}`, cta: "Open", href: `/employer/hiring/${needsMe[0].id}` }
     : companyAccess === "pending" ? { text: "We're checking your GST details. Approval usually takes one working day.", cta: "Details", href: "/employer/billing-and-unlocks" }
     : companyAccess !== "active" ? { text: `Start the ${inr(BROWSE_FEE)}/month plan to see every profile`, cta: "Start plan", href: "/employer/billing-and-unlocks" }
-    : myJobs.length === 0 ? { text: "Post your first job and see matching tested accountants", cta: "Post job", href: "/employer/post" }
-    : myShortlist.length === 0 ? { text: "Shortlist a few verified accountants to compare them", cta: "Find talent", href: "/talent" }
+    : myJobs.length === 0 ? { text: "Post your first job and see matching tested candidates", cta: "Post job", href: "/employer/post" }
+    : myShortlist.length === 0 ? { text: "Shortlist a few verified candidates to compare them", cta: "Find talent", href: "/talent" }
     : planDays <= 7 ? { text: `Your plan ends in ${planDays} day${planDays === 1 ? "" : "s"}. Renew to keep browsing.`, cta: "Renew", href: "/employer/billing-and-unlocks" }
     : { text: "Unlock a shortlisted profile to start a hiring card", cta: "Shortlist", href: "/employer/shortlist" };
 

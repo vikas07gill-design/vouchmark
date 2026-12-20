@@ -5,10 +5,10 @@ export type Chapter = "finance" | "sales" | "operations" | "hr" | "tech";
 
 export const CHAPTERS: { id: Chapter; label: string; live: boolean }[] = [
   { id: "finance", label: "Accounting & Finance", live: true },
-  { id: "sales", label: "Sales", live: false },
-  { id: "operations", label: "Operations", live: false },
-  { id: "hr", label: "HR & People", live: false },
-  { id: "tech", label: "Technology", live: false },
+  { id: "sales", label: "Sales", live: true },
+  { id: "operations", label: "Operations", live: true },
+  { id: "hr", label: "HR & People", live: true },
+  { id: "tech", label: "Technology", live: true },
 ];
 
 export type Region = { country: string; currency: string; locale: string };
@@ -19,7 +19,9 @@ export const BADGE_TIERS: BadgeTier[] = ["Starting", "Mid", "Top"];
 
 export type ProfileStatus = "Untested" | "Pending Review" | "Tested";
 
-export type Skill = "Tally" | "Busy" | "Excel" | "GST" | "TDS" | "Book Closing" | "Reconciliation" | "Entry Work";
+// Skills are plain text so every field (sales, IT, support, accounts...) has its own chips; see skillsForRole in roles.ts.
+export type Skill = string;
+/** The accounts & finance chips (kept for the accounting test and old profiles). */
 export const SKILLS: Skill[] = ["Tally", "Busy", "Excel", "GST", "TDS", "Book Closing", "Reconciliation", "Entry Work"];
 
 export type SalarySlab = { id: string; min: number; max: number; label: string };
@@ -35,6 +37,19 @@ export const SCORE_LABELS: Record<ScoreKey, string> = {
   communication: "Communication & clarity",
   ownership: "Independent ownership",
 };
+/** The same 8 score slots with plain names for any job outside accounts & finance. */
+export const GENERAL_SCORE_LABELS: Record<ScoreKey, string> = {
+  technical: "Job knowledge",
+  gst: "Hands-on task",
+  tds: "Tools & software",
+  tally: "Problem solving",
+  busy: "Speed & accuracy",
+  bookClosing: "Real work sample",
+  communication: "Communication & clarity",
+  ownership: "Independent ownership",
+};
+/** Score names for a profile: accounting names for accounts & finance roles, plain names for every other job. */
+export const scoreLabels = (finance: boolean) => (finance ? SCORE_LABELS : GENERAL_SCORE_LABELS);
 export type Scores = Record<ScoreKey, number>; // 1-5
 
 export type CourseId = "gst" | "tds" | "tally" | "busy" | "closing" | "recon";
@@ -183,6 +198,8 @@ export type Requirement = {
   contactName: string;
   phone: string;
   createdAt: string;
+  /** Duties and requirements, one point per line (optional). */
+  details?: string;
 };
 
 export type DbState = {

@@ -36,6 +36,7 @@ const MAIN: Record<Role, NavItem[]> = {
 /** Everything else lives under "More". */
 const MORE: Record<Role, { href: string; label: string }[]> = {
   candidate: [
+    { href: "/govt-jobs", label: "Govt Jobs" },
     { href: "/candidate/documents", label: "My Documents" },
     { href: "/candidate/offers", label: "Offers" },
     { href: "/salary", label: "Salary Guide" },
@@ -50,11 +51,12 @@ const MORE: Record<Role, { href: string; label: string }[]> = {
     { href: "/admin/training", label: "Training" },
     { href: "/admin/offers", label: "Offers" },
     { href: "/employer/hiring", label: "All hiring boards" },
-    { href: "/talent", label: "All accountants" },
+    { href: "/talent", label: "All candidates" },
   ],
 };
 const GUEST = [
   { href: "/about", label: "How it works" },
+  { href: "/govt-jobs", label: "Govt Jobs" },
   { href: "/learn", label: "Free Courses" },
   { href: "/salary", label: "Salary Guide" },
 ];

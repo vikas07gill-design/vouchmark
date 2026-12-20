@@ -24,7 +24,7 @@ export default function PublicResume() {
       <Card className="mx-auto max-w-lg space-y-2 text-center">
         <h1 className="text-xl font-bold">Profile not found</h1>
         <p className="text-sm text-slate-600">This resume link may be old, or the profile was removed.</p>
-        <Link href="/talent" className="font-semibold text-amber-700 underline">Browse verified accountants</Link>
+        <Link href="/talent" className="font-semibold text-amber-700 underline">Browse verified candidates</Link>
       </Card>
     );
   }

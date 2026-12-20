@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { RoleOptions } from "@/components/RoleOptions";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/lib/store";
-import { SKILLS, type Skill } from "@/lib/types";
+import type { Skill } from "@/lib/types";
 import { Button, Card, Lock, PageHeader, cx } from "@/components/ui";
 import { SlotPicker } from "@/components/SlotPicker";
 import { ResumeImport, pendingImport } from "@/components/ResumeImport";
-import { ROLES } from "@/lib/roles";
+import { ROLES, skillsForRole } from "@/lib/roles";
 
 
 export default function Onboarding() {
@@ -17,7 +17,7 @@ export default function Onboarding() {
   const [id, setId] = useState<string>("");
   const [f, setF] = useState({
     fullName: "", phone: "", email: "", currentEmployer: "", resumeFile: "",
-    role: "Accountant", city: "", experienceYears: 3, expectedSalary: 40000, skills: [] as Skill[],
+    role: "", city: "", experienceYears: 3, expectedSalary: 40000, skills: [] as Skill[],
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF({ ...f, [k]: v });
   const { ready } = useStore();
@@ -32,11 +32,11 @@ export default function Onboarding() {
   useEffect(() => {
     if (ready && !me && !verified && !vEmail && !db.demoMode && step === 1) router.replace("/login?next=/candidate/onboarding");
   }, [ready, me, verified, vEmail, db.demoMode, step, router]);
-  const valid = f.fullName && /^[+\d\s-]{10,}$/.test(f.phone) && /\S+@\S+\.\S+/.test(f.email) && f.city && f.skills.length > 0;
+  const valid = f.fullName && /^[+\d\s-]{10,}$/.test(f.phone) && /\S+@\S+\.\S+/.test(f.email) && f.role && f.city && f.skills.length > 0;
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader eyebrow="For accountants" title="Create your free profile"
+      <PageHeader eyebrow="For job seekers" title="Create your free profile"
         sub="List yourself for free as an Untested profile, then book a live interview to earn a badge." />
       <ol className="mb-6 flex gap-2 text-sm">
         {["Your details", "Book interview", "Done"].map((s, i) => (
@@ -81,14 +81,14 @@ export default function Onboarding() {
           <fieldset className="space-y-3">
             <legend className="mb-2 font-semibold">Public profile (visible to employers)</legend>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}><RoleOptions current={f.role} /></select></Field>
+              <Field label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}><option value="" disabled>Pick your role</option><RoleOptions current={f.role} /></select></Field>
               <Field label="City"><input value={f.city} onChange={(e) => set("city", e.target.value)} /></Field>
               <Field label="Years of experience"><input type="number" min={0} max={40} value={f.experienceYears} onChange={(e) => set("experienceYears", Number(e.target.value))} /></Field>
               <Field label="Expected in-hand salary (₹ / month)"><input type="number" step={1000} min={0} value={f.expectedSalary} onChange={(e) => set("expectedSalary", Number(e.target.value))} /></Field>
             </div>
-            <Field label="Tools & work you have done hands-on">
+            <Field label="Skills you have (pick your role first)">
               <div className="flex flex-wrap gap-2">
-                {SKILLS.map((s) => (
+                {[...new Set([...skillsForRole(f.role), ...f.skills])].map((s) => (
                   <button type="button" key={s} onClick={() => set("skills", f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s])}
                     className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>
                     {s}

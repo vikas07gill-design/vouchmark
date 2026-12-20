@@ -480,6 +480,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
         id: x.uid("rq"), companyId: co.id, company: co.name, city: str(r.city, 80), role: str(r.role, 80), tier: r.tier, slabId: str(r.slabId, 10),
         skills: Array.isArray(r.skills) ? r.skills.slice(0, 20) : [], openings: Math.max(1, Math.min(500, num(r.openings))), urgency: r.urgency,
         contactName: str(r.contactName, 80), phone: str(r.phone, 20), createdAt: x.today,
+        ...(str(r.details, 4000).trim() ? { details: str(r.details, 4000).split("\n").map((l) => l.trim().slice(0, 220)).filter(Boolean).slice(0, 15).join("\n") } : {}),
       };
       return { db: { ...d, requirements: [req, ...d.requirements] } };
     }

@@ -104,6 +104,10 @@ export default function JobPage() {
               <Detail k="Joining" v={r.urgency} />
               <Detail k="City" v={r.city} />
             </dl>
+            {r.details && (<>
+              <h3 className="mt-4 text-sm font-semibold text-slate-500">About the job</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">{r.details.split("\n").filter(Boolean).map((d, i) => <li key={i}>{d}</li>)}</ul>
+            </>)}
             <h3 className="mt-4 text-sm font-semibold text-slate-500">Skills needed</h3>
             <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">{r.skills.map((s) => <li key={s}>{s}</li>)}</ul>
             <p className="mt-4 rounded-2xl bg-slate-50 p-3 text-xs text-slate-500">Your phone and email stay private. The company sees them only after it accepts your application.</p>

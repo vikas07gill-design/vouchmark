@@ -5,6 +5,7 @@ import { useStore } from "@/lib/store";
 import { SALARY_SLABS, BRAND } from "@/lib/config";
 import { Card, PageHeader, PostedAgo, cx } from "@/components/ui";
 import { StagePill } from "@/components/HiringRoom";
+import { OutsideJobs } from "@/components/OutsideJobs";
 import { CompanyLogo, SaveHeart, matchScore, matchTone } from "@/components/JobBits";
 
 type View = "all" | "match" | "saved";
@@ -37,7 +38,7 @@ export default function Jobs() {
 
   return (
     <div className="space-y-5">
-      <PageHeader eyebrow="For accountants" title="Jobs for you" sub={`Jobs from verified companies. Apply with your ${BRAND} resume in one tap; your phone and email stay private until the company accepts.`} />
+      <PageHeader eyebrow="For job seekers" title="Jobs for you" sub={`Jobs from verified companies. Apply with your ${BRAND} resume in one tap; your phone and email stay private until the company accepts.`} />
 
       {/* Search: role, company, skill or city */}
       <label className="flex min-h-12 min-w-0 items-center gap-3 rounded-full border border-slate-300 bg-white px-4 shadow-sm focus-within:border-slate-900">
@@ -91,6 +92,11 @@ export default function Jobs() {
           {view === "saved" ? "No saved jobs yet. Tap ♡ on a job to keep it here." : "No jobs match this search yet."}
         </Card>
       )}
+      <Link href="/govt-jobs" className="lift flex items-center justify-between gap-3 rounded-3xl bg-slate-900 p-5 text-white">
+        <span><b className="block text-lg">Government jobs</b><span className="text-sm text-slate-300">Sarkari naukri notices with last dates and official apply links</span></span>
+        <span className="shrink-0 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950">See all →</span>
+      </Link>
+      <OutsideJobs city={city} />
     </div>
   );
 }

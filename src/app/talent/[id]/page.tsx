@@ -4,7 +4,8 @@ import { useParams } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { salaryVerifiedOf, toPublic } from "@/lib/privacy";
 import { courseById, slabById } from "@/lib/config";
-import { SCORE_LABELS, type ScoreKey } from "@/lib/types";
+import { scoreLabels, type ScoreKey } from "@/lib/types";
+import { isFinanceRole } from "@/lib/roles";
 import { fmtDate, inr } from "@/lib/format";
 import { useState } from "react";
 import { Button, Card, Lock, ScoreBar, SkillTag, StatusPill, TierBadge } from "@/components/ui";
@@ -44,7 +45,7 @@ export default function Profile() {
                   <p className="text-xs text-slate-500">{fmtDate(ev.date)} · {ev.evaluator}</p>
                 </div>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                  {(Object.keys(SCORE_LABELS) as ScoreKey[]).map((k) => <ScoreBar key={k} label={SCORE_LABELS[k]} value={ev.scores[k]} />)}
+                  {(Object.keys(scoreLabels(isFinanceRole(c.role))) as ScoreKey[]).map((k) => <ScoreBar key={k} label={scoreLabels(isFinanceRole(c.role))[k]} value={ev.scores[k]} />)}
                 </div>
               </Card>
               <Card>
