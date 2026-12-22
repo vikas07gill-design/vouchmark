@@ -31,7 +31,9 @@ export default function Learn() {
   const seeker = role === "candidate" && !!me;
   const mine = seeker ? db.enrollments.filter((e) => e.candidateId === me!.id) : [];
   const enrolled = (id: string) => mine.find((e) => e.courseId === id);
-  const gapIds = seeker ? me!.gaps.filter((g) => g.mode !== "completed").map((g) => g.courseId) : [];
+  // A course with no videos and no live class yet is not shown or sold; people already in it still see it.
+  const shown = COURSES.filter((c) => role === "owner" || db.coursesReady.includes(c.id) || !!enrolled(c.id));
+  const gapIds = seeker ? me!.gaps.filter((g) => g.mode !== "completed" && db.coursesReady.includes(g.courseId)).map((g) => g.courseId) : [];
   const sessions = db.seminars.filter((s) => span(s).end + 7 * 86400000 > now || s.recording).sort((p, q) => span(p).start - span(q).start);
   const current: Tab = tab ?? (mine.length ? "mine" : "all");
   const videosOf = (id: CourseId) => db.courseMedia?.[id] ?? [];
@@ -48,13 +50,13 @@ export default function Learn() {
   return (
     <div className="space-y-8">
       <PageHeader eyebrow="Learn & grow" title="Courses and live classes"
-        sub="Practical courses and live sessions by working CAs. Watch the lesson videos, join the live classes, and the course certificate goes on your resume." />
+        sub="Practical accounts courses and live sessions. Watch the lesson videos, join the live classes, and the course certificate goes on your resume." />
 
       {seeker && <MyPayRequests />}
       {!seeker && (
         <Card className="flex flex-wrap items-center justify-between gap-3 bg-amber-50 ring-1 ring-amber-200">
           <p className="text-sm text-amber-900">{role ? "You can watch the free courses. Progress and certificates are for job seeker logins." : "Free courses are open to everyone. Log in as a job seeker to save your progress and get the certificate on your resume."}</p>
-          {!role && <Link href="/login?next=/learn" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Log in</Link>}
+          {!role && <Link href="/login?next=/learn" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Log in</Link>}
         </Card>
       )}
 
@@ -91,8 +93,9 @@ export default function Learn() {
       {current === "all" && (
         <section>
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {COURSES.map((c) => <CourseCard key={c.id} c={c} lessonsWithVideo={videosOf(c.id).filter(Boolean).length} seeker={seeker} enrolled={!!enrolled(c.id)} onEnroll={() => enroll(c.id)} onOpen={() => openCourse(c)} />)}
+            {shown.map((c) => <CourseCard key={c.id} c={c} lessonsWithVideo={videosOf(c.id).filter(Boolean).length} seeker={seeker} enrolled={!!enrolled(c.id)} onEnroll={() => enroll(c.id)} onOpen={() => openCourse(c)} />)}
           </div>
+          {shown.length === 0 && <Card className="text-center text-sm text-slate-500">No courses are open yet.</Card>}
         </section>
       )}
 
@@ -104,7 +107,7 @@ export default function Learn() {
                 onRecordingWatched={() => { if (seeker && s.courseId && typeof s.lesson === "number" && (courseById(s.courseId).price === 0 || enrolled(s.courseId))) lessonDone(s.courseId, s.lesson); }} />
             ))}
           </div>
-          {sessions.length === 0 && <Card className="text-center text-sm text-slate-500">New live sessions are announced every week.</Card>}
+          {sessions.length === 0 && <Card className="text-center text-sm text-slate-500">No live sessions are scheduled right now.</Card>}
         </section>
       )}
     </div>
@@ -124,7 +127,7 @@ function MyCourseCard({ e, c, hasVideos, onOpen }: { e: Enrollment; c: Course; h
       <div className="flex items-center justify-between text-sm text-slate-600"><span>{done.length} of {c.lessons.length} lessons done</span><b>{pct}%</b></div>
       <div className="h-2 rounded-full bg-slate-100"><div className={cx("h-2 rounded-full", e.completedAt ? "bg-emerald-500" : "bg-amber-400")} style={{ width: `${pct}%` }} /></div>
       {e.completedAt ? (
-        <p className="text-sm font-semibold text-emerald-700">🎓 Completed {fmtDate(e.completedAt)} · certificate added to your resume</p>
+        <p className="text-sm font-semibold text-emerald-700">Completed {fmtDate(e.completedAt)} · certificate added to your resume</p>
       ) : (
         <p className="text-sm text-slate-600">Next: <b>{c.lessons[next]}</b></p>
       )}
@@ -151,7 +154,7 @@ function CoursePlayer({ c, videos, en, sessions, start, seeker, onClose, onWatch
         <button onClick={onClose} className="rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-slate-300">Close</button>
       </div>
       {seeker && <div className="h-2 rounded-full bg-slate-100"><div className={cx("h-2 rounded-full", en?.completedAt ? "bg-emerald-500" : "bg-amber-400")} style={{ width: `${pct}%` }} /></div>}
-      {en?.completedAt && <p className="text-sm font-semibold text-emerald-700">🎓 Completed {fmtDate(en.completedAt)} · certificate added to your resume</p>}
+      {en?.completedAt && <p className="text-sm font-semibold text-emerald-700">Completed {fmtDate(en.completedAt)} · certificate added to your resume</p>}
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <div>
           {videos[at] ? (
@@ -201,7 +204,7 @@ function CourseCard({ c, enrolled, seeker, lessonsWithVideo, onEnroll, onOpen, h
         ) : seeker ? (
           <Button className="w-full" variant={highlight ? "gold" : "primary"} onClick={onEnroll}>{pending ? "Payment pending · Enter UTR" : `Enrol · ${inr(c.price)}`}</Button>
         ) : (
-          <Link href="/login?next=/learn" className="block press rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white">Log in to enrol · {inr(c.price)}</Link>
+          <Link href="/login?next=/learn" className="block rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white">Log in to enrol · {inr(c.price)}</Link>
         )}
       </div>
     </Card>
@@ -240,7 +243,7 @@ function SeminarCard({ s, now, seeker, loggedIn, meId, onToggle, onJoin, onRecor
       {!ended && (
         <div className="flex flex-wrap items-center gap-2">
           {!loggedIn ? (
-            <Link href="/login?next=/learn" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Log in to register</Link>
+            <Link href="/login?next=/learn" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Log in to register</Link>
           ) : !seeker ? null : joinable && s.link && (isIn || s.price === 0) ? (
             <Button className="!bg-red-600 !text-white" onClick={onJoin}>Join live class</Button>
           ) : isIn ? (

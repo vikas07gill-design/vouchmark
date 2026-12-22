@@ -6,7 +6,7 @@ import type { Hiring, HiringStage } from "@/lib/types";
 import { fmtDateTime, nextAction } from "@/lib/hiring";
 import { StagePill } from "@/components/HiringRoom";
 import { Card, cx } from "@/components/ui";
-import { DoNext, Fold, GlassStat, Tile, TiltCard } from "@/components/depth";
+import { DoNext, Fold, GlassStat, Tile, HeroCard } from "@/components/depth";
 import { inr, todayISO } from "@/lib/format";
 import { BROWSE_FEE } from "@/lib/config";
 
@@ -42,7 +42,7 @@ export default function HiringBoard() {
 
   return (
     <div className="space-y-6">
-      <TiltCard>
+      <HeroCard>
         <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">{role === "owner" ? "All companies (owner view)" : company?.name}</p>
         <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Hiring board</h1>
         <p className="mt-1 text-sm text-slate-400">Every unlocked candidate gets a card: slots, chat, emails and offer letter.</p>
@@ -52,14 +52,14 @@ export default function HiringBoard() {
           <GlassStat n={count(["Offer sent", "Offer accepted"])} l="Offers out" />
           <GlassStat n={count(["Joined"])} l="Joined" />
         </div>
-      </TiltCard>
+      </HeroCard>
 
       {isCo && (
         <div className="grid grid-cols-4 gap-2 sm:gap-3">
-          <Tile href="/talent" icon="🔍" label="Find talent" tone="from-sky-400 to-blue-600" />
-          <Tile href="/employer/post" icon="➕" n={myJobs.length} label="Post a job" tone="from-violet-400 to-purple-600" />
-          <Tile href="/employer/shortlist" icon="⭐" n={myShortlist.length} label="Shortlist" tone="from-amber-300 to-orange-500" />
-          <Tile href="/employer/billing-and-unlocks" icon="💳" label={companyAccess === "active" ? `Plan · ${planDays} days left` : "Billing"} tone="from-emerald-400 to-teal-600" />
+          <Tile href="/talent" icon="search" label="Find talent" />
+          <Tile href="/employer/post" icon="plus" n={myJobs.length} label="Post a job" />
+          <Tile href="/employer/shortlist" icon="star" n={myShortlist.length} label="Shortlist" />
+          <Tile href="/employer/billing-and-unlocks" icon="card" label={companyAccess === "active" ? `Plan · ${planDays} days left` : "Billing"} />
         </div>
       )}
 
@@ -70,7 +70,7 @@ export default function HiringBoard() {
           <ul className="space-y-2">
             {needsMe.map((h) => (
               <li key={h.id}>
-                <Link href={`/employer/hiring/${h.id}`} className="lift flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm">
+                <Link href={`/employer/hiring/${h.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm">
                   <span><b>{name(db, h)}</b> · {nextAction(h).company}</span><span className="text-slate-400">›</span>
                 </Link>
               </li>
@@ -94,7 +94,7 @@ export default function HiringBoard() {
                 <p className="mb-3 flex justify-between px-1 text-sm font-bold text-slate-700">{col.title}<span className="text-slate-400">{items.length}</span></p>
                 <div className="space-y-2">
                   {items.map((h) => (
-                    <Link key={h.id} href={`/employer/hiring/${h.id}`} className="lift block rounded-2xl bg-white p-3 shadow-[0_4px_0_#e2e8f0] ring-1 ring-slate-200">
+                    <Link key={h.id} href={`/employer/hiring/${h.id}`} className="block rounded-2xl bg-white p-3 shadow-[0_4px_0_#e2e8f0] ring-1 ring-slate-200">
                       <p className="font-semibold text-slate-900">{name(db, h)}</p>
                       <p className="text-xs text-slate-500">{h.role}{role === "owner" ? ` · ${h.company}` : ""}</p>
                       <div className="mt-2"><StagePill stage={h.stage} /></div>

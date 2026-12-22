@@ -15,7 +15,7 @@ import { IJoinedCard } from "@/components/JoinTracker";
 import { MyPayRequests } from "@/components/MyPayRequests";
 import { fmtSlot, nextAction } from "@/lib/hiring";
 import { resumeStrength } from "@/lib/resumeStrength";
-import { DoNext, Fold, Ring, Tile, TiltCard } from "@/components/depth";
+import { DoNext, Fold, Ring, Tile, HeroCard } from "@/components/depth";
 import type { DbState } from "@/lib/types";
 
 const PREP_GENERAL = [
@@ -64,7 +64,7 @@ export default function Dashboard() {
         <div className="rounded-[2rem] bg-slate-950 p-10 text-center text-white">
           <h1 className="text-3xl font-extrabold">Your job seeker dashboard</h1>
           <p className="mt-2 text-slate-300">Track your badge, market salary standard, interview and job matches in one place.</p>
-          <Link href="/candidate/onboarding" className="mt-6 inline-flex press rounded-full bg-amber-400 [--press:#b45309] px-6 py-3 font-semibold text-slate-950">Create my free profile</Link>
+          <Link href="/candidate/onboarding" className="mt-6 inline-flex rounded-full bg-amber-400 px-6 py-3 font-semibold text-slate-950">Create my free profile</Link>
         </div>
         {db.demoMode && <Card>
           <p className="mb-3 text-sm font-semibold text-slate-700">Demo: view as a sample job seeker</p>
@@ -115,10 +115,10 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      {/* 3D profile card */}
-      <TiltCard>
+      {/* Profile card */}
+      <HeroCard>
         <div className="flex items-start gap-4">
-          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500 text-2xl font-extrabold text-slate-950 shadow-[0_8px_20px_-6px_rgba(251,146,60,.8),inset_0_2px_0_rgba(255,255,255,.5)]">
+          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-amber-400 text-2xl font-extrabold text-slate-950">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
@@ -138,16 +138,16 @@ export default function Dashboard() {
           <Stat n={String(activeCards)} l="Companies talking" />
           <Stat n={String(shortlists + me.verificationRequests)} l="Employers interested" />
         </div>
-      </TiltCard>
+      </HeroCard>
 
       {/* Quick actions */}
       <div className="grid grid-cols-4 gap-2 sm:gap-3">
-        <Tile href="/jobs" icon="💼" n={goodJobs} label="Jobs for you" tone="from-sky-400 to-blue-600" />
-        <Tile href={hirings[0] ? `/candidate/hiring/${hirings[0].id}` : "/jobs"} icon="🤝" n={activeCards} label="Interviews" tone="from-violet-400 to-purple-600" />
-        <Tile href="/candidate/documents" icon="📁" n={docsCount} label="Documents" tone="from-emerald-400 to-teal-600" />
+        <Tile href="/jobs" icon="jobs" n={goodJobs} label="Jobs for you" />
+        <Tile href={hirings[0] ? `/candidate/hiring/${hirings[0].id}` : "/jobs"} icon="chat" n={activeCards} label="Interviews" />
+        <Tile href="/candidate/documents" icon="folder" n={docsCount} label="Documents" />
         {me.resume
-          ? <Tile onClick={copyLink} icon={copied ? "✓" : "🔗"} label={copied ? "Copied!" : "Copy resume link"} tone="from-amber-300 to-orange-500" />
-          : <Tile href="/candidate/resume" icon="📝" label="Build resume" tone="from-amber-300 to-orange-500" />}
+          ? <Tile onClick={copyLink} icon={copied ? "check" : "link"} label={copied ? "Copied!" : "Copy resume link"} />
+          : <Tile href="/candidate/resume" icon="resume" label="Build resume" />}
       </div>
 
       {/* The one step that matters most right now */}
@@ -158,7 +158,7 @@ export default function Dashboard() {
       <MyPayRequests />
 
       {/* Journey: one compact line */}
-      <div className="rise rounded-3xl bg-white p-4 shadow-[0_8px_24px_-16px_rgba(15,23,42,.35)] ring-1 ring-slate-200 sm:p-5">
+      <div className="rounded-3xl bg-white p-4 shadow-[0_8px_24px_-16px_rgba(15,23,42,.35)] ring-1 ring-slate-200 sm:p-5">
         <ol className="flex items-start">
           {steps.map((s, i) => (
             <li key={s.label} className="relative flex flex-1 flex-col items-center text-center">
@@ -197,7 +197,7 @@ export default function Dashboard() {
 
       {/* Interview booking / booked */}
       {me.status === "Pending Review" && me.slot ? (
-        <div className="rise flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-5 ring-1 ring-orange-200">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-5 ring-1 ring-orange-200">
           <div>
             <p className="text-xs font-semibold uppercase text-orange-700">Interview booked</p>
             <p className="mt-1 text-2xl font-extrabold">{fmtDate(me.slot.date)} · {me.slot.time}</p>
@@ -281,13 +281,13 @@ export default function Dashboard() {
                   {g.mode === "completed" ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">✓ Completed</span> : g.mode === "not-started" ? (
                     <div className="flex gap-2">
                       <Button variant="secondary" onClick={() => setGapMode(me.id, g.courseId, "self-study")}>Self-study</Button>
-                      <Button variant="gold" onClick={() => enroll(g.courseId)}>{pendingPay("enroll", [g.courseId]) ? "Payment pending · Enter UTR" : `Enrol${c.price ? ` · ₹${c.price}` : " · Free"}`}</Button>
+                      {db.coursesReady.includes(g.courseId) && <Button variant="gold" onClick={() => enroll(g.courseId)}>{pendingPay("enroll", [g.courseId]) ? "Payment pending · Enter UTR" : `Enrol${c.price ? ` · ₹${c.price}` : " · Free"}`}</Button>}
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-slate-500">{g.mode === "enrolled" ? "Enrolled" : "Self-studying"}</span>
                       {g.mode === "enrolled"
-                        ? <Link href="/learn" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Continue course</Link>
+                        ? <Link href="/learn" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Continue course</Link>
                         : <Button onClick={() => setGapMode(me.id, g.courseId, "completed")}>Mark complete</Button>}
                     </div>
                   )}
@@ -351,7 +351,7 @@ function ResumeCard({ c }: { c: Candidate }) {
         <div className="rounded-xl bg-slate-50 p-2"><p className="text-lg font-extrabold">{docs.length}</p><p className="text-[11px] text-slate-500">documents</p></div>
         <div className="rounded-xl bg-emerald-50 p-2"><p className="text-lg font-extrabold text-emerald-700">{verified}</p><p className="text-[11px] text-slate-500">verified</p></div>
       </div>
-      <Link href="/candidate/resume" className="mt-4 block press rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-slate-700">{c.resume ? "Edit resume & documents" : "Build my resume"}</Link>
+      <Link href="/candidate/resume" className="mt-4 block rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-slate-700">{c.resume ? "Edit resume & documents" : "Build my resume"}</Link>
       {c.resume && <Link href={sharePath(c)} className="mt-2 block text-center text-sm font-semibold text-orange-600">View my shareable link →</Link>}
     </div>
   );

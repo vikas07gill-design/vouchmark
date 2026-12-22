@@ -1,7 +1,8 @@
 // What each logged-in person is allowed to receive from the server.
-import type { Candidate, Company, CourseMedia, DbState, PayRequest, Role, Seminar, UpiSetting } from "./types";
+import type { Candidate, Company, CourseId, CourseMedia, DbState, PayRequest, Role, Seminar, UpiSetting } from "./types";
 import { companyAccess, unlockActive } from "./engine";
 import { companyCanSeeDoc, maskNotes, maskResumeForCompany, maskResumeText, salaryVerifiedOf } from "./privacy";
+import { jobOpen } from "./focus";
 import type { JoiningFee, MoneyOffer, PlanCoupon, TaxSetting } from "./config";
 
 export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
@@ -40,6 +41,8 @@ export type View = DbState & {
   upiSetting?: UpiSetting;
   /** YouTube video id for each course lesson. Paid courses' videos go only to enrolled job seekers and the owner. */
   courseMedia: CourseMedia;
+  /** Courses with at least one lesson video or an upcoming live session. The rest are not shown or sold. */
+  coursesReady: CourseId[];
   /** UPI payments: your own (owner: everyone's). */
   payRequests?: PayRequest[];
 };
@@ -74,14 +77,14 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
     if (!me) return empty;
     const hirings = d.hirings.filter((h) => h.candidateId === me.id);
     const coIds = new Set([...hirings.map((h) => h.companyId), ...d.requirements.map((r) => r.companyId)]);
-    // Jobs only from approved employers with an active plan.
+    // Jobs only from approved employers with an active plan, in the field and area we work on (plus any already applied to).
     const live = new Set(d.companies.filter((c) => companyAccess(c, today) === "active").map((c) => c.id));
     return {
       ...empty,
       session: { role: "candidate", id: me.id },
       myCandidateId: me.id,
       candidates: [me],
-      requirements: d.requirements.filter((r) => live.has(r.companyId) || hirings.some((h) => h.requirementId === r.id)).map((r) => ({ ...r, phone: "", contactName: "" })),
+      requirements: d.requirements.filter((r) => (live.has(r.companyId) && jobOpen(r)) || hirings.some((h) => h.requirementId === r.id)).map((r) => ({ ...r, phone: "", contactName: "" })),
       hirings: hirings.map((h) => ({ ...h, emails: h.emails.filter((m) => m.to === "candidate") })),
       companies: d.companies.filter((c) => coIds.has(c.id)).map(publicCompany),
       payments: d.payments.filter((p) => p.candidateId === me.id),

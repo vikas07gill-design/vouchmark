@@ -7,7 +7,7 @@ import { unlockEnd } from "@/lib/engine";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { Button, Card, cx } from "@/components/ui";
 import { MyPayRequests } from "@/components/MyPayRequests";
-import { Fold, GlassStat, Ring, TiltCard } from "@/components/depth";
+import { Fold, GlassStat, Ring, HeroCard } from "@/components/depth";
 
 const daysLeft = (end: string, today: string) => Math.round((Date.parse(end) - Date.parse(today)) / 86400000) + 1;
 
@@ -30,7 +30,7 @@ export default function BillingAndUnlocks() {
 
   return (
     <div className="space-y-5">
-      <TiltCard>
+      <HeroCard>
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">{company.name}</p>
@@ -51,7 +51,7 @@ export default function BillingAndUnlocks() {
         </div>
         {companyAccess !== "pending" && <BuyPlan renew={companyAccess === "active"} />}
         <p className="mt-2 text-xs text-slate-400">{db.upiPay ? "Pay by UPI (Google Pay, PhonePe, Paytm or any bank app). Your plan starts as soon as we see the payment." : "Payments are not open yet, so the plan can only be started with a 100% discount code from us. Please write to support@careerchinta.com."}</p>
-      </TiltCard>
+      </HeroCard>
 
       <MyPayRequests />
 
@@ -72,7 +72,7 @@ export default function BillingAndUnlocks() {
           <ul className="mt-3 space-y-2">
             {active.map(({ s, end, c }) => (
               <li key={s.candidateId}>
-                <Link href={`/talent/${s.candidateId}`} className="lift flex items-center justify-between gap-3 rounded-2xl border border-slate-200 p-3 text-sm">
+                <Link href={`/talent/${s.candidateId}`} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 p-3 text-sm">
                   <span className="min-w-0">
                     <b className="block truncate">{name(s.candidateId)}</b>
                     <span className="text-slate-500">{c?.status === "Tested" ? "Verified" : "Unverified"} · {s.fee ? inr(s.fee) : "—"}{s.unlockedAt ? ` · unlocked ${fmtDate(s.unlockedAt)}` : ""}</span>

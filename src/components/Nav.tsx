@@ -5,12 +5,13 @@ import { useState } from "react";
 import { BRAND } from "@/lib/config";
 import { useStore } from "@/lib/store";
 import type { Role } from "@/lib/types";
+import type { View } from "@/lib/view";
 import { cx } from "./ui";
 import { Bell } from "./Bell";
 import { ROLE_LABEL } from "./RoleGate";
 
 type NavItem = { href: string; label: string; icon: IconName };
-type IconName = "home" | "jobs" | "resume" | "learn" | "board" | "search" | "plus" | "star" | "money" | "people" | "more";
+type IconName = "home" | "jobs" | "resume" | "folder" | "board" | "search" | "plus" | "star" | "money" | "people" | "more";
 
 /** Main sections: the phone bottom bar (4 + More) and the desktop top menu. */
 const MAIN: Record<Role, NavItem[]> = {
@@ -18,7 +19,7 @@ const MAIN: Record<Role, NavItem[]> = {
     { href: "/candidate/dashboard", label: "Home", icon: "home" },
     { href: "/jobs", label: "Jobs", icon: "jobs" },
     { href: "/candidate/resume", label: "Resume", icon: "resume" },
-    { href: "/learn", label: "Learn", icon: "learn" },
+    { href: "/candidate/documents", label: "Documents", icon: "folder" },
   ],
   company: [
     { href: "/employer/hiring", label: "Hiring", icon: "board" },
@@ -37,7 +38,7 @@ const MAIN: Record<Role, NavItem[]> = {
 const MORE: Record<Role, { href: string; label: string }[]> = {
   candidate: [
     { href: "/govt-jobs", label: "Govt Jobs" },
-    { href: "/candidate/documents", label: "My Documents" },
+    { href: "/learn", label: "Learn" },
     { href: "/candidate/offers", label: "Offers" },
     { href: "/salary", label: "Salary Guide" },
   ],
@@ -54,10 +55,11 @@ const MORE: Record<Role, { href: string; label: string }[]> = {
     { href: "/talent", label: "All candidates" },
   ],
 };
+/** "Learn" shows only when a course is open or the person is already in one. */
+const moreFor = (r: Role, db: View) => MORE[r].filter((l) => l.href !== "/learn" || db.coursesReady.length > 0 || db.enrollments.length > 0);
 const GUEST = [
-  { href: "/about", label: "How it works" },
-  { href: "/govt-jobs", label: "Govt Jobs" },
-  { href: "/learn", label: "Free Courses" },
+  { href: "/jobs", label: "Find jobs" },
+  { href: "/about", label: "For employers" },
   { href: "/salary", label: "Salary Guide" },
 ];
 
@@ -65,7 +67,7 @@ const ICONS: Record<IconName, string> = {
   home: "M3 10l7-6 7 6v7h-5v-4H8v4H3z",
   jobs: "M3 7h14v9H3zM7 7V5h6v2",
   resume: "M6 3h6l3 3v11H5V3zM8 10h5M8 13h5",
-  learn: "M2 7l8-4 8 4-8 4zM5 9v4c3 2 7 2 10 0V9",
+  folder: "M3 5h5l2 2h7v9H3z",
   board: "M3 4h4v12H3zM8 4h4v8H8zM13 4h4v5h-4z",
   search: "M9 4a5 5 0 110 10A5 5 0 019 4zm4 9l4 4",
   plus: "M10 4v12M4 10h12",
@@ -119,7 +121,7 @@ export function Nav() {
   const path = usePathname();
   const router = useRouter();
   const active = useActive();
-  const { ready, role, me, company, myShortlist, logout } = useStore();
+  const { ready, db, role, me, company, myShortlist, logout } = useStore();
   const [open, setOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const r = ready ? role : undefined;
@@ -140,7 +142,7 @@ export function Nav() {
     await logout();
     router.push(role === "owner" ? "/owner" : "/login");
   };
-  const more = r ? MORE[r] : [];
+  const more = r ? moreFor(r, db) : [];
   const moreOn = more.some((l) => active(l.href));
 
   return (
@@ -153,7 +155,7 @@ export function Nav() {
               {MAIN[r].map((l) => (
                 <Link key={l.href} href={l.href} className={linkCls(active(l.href))}>
                   {l.label}
-                  {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="ml-1.5 press rounded-full bg-amber-400 [--press:#b45309] px-1.5 text-xs font-bold text-slate-900">{myShortlist.length}</span>}
+                  {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="ml-1.5 rounded-full bg-amber-400 px-1.5 text-xs font-bold text-slate-900">{myShortlist.length}</span>}
                 </Link>
               ))}
               <div className="relative">
@@ -185,7 +187,7 @@ export function Nav() {
               <button onClick={out} className="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-slate-300 hover:bg-slate-50 lg:px-4 lg:py-2">Log out</button>
             </>
           ) : (
-            <Link href="/login" className="press rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-700">Log in</Link>
+            <Link href="/login" className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-700">Log in</Link>
           )}
         </div>
         {/* Phone: logged-in users get the bottom bar, so the top only needs the bell. */}
@@ -212,11 +214,11 @@ export function BottomBar() {
   const path = usePathname();
   const router = useRouter();
   const active = useActive();
-  const { ready, role, me, company, myShortlist, logout } = useStore();
+  const { ready, db, role, me, company, myShortlist, logout } = useStore();
   const [sheet, setSheet] = useState(false);
   if (!ready || !role || path.startsWith("/r/")) return null;
   const who = role === "candidate" ? me?.contact.fullName : role === "company" ? company?.name : "Owner";
-  const more = MORE[role];
+  const more = moreFor(role, db);
   const moreOn = more.some((l) => active(l.href));
   const out = async () => {
     if (role === "owner") await fetch("/api/owner-logout", { method: "POST" }).catch(() => {});
@@ -245,7 +247,7 @@ export function BottomBar() {
           <Link key={l.href} href={l.href} className={cx(tab(active(l.href)), "relative")}>
             <Icon name={l.icon} />
             {l.label}
-            {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="absolute right-[22%] top-1.5 press rounded-full bg-amber-400 [--press:#b45309] px-1.5 text-[10px] font-bold text-slate-900">{myShortlist.length}</span>}
+            {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="absolute right-[22%] top-1.5 rounded-full bg-amber-400 px-1.5 text-[10px] font-bold text-slate-900">{myShortlist.length}</span>}
           </Link>
         ))}
         <button onClick={() => setSheet(true)} className={tab(moreOn || sheet)}>

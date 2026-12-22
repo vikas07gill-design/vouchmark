@@ -31,7 +31,7 @@ export function JoinSteps({ h }: { h: Hiring }) {
         {j.designation} · {inr(j.monthlySalary)} / month · joined {fmtDate(j.joiningDate)} · coupon: {j.coupon ?? "not chosen"}
       </p>
       {j.couponCode && (
-        <div className="rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 p-4 text-white">
+        <div className="rounded-xl bg-amber-400 p-4 text-slate-950">
           <p className="text-xs font-semibold uppercase tracking-wide">Your {j.coupon?.toLowerCase()} coupon · {inr(j.couponValue ?? COUPON_VALUE)}</p>
           <p className="mt-1 font-mono text-2xl font-extrabold tracking-wider">{j.couponCode}</p>
           <p className="text-xs">Issued {j.issuedAt && fmtDate(j.issuedAt)}. Congratulations on your new job!</p>
@@ -106,9 +106,9 @@ export function IJoinedCard() {
   if (!tracked.length && !eligible.length && !rejected.length) return null;
   const chosen = eligible.find((h) => h.id === pick) ?? (eligible.length === 1 ? eligible[0] : undefined);
   return (
-    <details open={tracked.length > 0} className="rise group rounded-3xl bg-white shadow-[0_8px_24px_-16px_rgba(15,23,42,.35)] ring-1 ring-slate-200">
+    <details open={tracked.length > 0} className="group rounded-3xl bg-white shadow-[0_8px_24px_-16px_rgba(15,23,42,.35)] ring-1 ring-slate-200">
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
-        <h2 className="flex-1 text-base font-bold sm:text-lg">I Joined 🎉</h2>
+        <h2 className="flex-1 text-base font-bold sm:text-lg">I Joined</h2>
         <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">{tracked.length ? "Coupon status" : `Get a ${inr(COUPON_VALUE)} coupon`}</span>
         <span className="shrink-0 text-slate-400 transition-transform group-open:rotate-180">▾</span>
       </summary>

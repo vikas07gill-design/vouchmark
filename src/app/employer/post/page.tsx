@@ -10,13 +10,17 @@ import { Button, Card, PageHeader, PostedAgo, cx } from "@/components/ui";
 import { CandidateCard } from "@/components/CandidateCard";
 import { PointsInput } from "@/components/PointsInput";
 import { skillsForRole } from "@/lib/roles";
+import { NCR_CITIES, OPEN_ROLES, inArea } from "@/lib/focus";
 import type { ImportedJob } from "@/lib/jobImport";
 
+
+/** The NCR city in an imported job ad, or "" when the job is elsewhere. */
+const ncrCity = (c: string) => NCR_CITIES.find((x) => x.toLowerCase() === c.trim().toLowerCase()) ?? (/gurgaon/i.test(c) ? "Gurugram" : /greater noida/i.test(c) ? "Greater Noida" : inArea(c) ? NCR_CITIES.find((x) => c.toLowerCase().includes(x.toLowerCase())) ?? "" : "");
 
 export default function PostRequirement() {
   const { db, addRequirement, toggleShortlist, isUnlocked, company, myShortlist, companyAccess } = useStore();
   const [f, setF] = useState({
-    company: company?.name ?? "", city: company?.city ?? "", role: "Sales Executive", tier: "Any" as BadgeTier | "Any", slabId: "s40",
+    company: company?.name ?? "", city: NCR_CITIES.find((c) => c.toLowerCase() === company?.city?.trim().toLowerCase()) ?? "", role: "Accountant", tier: "Any" as BadgeTier | "Any", slabId: "s40",
     skills: [] as Skill[], openings: 1, urgency: "Immediate" as Requirement["urgency"], contactName: company?.contactName ?? "", phone: company?.phone ?? "", details: "",
   });
   const [posted, setPosted] = useState(false);
@@ -36,9 +40,9 @@ export default function PostRequirement() {
   return (
     <div>
       <PageHeader eyebrow="For employers" title="Post a job"
-        sub="Your job goes live for job seekers to apply, and we show matching tested candidates right away." />
+        sub="For accounts and finance jobs in Delhi NCR. Your job goes live for job seekers to apply, and we show matching tested candidates right away." />
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-        <Card className="space-y-4 self-start">
+        <Card className="min-w-0 space-y-4 self-start">
           {posted ? (
             <div className="space-y-3 py-6 text-center">
               <p className="text-4xl">✓</p>
@@ -50,12 +54,12 @@ export default function PostRequirement() {
             <>
               <ImportBox onFill={(j) => setF((cur) => ({
                 ...cur,
-                role: j.role || cur.role, city: j.city || cur.city, slabId: j.slabId || cur.slabId, openings: j.openings || cur.openings,
+                role: OPEN_ROLES.includes(j.role) ? j.role : cur.role, city: ncrCity(j.city) || cur.city, slabId: j.slabId || cur.slabId, openings: j.openings || cur.openings,
                 skills: j.skills.length ? j.skills : cur.skills, details: j.details.length ? j.details.join("\n") : cur.details,
               }))} />
               <div className="grid gap-3 sm:grid-cols-2">
                 <F label="Company"><input value={f.company} readOnly className="bg-slate-50" /></F>
-                <F label="City"><input value={f.city} onChange={(e) => set("city", e.target.value)} /></F>
+                <F label="City"><select value={f.city} onChange={(e) => set("city", e.target.value)}><option value="" disabled>Pick a city</option>{NCR_CITIES.map((c) => <option key={c}>{c}</option>)}</select></F>
                 <F label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}><RoleOptions current={f.role} /></select></F>
                 <F label="Openings"><input type="number" min={1} max={20} value={f.openings} onChange={(e) => set("openings", Number(e.target.value))} /></F>
                 <F label="Budget (salary slab)"><select value={f.slabId} onChange={(e) => set("slabId", e.target.value)}>{SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></F>
@@ -70,7 +74,7 @@ export default function PostRequirement() {
                 </div>
               </F>
               <F label="Duties and requirements (optional)">
-                <PointsInput value={f.details} onChange={(v) => set("details", v)} placeholder="e.g. Meet 5 new clients every week" max={15} />
+                <PointsInput value={f.details} onChange={(v) => set("details", v)} placeholder="e.g. File GSTR-1 and GSTR-3B every month" max={15} />
               </F>
               <F label="How soon?">
                 <div className="flex flex-wrap gap-2">
@@ -123,7 +127,7 @@ export default function PostRequirement() {
 }
 
 function F({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="flex flex-col gap-1.5"><label>{label}</label>{children}</div>;
+  return <div className="flex min-w-0 flex-col gap-1.5"><label>{label}</label>{children}</div>;
 }
 
 /** Fill the form from the company's own job ad elsewhere (Naukri, LinkedIn, Indeed, careers page): a link, or its pasted text. */

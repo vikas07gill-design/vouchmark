@@ -9,7 +9,7 @@ import { fmtDate, inr, todayISO } from "@/lib/format";
 import { STAGE_STYLE } from "@/lib/hiring";
 import { Button, Card, TierBadge, StatusPill, cx } from "@/components/ui";
 import { StagePill } from "@/components/HiringRoom";
-import { GlassStat, TiltCard } from "@/components/depth";
+import { GlassStat, HeroCard } from "@/components/depth";
 import { OwnerProfiles } from "@/components/OwnerProfiles";
 import { OwnerCoupons } from "@/components/OwnerCoupons";
 import { OwnerUpiPayments } from "@/components/OwnerUpiPayments";
@@ -86,7 +86,7 @@ export default function OwnerDashboard() {
   return (
     <div className="space-y-6">
       {tab === "Overview" ? (
-        <TiltCard>
+        <HeroCard>
           <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">Owner dashboard · {fmtDate(today)}</p>
           <h1 className="mt-1 text-3xl font-extrabold">Today</h1>
           <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
@@ -95,7 +95,7 @@ export default function OwnerDashboard() {
             <GlassStat n={`${activeSubs.length}`} l={`Active subscriptions · ${expiring.length} ending in 7 days`} warn={expiring.length > 0} />
             <GlassStat n={`${db.hirings.filter((h) => h.stage === "Joined").length} / ${db.hirings.length}`} l="Hires completed / hiring cards" />
           </div>
-        </TiltCard>
+        </HeroCard>
       ) : (
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{section.title}</h1>
       )}
@@ -159,22 +159,22 @@ export default function OwnerDashboard() {
             ))}
             {backupStale && (
               <Todo tone="amber" text={<>{lastBackup ? "Your last backup is more than a week old." : "No backup downloaded yet."} Download one and keep it safe.</>}>
-                <Link href="/admin?s=settings" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Back up</Link>
+                <Link href="/admin?s=settings" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Back up</Link>
               </Todo>
             )}
             {db.storage !== "mysql" && (
               <Todo tone="rose" text={<>Data is kept in a temporary file because the database is not connected. Check Settings & backups.</>}>
-                <Link href="/admin?s=settings" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Open</Link>
+                <Link href="/admin?s=settings" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Open</Link>
               </Todo>
             )}
             {upiToCheck > 0 && (
               <Todo tone="amber" text={<>{upiToCheck} UPI payment{upiToCheck > 1 ? "s" : ""} to check. Upload your bank statement to open them.</>}>
-                <button onClick={() => setTab("Payments")} className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Check</button>
+                <button onClick={() => setTab("Payments")} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Check</button>
               </Todo>
             )}
             {toEvaluate.length > 0 && (
               <Todo tone="violet" text={<>{toEvaluate.length} candidate interview{toEvaluate.length > 1 ? "s" : ""} waiting for evaluation</>}>
-                <Link href="/admin/evaluate" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
+                <Link href="/admin/evaluate" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
               </Todo>
             )}
             {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !upiToCheck && !stuck.length && !followUp.length && !expired.length && !toCheck.length && db.storage === "mysql" && !backupStale && <p className="text-sm text-slate-500">All clear.</p>}
@@ -468,7 +468,7 @@ function JoiningFeeSetting() {
         ? <input type="number" step={0.01} className="w-24 text-xs" value={f.pct} onChange={(e) => setF({ ...f, pct: Number(e.target.value) })} />
         : <input type="number" step={500} className="w-32 text-xs" value={f.fixed} onChange={(e) => setF({ ...f, fixed: Number(e.target.value) })} />}
       <span className="text-xs text-slate-500">{f.mode === "pct" ? "% (8.33% ≈ one month's salary)" : "₹ per joining"}</span>
-      <button onClick={save} className="press rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Save</button>
+      <button onClick={save} className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Save</button>
       <span className="text-xs text-slate-500">Each candidate gets a {inr(COUPON_VALUE)} movie or food coupon out of it once the fee is settled.</span>
       {msg && <span className="text-xs text-slate-600">{msg}</span>}
     </div>
@@ -502,7 +502,7 @@ function BackupPanel() {
       <span className={cx("rounded-full px-3 py-1 text-xs font-bold", stale ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800")}>
         {ago === undefined ? "No backup downloaded yet" : ago === 0 ? "Last backup: today" : `Last backup: ${ago} day${ago === 1 ? "" : "s"} ago`}
       </span>
-      <a href="/api/admin/backup" download onClick={() => setTimeout(load, 4000)} className="press rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Download full backup</a>
+      <a href="/api/admin/backup" download onClick={() => setTimeout(load, 4000)} className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Download full backup</a>
       <label className={cx("cursor-pointer text-xs font-semibold text-slate-600 underline", busy && "pointer-events-none opacity-50")}>
         Restore from a backup
         <input type="file" accept=".ccbackup,application/x-ndjson" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) restore(f); }} />

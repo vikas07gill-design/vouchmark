@@ -29,7 +29,6 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
     <div className="space-y-6">
       {/* Header */}
       <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-7 text-white sm:p-9">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-500/20 blur-3xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">Hiring card · {as === "company" ? "Company view" : "Your application"}</p>
@@ -45,7 +44,7 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
           </div>
         </div>
         {next && !closed && (
-          <p className="relative mt-6 inline-flex items-center gap-2 press rounded-full bg-amber-400 [--press:#b45309] px-4 py-2 text-sm font-semibold text-slate-950">
+          <p className="relative mt-6 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950">
             Next step: {next}
           </p>
         )}
@@ -94,7 +93,7 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
                 </p>
               )}
               {h.stage === "Joined" && (
-                <p className="mt-3 rounded-xl bg-slate-900 p-3 text-sm text-white">🎉 Joined · Appointment ref {h.appointmentRef} · {REPLACEMENT_DAYS}-day replacement guarantee active.</p>
+                <p className="mt-3 rounded-xl bg-slate-900 p-3 text-sm text-white">Joined · Appointment ref {h.appointmentRef} · {REPLACEMENT_DAYS}-day replacement guarantee active.</p>
               )}
             </Card>
           )}
@@ -198,7 +197,7 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
   if (h.stage === "Offer sent")
     return (
       <Card className="space-y-3 ring-2 ring-amber-300">
-        <h2 className="text-lg font-bold">You have an offer 🎉</h2>
+        <h2 className="text-lg font-bold">You have an offer</h2>
         <p className="text-sm text-slate-600">{h.offer?.designation} · {inr(h.offer?.monthlySalary ?? 0)} / month · joining {h.offer?.joiningDate}</p>
         {asking ? (
           <div className="space-y-2">

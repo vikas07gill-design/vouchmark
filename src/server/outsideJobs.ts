@@ -1,4 +1,5 @@
 import { DEFAULT_OUTSIDE, dedupe, fromAdzuna, fromJooble, type OutsideCache, type OutsideJob, type OutsideSetting } from "@/lib/outsideJobs";
+import { isFinanceTitle } from "@/lib/focus";
 import { getRecord, setRecord, withLock } from "./storage";
 
 const FRESH_MS = 6 * 3600 * 1000; // fetch again after 6 hours (Jooble's free key allows 100 calls a day)
@@ -95,7 +96,7 @@ export async function publicOutsideJobs(): Promise<Omit<OutsideJob, "url">[]> {
   if (!s.on) return [];
   const cache = await refreshOutside();
   const hidden = new Set(s.hidden);
-  return cache.jobs.filter((j) => !hidden.has(j.id)).map((j) => ({ id: j.id, source: j.source, title: j.title, company: j.company, city: j.city, salary: j.salary, snippet: j.snippet, postedAt: j.postedAt }));
+  return cache.jobs.filter((j) => !hidden.has(j.id) && isFinanceTitle(j.title)).map((j) => ({ id: j.id, source: j.source, title: j.title, company: j.company, city: j.city, salary: j.salary, snippet: j.snippet, postedAt: j.postedAt }));
 }
 
 /** Apply clicks: a running total plus one counter per day (last 30 days kept). */

@@ -53,7 +53,7 @@ export function GovtJobsList({ jobs }: { jobs: GovtJob[] }) {
         {list.slice(0, shown).map((j) => {
           const st = govtStatus(j);
           return (
-            <Card key={j.id} className={cx("lift flex flex-col gap-3", st === "closed" && "opacity-70")}>
+            <Card key={j.id} className={cx("flex flex-col gap-3", st === "closed" && "opacity-70")}>
               <div className="flex items-start justify-between gap-3">
                 <p className="text-sm font-semibold text-slate-500">{j.org}</p>
                 <GovtStatusPill j={j} />
@@ -69,7 +69,7 @@ export function GovtJobsList({ jobs }: { jobs: GovtJob[] }) {
               <p className="text-sm"><b>Last date:</b> {fmtDate(j.lastDate)}</p>
               <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
                 <Link href={`/govt-jobs/${govtSlug(j)}`} className="text-sm font-semibold text-amber-700">Full details →</Link>
-                {st !== "closed" && <a href={j.applyUrl} target="_blank" rel="noopener nofollow" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Apply on official site ↗</a>}
+                {st !== "closed" && <a href={j.applyUrl} target="_blank" rel="noopener nofollow" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Apply on official site ↗</a>}
               </div>
             </Card>
           );
@@ -77,7 +77,7 @@ export function GovtJobsList({ jobs }: { jobs: GovtJob[] }) {
       </div>
       {list.length === 0 && <Card className="text-center text-sm text-slate-500">{jobs.length ? "No notices match these filters." : "No government job notices yet. Check back soon."}</Card>}
       {list.length > shown && (
-        <div className="text-center"><button className="press rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold" onClick={() => setShown(shown + PAGE)}>Show more ({list.length - shown} left)</button></div>
+        <div className="text-center"><button className="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold" onClick={() => setShown(shown + PAGE)}>Show more ({list.length - shown} left)</button></div>
       )}
       <p className="text-center text-xs text-slate-500">Always check the official notification before applying. We are not a government website, and we never charge for government job forms.</p>
     </div>

@@ -117,7 +117,7 @@ const Ctx = createContext<Store | null>(null);
 
 const EMPTY: View = {
   version: 0, requirements: [], candidates: [], shortlist: [], hirings: [], companies: [], payments: [], seminars: [], enrollments: [],
-  demoMode: false, demoAccounts: [], market: [], slotsBooked: [], storage: "file", joiningFee: DEFAULT_JOINING_FEE, moneyOffers: DEFAULT_MONEY_OFFERS, courseMedia: {},
+  demoMode: false, demoAccounts: [], market: [], slotsBooked: [], storage: "file", joiningFee: DEFAULT_JOINING_FEE, moneyOffers: DEFAULT_MONEY_OFFERS, courseMedia: {}, coursesReady: [],
 };
 const nonce = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => (b % 36).toString(36)).join("") + Date.now().toString(36).slice(-4);
 const post = async (url: string, body?: unknown) => {

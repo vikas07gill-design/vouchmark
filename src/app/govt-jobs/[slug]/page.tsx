@@ -63,8 +63,8 @@ export default async function GovtJobPage({ params }: Props) {
         <p className="text-sm font-semibold text-slate-500">{j.org}</p>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{j.title}</h1>
         <div className="flex flex-wrap gap-2 pt-1">
-          {st !== "closed" && <a href={j.applyUrl} target="_blank" rel="noopener nofollow" className="press rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white">Apply on official site ↗</a>}
-          {j.notificationUrl && <a href={j.notificationUrl} target="_blank" rel="noopener nofollow" className="press rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold">Official notification ↗</a>}
+          {st !== "closed" && <a href={j.applyUrl} target="_blank" rel="noopener nofollow" className="rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white">Apply on official site ↗</a>}
+          {j.notificationUrl && <a href={j.notificationUrl} target="_blank" rel="noopener nofollow" className="rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold">Official notification ↗</a>}
           <ShareGovtJob title={j.title} lastDate={fmtDate(j.lastDate)} />
         </div>
         {st === "closed" && <p className="text-sm font-semibold text-slate-600">Applications for this notice have closed.</p>}
