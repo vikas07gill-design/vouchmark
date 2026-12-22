@@ -5,16 +5,16 @@ import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import type { Role } from "@/lib/types";
 import { BRAND } from "@/lib/config";
-import { homeFor } from "@/components/RoleGate";
+import { homeFor, ROLE_LABEL } from "@/components/RoleGate";
 import { LogoMark } from "@/components/Nav";
-import { cx } from "@/components/ui";
+import { Card, cx } from "@/components/ui";
 import { JourneyStory } from "@/components/JourneyStory";
 
 type Side = "job" | "hire";
 const digits = (s: string) => s.replace(/\D/g, "").slice(-10);
 
 export default function Login() {
-  const { ready, db, login, requestOtp, verifyOtp } = useStore();
+  const { ready, db, role, me, company, login, logout, requestOtp, verifyOtp } = useStore();
   const router = useRouter();
   const [side, setSide] = useState<Side>("job");
   const [method, setMethod] = useState<"email" | "phone">("email");
@@ -25,6 +25,8 @@ export default function Login() {
   const [demoCode, setDemoCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  /** Logging in on this page right now: keep the form until the next page opens. */
+  const [entering, setEntering] = useState(false);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("as") === "hire") setSide("hire");
@@ -36,9 +38,10 @@ export default function Login() {
     return n && n.startsWith("/") && !n.startsWith("//") ? n : undefined;
   };
   const go = async (r: Role, id?: string) => {
-    setBusy(true);
+    setBusy(true); setEntering(true);
     const ok = await login(r, id);
     setBusy(false);
+    if (!ok) setEntering(false);
     if (ok) router.push(next() ?? homeFor(r));
   };
 
@@ -53,10 +56,10 @@ export default function Login() {
   };
 
   const checkCode = async () => {
-    setMsg(""); setBusy(true);
+    setMsg(""); setBusy(true); setEntering(true);
     const r = await verifyOtp(target, code, side);
     setBusy(false);
-    if (!r.ok) return setMsg(r.error ?? "That code didn't work.");
+    if (!r.ok) { setEntering(false); return setMsg(r.error ?? "That code didn't work."); }
     if (r.isNew) return router.push(side === "job" ? "/candidate/onboarding" : "/employer/signup");
     const role: Role = side === "job" ? "candidate" : "company";
     router.push(next() ?? homeFor(role));
@@ -64,6 +67,28 @@ export default function Login() {
 
   const target = method === "email" ? email.trim().toLowerCase() : digits(phone);
   const valid = method === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(target) : target.length === 10;
+
+  // This browser is still logged in (a login lasts 30 days): say so instead of showing an empty login form.
+  if (role && !entering) {
+    const who = role === "candidate" ? me?.contact.fullName : role === "company" ? company?.name : undefined;
+    const out = async () => {
+      setBusy(true);
+      if (role === "owner") await fetch("/api/owner-logout", { method: "POST" }).catch(() => {});
+      await logout();
+      setBusy(false);
+    };
+    return (
+      <>
+        <Card className="mx-auto max-w-md space-y-4 text-center">
+          <h1 className="text-2xl font-extrabold tracking-tight">You&apos;re already logged in</h1>
+          <p className="text-sm text-slate-600">This browser is logged in as {who ? <><b>{who}</b> ({ROLE_LABEL[role]})</> : <b>{ROLE_LABEL[role]}</b>}. On a shared phone or computer, log out when you finish.</p>
+          <button disabled={busy} onClick={() => router.push(next() ?? homeFor(role))} className="w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800">Go to my dashboard</button>
+          <button disabled={busy} onClick={out} className="w-full rounded-xl py-3.5 text-sm font-bold text-slate-900 ring-1 ring-slate-300 transition hover:bg-slate-50">{busy ? "Logging out…" : "Log out and use another account"}</button>
+        </Card>
+        <JourneyStory />
+      </>
+    );
+  }
 
   return (
     <>

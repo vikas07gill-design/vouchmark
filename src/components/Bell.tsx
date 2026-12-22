@@ -55,7 +55,8 @@ export function Bell() {
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("touchstart", onDown); document.removeEventListener("keydown", onKey); };
   }, [open]);
 
-  if (!db.session?.role) return null;
+  // The login page never shows alerts, even when this browser is still logged in.
+  if (!db.session?.role || path === "/login") return null;
   const allIds = notes.map((n) => n.id);
   const unread = notes.filter((n) => !seen.includes(n.id));
   const readNotes = notes.filter((n) => seen.includes(n.id));
