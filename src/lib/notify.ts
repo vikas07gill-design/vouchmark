@@ -2,7 +2,7 @@
 import type { View } from "./view";
 import { companyAccess, overdueDays, unlockEnd, OVERDUE_PAUSE_DAYS } from "./engine";
 import { DOC_LABELS } from "./types";
-import { BRAND } from "./config";
+import { BRAND, FREE_NOW } from "./config";
 
 export type Note = { id: string; at: string; text: string; href: string; urgent?: boolean };
 
@@ -26,7 +26,7 @@ export function notificationsFor(v: View, today: string): Note[] {
     out.push(...noticeNotes(co.notices, today));
     const sub = co.subscription;
     const access = companyAccess(co, today);
-    if (sub && access === "active" && days(today, sub.end) <= 7)
+    if (sub && !FREE_NOW && access === "active" && days(today, sub.end) <= 7)
       out.push({ id: `plan-${sub.end}`, at: today, text: `Your browsing plan ends on ${sub.end} (${days(today, sub.end) + 1} days left).`, href: "/employer/billing-and-unlocks", urgent: days(today, sub.end) <= 1 });
     if (access === "expired") out.push({ id: `plan-ended-${sub?.end}`, at: sub!.end, text: "Your browsing plan has ended. Renew to browse and unlock.", href: "/employer/billing-and-unlocks", urgent: true });
     for (const s of v.shortlist.filter((x) => x.status === "Unlocked")) {

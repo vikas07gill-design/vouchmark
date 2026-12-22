@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useState } from "react";
 import { useStore } from "@/lib/store";
-import { COURSES, courseById } from "@/lib/config";
+import { COURSES, courseById, FREE_NOW } from "@/lib/config";
 import type { CourseId, Seminar } from "@/lib/types";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { to12 } from "@/lib/hiring";
@@ -32,6 +32,7 @@ export default function OwnerTraining() {
 
       <Card className="overflow-x-auto">
         <h2 className="text-lg font-bold">Seminars</h2>
+        {FREE_NOW && <p className="text-sm text-emerald-700">All courses and sessions are free right now. The fees you set here apply once charging is back on.</p>}
         <table className="mt-4 w-full min-w-[720px] text-left text-sm">
           <thead><tr className="border-b border-slate-200 text-xs uppercase text-slate-500">{["Date", "Title", "Trainer", "Fee", "Seats", "Registered", "Attended", ""].map((h) => <th key={h} className="px-2 py-2">{h}</th>)}</tr></thead>
           <tbody className="divide-y divide-slate-100">

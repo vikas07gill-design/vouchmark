@@ -384,8 +384,10 @@ export async function delRecord(kind: string, id: string) {
 export async function demoMode(): Promise<boolean> {
   return (await getRecord<boolean>("setting", "demo_mode")) ?? true;
 }
+/** Where the owner's joining fee is kept. A new key since the 5% decision (22 December 2026), so the older saved 7.33% no longer applies. */
+export const JOINING_FEE_KEY = "joining_fee_2";
 export async function joiningFeeRule(): Promise<JoiningFee> {
-  const v = await getRecord<JoiningFee>("setting", "joining_fee");
+  const v = await getRecord<JoiningFee>("setting", JOINING_FEE_KEY);
   return v && (v.mode === "pct" || v.mode === "fixed") ? { ...DEFAULT_JOINING_FEE, ...v } : DEFAULT_JOINING_FEE;
 }
 /** Owner's GST setting (off until the business is registered). */

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LEGAL, BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_VALUE, DEFAULT_JOINING_FEE, DOMAIN, JOB_LIVE_DAYS, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
+import { LEGAL, BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_VALUE, DEFAULT_JOINING_FEE, DOMAIN, JOB_LIVE_DAYS, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel, FREE_NOW } from "@/lib/config";
 import { OVERDUE_PAUSE_DAYS } from "@/lib/engine";
 import { inr } from "@/lib/format";
 import { LegalPage, L, S, UL } from "@/components/Legal";
 
 export const metadata: Metadata = { title: `Terms of Use · ${BRAND}` };
+
+const FREE_PERIOD = `Right now the browsing plan and contact unlocks are free. Only the joining fee is charged. The plan and unlock prices below apply only after we end this free period and say so on the site, and you will not be charged for anything you unlocked while it was free.`;
 
 export default function Terms() {
   return (
@@ -33,15 +35,17 @@ export default function Terms() {
           "Do not upload documents that are forged, altered or belong to someone else. Documents you ask us to verify may be checked against the issuer.",
           <>When you join a company you found through {BRAND}, press &quot;I Joined&quot; on your dashboard. After the company confirms your joining and pays its joining fee, you receive a {inr(COUPON_VALUE)} movie or food coupon. Coupons have no cash value, cannot be transferred, and are subject to the coupon provider&apos;s own terms.</>,
           "Optional training courses on the Learn page are charged at the price shown on that page.",
+          ...(FREE_NOW ? ["Right now all courses and live sessions are free."] : []),
         ]} />
       </S>
 
       <S n={4} title="For employers: fees">
+        {FREE_NOW && <p className="font-semibold">{FREE_PERIOD}</p>}
         <UL items={[
           <><b>Job posting:</b> free for approved companies. A post stays up for {JOB_LIVE_DAYS} days, or longer while your browsing plan runs. You can unlock people who apply without a browsing plan.</>,
           <><b>Browsing plan:</b> {inr(BROWSE_FEE)} per month ({BROWSE_DAYS} days) to search and view all profiles with contact details hidden. The plan starts once your company account is approved. It renews only when you pay for the next period.</>,
           <><b>Contact unlock:</b> {inr(UNLOCK_FEE_VERIFIED)} per Tested &amp; Verified profile or {inr(UNLOCK_FEE_UNVERIFIED)} per Unverified profile. An unlock shows that person&apos;s mobile number and email for {UNLOCK_DAYS} days and can be renewed.</>,
-          <><b>Joining fee:</b> when a job seeker you found or contacted through {BRAND} joins your company, you pay a joining fee of {joiningFeeLabel(DEFAULT_JOINING_FEE)} (about one month&apos;s salary) unless a different fee is shown on your dashboard or agreed in writing before the hire. The fee also applies if you hire that person outside {BRAND} within 12 months of first contacting them through {BRAND}, including for a different role or through a related company.</>,
+          <><b>Joining fee:</b> when a job seeker you found or contacted through {BRAND} joins your company, you pay a joining fee of {joiningFeeLabel(DEFAULT_JOINING_FEE)} unless a different fee is shown on your dashboard or agreed in writing before the hire. The fee also applies if you hire that person outside {BRAND} within 12 months of first contacting them through {BRAND}, including for a different role or through a related company.</>,
           <><b>Replacement:</b> if a Tested &amp; Verified hire leaves or is let go within {REPLACEMENT_DAYS} days of joining, we help you find a replacement without a second joining fee, provided the joining fee was paid in full and on time.</>,
           <>All prices are in Indian Rupees and are charged in whole rupees. Until we are registered under GST, no GST is charged and we issue a plain invoice. Once we register, GST is added on top of company prices (plan, unlocks, joining fee), while course and live session prices for job seekers already include GST; every invoice then shows the GST charged. Discount codes are taken off before GST.</>,
           <>Unpaid invoices: if a joining fee or other amount is unpaid for more than {OVERDUE_PAUSE_DAYS} days after it falls due, your unlocks and browsing are paused until it is paid.</>,

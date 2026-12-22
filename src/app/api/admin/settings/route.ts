@@ -1,5 +1,5 @@
 import { currentSession, fail, json, viewFor } from "@/server/api";
-import { courseMedia, moneyOffers as savedOffers, setRecord } from "@/server/storage";
+import { JOINING_FEE_KEY, courseMedia, moneyOffers as savedOffers, setRecord } from "@/server/storage";
 import { youtubeId } from "@/lib/engine";
 import { COUPON_FOR, COURSES, DEFAULT_TAX, GSTIN_RE, MONEY_OFFER_IDS, normCode, type CouponFor, type MoneyOffer, type PlanCoupon, type TaxSetting } from "@/lib/config";
 import { todayISO } from "@/lib/format";
@@ -94,7 +94,7 @@ export async function POST(req: Request) {
     const mode = joiningFee.mode === "fixed" ? "fixed" : "pct";
     const pct = Number(joiningFee.pct), fixed = Number(joiningFee.fixed);
     if (!(pct >= 0 && pct <= 50) || !(fixed >= 0 && fixed <= 10000000)) return fail("Enter a percentage between 0 and 50 and a sensible fixed amount.");
-    await setRecord("setting", "joining_fee", { mode, pct, fixed });
+    await setRecord("setting", JOINING_FEE_KEY, { mode, pct, fixed });
     return json({ ok: true, view: await viewFor(s) });
   }
   if (typeof demoMode !== "boolean") return fail("Bad request.");

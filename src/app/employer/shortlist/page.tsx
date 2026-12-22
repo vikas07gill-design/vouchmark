@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { toPublic } from "@/lib/privacy";
-import { BRAND, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel, slabById, unlockFeeFor } from "@/lib/config";
+import { BRAND, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel, slabById, unlockFeeFor, FREE_NOW } from "@/lib/config";
 import { fmtDate, inr, todayISO } from "@/lib/format";
 import { Button, Card, Lock, PageHeader, SkillTag, StatusPill, TierBadge } from "@/components/ui";
 import { UnlockDialog, UnverifiedNote } from "@/components/UnlockDialog";
@@ -23,7 +23,7 @@ export default function Shortlist() {
   return (
     <div>
       <PageHeader eyebrow="Employer" title="Your shortlist"
-        sub={`Unlock mobile number and email for ${inr(UNLOCK_FEE_VERIFIED)} (verified) or ${inr(UNLOCK_FEE_UNVERIFIED)} (unverified). Each unlock stays open for ${UNLOCK_DAYS} days.`} />
+        sub={`${FREE_NOW ? "Unlocking a mobile number and email is free right now." : `Unlock mobile number and email for ${inr(UNLOCK_FEE_VERIFIED)} (verified) or ${inr(UNLOCK_FEE_UNVERIFIED)} (unverified).`} Each unlock stays open for ${UNLOCK_DAYS} days.`} />
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
           {rows.length === 0 && (
@@ -51,7 +51,7 @@ export default function Shortlist() {
                   {(s.status === "Shortlisted" || expired) && (
                     <div className="flex gap-2">
                       {s.status === "Shortlisted" && <Button variant="ghost" onClick={() => toggleShortlist(p.id)}>Remove</Button>}
-                      <Button variant="gold" disabled={!canUnlock(p.id)} onClick={() => setPaying(p.id)}>{expired ? "Unlock again" : "Unlock"} for {inr(unlockFeeFor(p.status))}</Button>
+                      <Button variant="gold" disabled={!canUnlock(p.id)} onClick={() => setPaying(p.id)}>{expired ? "Unlock again" : "Unlock"} {FREE_NOW ? "free" : <>for {inr(unlockFeeFor(p.status))}</>}</Button>
                     </div>
                   )}
                 </div>
@@ -88,14 +88,19 @@ export default function Shortlist() {
 
         <aside className="space-y-4">
           <Card>
-            <h2 className="font-semibold">How fees work</h2>
-            <ul className="mt-3 space-y-2 text-sm text-slate-600">
+            <h2 className="font-semibold">{FREE_NOW ? "Free right now" : "How fees work"}</h2>
+            {FREE_NOW ? <ul className="mt-3 space-y-2 text-sm text-slate-600">
+              <li>No fee to post jobs, search profiles or open contacts.</li>
+              <li><b className="text-slate-900">Joining fee</b> ({joiningFeeLabel(db.joiningFee)}) only when someone joins you through {BRAND}, also if you hire them outside the site.</li>
+              <li>Each unlock shows the mobile number and email for {UNLOCK_DAYS} days. You can unlock again.</li>
+              <li><b className="text-slate-900">{REPLACEMENT_DAYS}-day replacement guarantee</b> on verified hires.</li>
+            </ul> : <ul className="mt-3 space-y-2 text-sm text-slate-600">
               <li><b className="text-slate-900">{inr(UNLOCK_FEE_VERIFIED)} per verified profile</b> or <b className="text-slate-900">{inr(UNLOCK_FEE_UNVERIFIED)} per unverified profile</b>. Shows mobile number and email for {UNLOCK_DAYS} days.</li>
               <li><b className="text-slate-900">Joining fee</b> ({joiningFeeLabel(db.joiningFee)}) when someone joins you through {BRAND}.</li>
               <li><b className="text-slate-900">{REPLACEMENT_DAYS}-day replacement guarantee</b> on verified hires.</li>
               <li>Hiring an unlocked candidate outside {BRAND} still attracts the joining fee under the agreement.</li>
-            </ul>
-            <Link href="/employer/billing-and-unlocks" className="mt-4 block text-sm font-semibold text-amber-700 underline">See your plan and all unlocks →</Link>
+            </ul>}
+            <Link href="/employer/billing-and-unlocks" className="mt-4 block text-sm font-semibold text-amber-700 underline">{FREE_NOW ? "See all your unlocks →" : "See your plan and all unlocks →"}</Link>
           </Card>
         </aside>
       </div>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_VALUE, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED } from "@/lib/config";
+import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_VALUE, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, FREE_NOW } from "@/lib/config";
 import { inr } from "@/lib/format";
 import { LegalPage, L, S, UL } from "@/components/Legal";
 
@@ -10,7 +10,7 @@ export default function Refunds() {
   return (
     <LegalPage
       title="Refund & Cancellation Policy"
-      intro={<p>This policy covers payments made to <L k="businessName" /> for {BRAND}. Job seekers are never charged for listing or the skill test. All our products are digital services; nothing is shipped.</p>}
+      intro={<p>This policy covers payments made to <L k="businessName" /> for {BRAND}. Job seekers are never charged for listing or the skill test. All our products are digital services; nothing is shipped.{FREE_NOW && " Right now only the joining fee is charged; the plan, unlock and course sections apply to payments made earlier and to any prices we bring back later."}</p>}
     >
       <S n={1} title="Browsing plan">
         <UL items={[
