@@ -207,7 +207,6 @@ export default function Dashboard() {
         </div>
       ) : !(me.status === "Tested" && ev) && (
         <Fold title="Book your live interview" note="Get your badge" open id="book-test">
-          <p className="mb-4 text-sm text-slate-600">You&apos;re <b>Untested</b>. Employers can&apos;t see your name or contact yet. Get tested to earn a badge and see the market salary standard for your profile.</p>
           <SlotPicker candidateId={me.id} />
         </Fold>
       )}
@@ -229,7 +228,6 @@ export default function Dashboard() {
           ))}
         </ul>
         <Link href="/jobs" className="mt-3 block text-center text-sm font-semibold text-orange-600">See all jobs and apply →</Link>
-        {me.status !== "Tested" && <p className="mt-2 text-xs text-slate-500">Employers only see tested profiles in full. Get your badge to be put forward for these roles.</p>}
       </Fold>
 
       <IJoinedCard />
@@ -268,8 +266,7 @@ export default function Dashboard() {
       {/* Skill gaps */}
       {me.gaps.length > 0 && (
         <Fold title="Upgrade your badge" note={allGapsDone ? "Ready for re-test" : `${gapsOpen.length} left`} open={me.retestRequested}>
-          <p className="text-sm text-slate-600">Finish these modules, then request a re-test to move up a tier.</p>
-          <div className="mt-4 space-y-3">
+          <div className="space-y-3">
             {me.gaps.map((g) => {
               const c = courseById(g.courseId);
               return (
@@ -318,8 +315,7 @@ export default function Dashboard() {
 
       {/* Salary vs market */}
       <Fold title="Your salary vs market" note={inr(me.expectedSalary)}>
-        <p className="text-xs text-slate-500">Market standards are for reference. Your expected in-hand salary is your own figure.</p>
-        <div className="mt-3 space-y-2">
+        <div className="space-y-2">
           {SALARY_SLABS.map((s, i) => (
             <div key={s.id} className={cx("flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm", i === mySlabIdx ? "bg-emerald-50 font-semibold text-emerald-900 ring-1 ring-emerald-200" : me.expectedSalary >= s.min && me.expectedSalary < s.max ? "bg-amber-50 font-semibold text-amber-900 ring-1 ring-amber-200" : "text-slate-500")}>
               <span>{s.label.replace(" / month", "")}</span>
@@ -332,8 +328,7 @@ export default function Dashboard() {
 
       {/* Public preview */}
       <Fold title="What employers see" note="Public preview">
-        <p className="text-xs text-slate-500">Your name, phone, email, resume and employer stay hidden.</p>
-        <div className="mt-3 flex flex-wrap gap-1.5">{me.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>
+        <div className="flex flex-wrap gap-1.5">{me.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>
         <Link href={`/talent/${me.id}`} className="mt-3 block text-sm font-semibold text-orange-600">View as employer →</Link>
       </Fold>
     </div>
@@ -345,8 +340,7 @@ function ResumeCard({ c }: { c: Candidate }) {
   const verified = docs.filter((d) => d.verified).length;
   return (
     <div>
-      <p className="text-xs text-slate-500">Auto-built from your details. Documents stay ready for your next job.</p>
-      <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+      <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-xl bg-slate-50 p-2"><p className="text-lg font-extrabold">{c.resume?.jobs.length ?? 0}</p><p className="text-[11px] text-slate-500">jobs</p></div>
         <div className="rounded-xl bg-slate-50 p-2"><p className="text-lg font-extrabold">{docs.length}</p><p className="text-[11px] text-slate-500">documents</p></div>
         <div className="rounded-xl bg-emerald-50 p-2"><p className="text-lg font-extrabold text-emerald-700">{verified}</p><p className="text-[11px] text-slate-500">verified</p></div>

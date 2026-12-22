@@ -62,15 +62,11 @@ export default function MyDocuments() {
     <div className="space-y-6">
       <PageHeader eyebrow="Job seeker" title="My Documents"
         sub="Documents for each past job, ID proof for verification, Form 16 and certificates in one safe place. Everything is optional, and nothing here is ever shown publicly." />
-      <Card className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-sm text-slate-600">
-          <p><b>Private</b> documents are seen only by you and our team. <b>Normal</b> documents are also seen by companies that unlock your verified profile.</p>
-          <p className="mt-1">You can also share one document with one company for a set number of days.</p>
-        </div>
+      <div className="-mt-3 flex">
         <span className={cx("rounded-full px-3 py-1 text-sm font-semibold ring-1", salaryOk ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-slate-50 text-slate-500 ring-slate-200")}>
           {salaryOk ? "✓ Payslip verified" : "Payslip not verified yet"}
         </span>
-      </Card>
+      </div>
 
       <WorkExperience r={r} today={today} companies={companies} onSave={saveResume} onPatch={patchDoc} onRemove={removeDoc} />
 
@@ -197,7 +193,6 @@ function WorkExperience({ r, today, companies, onSave, onPatch, onRemove }: {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">💼 Work experience documents <span className="text-sm font-normal text-slate-400">(optional)</span></h2>
-          <p className="text-sm text-slate-600">Add each past job. Its document slots open below it: joining letter, salary slip, experience letter and relieving letter. Upload whichever you have.</p>
         </div>
         {!draft && <Button variant="secondary" onClick={() => setDraft(blank)}>+ Add a past job</Button>}
       </div>

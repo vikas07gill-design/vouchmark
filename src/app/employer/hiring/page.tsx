@@ -45,7 +45,6 @@ export default function HiringBoard() {
       <TiltCard>
         <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">{role === "owner" ? "All companies (owner view)" : company?.name}</p>
         <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Hiring board</h1>
-        <p className="mt-1 text-sm text-slate-400">Every unlocked candidate gets a card: slots, chat, emails and offer letter.</p>
         <div className="mt-5 grid grid-cols-4 gap-2 sm:gap-3">
           <GlassStat n={hs.length - count(["Joined", "Not selected", "Withdrawn"])} l="Active" />
           <GlassStat n={count(["Interview proposed", "Interview confirmed"])} l="In interviews" />

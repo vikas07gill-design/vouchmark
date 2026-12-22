@@ -113,9 +113,6 @@ export function IJoinedCard() {
         <span className="shrink-0 text-slate-400 transition-transform group-open:rotate-180">▾</span>
       </summary>
       <div className="space-y-4 px-5 pb-5">
-      <div>
-        <p className="text-sm text-slate-600">Joined a company you met here? Tell us. When the company confirms and settles its joining fee, you get a free movie or food coupon.</p>
-      </div>
       {tracked.map((h) => (
         <div key={h.id} className="space-y-2 rounded-2xl border border-slate-200 p-4">
           <p className="font-semibold">{h.company}</p>

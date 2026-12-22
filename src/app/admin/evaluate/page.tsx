@@ -80,7 +80,6 @@ function JoiningsAndCoupons() {
   return (
     <Card className="mt-8 overflow-x-auto">
       <h2 className="text-lg font-bold">Joinings &amp; coupons</h2>
-      <p className="text-sm text-slate-500">Candidate presses I Joined → company confirms → you mark the joining fee received, which issues the coupon.</p>
       <table className="mt-3 w-full text-left text-sm">
         <thead><tr className="text-xs uppercase text-slate-500">{["Candidate", "Company", "Joined", "Status", "Joining fee", "Coupon", ""].map((x) => <th key={x} className="py-2 pr-3">{x}</th>)}</tr></thead>
         <tbody>
