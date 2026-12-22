@@ -8,6 +8,7 @@ import { BRAND } from "@/lib/config";
 import { homeFor } from "@/components/RoleGate";
 import { LogoMark } from "@/components/Nav";
 import { cx } from "@/components/ui";
+import { JourneyStory } from "@/components/JourneyStory";
 
 type Side = "job" | "hire";
 const digits = (s: string) => s.replace(/\D/g, "").slice(-10);
@@ -65,6 +66,7 @@ export default function Login() {
   const valid = method === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(target) : target.length === 10;
 
   return (
+    <>
     <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-xl ring-1 ring-slate-200 lg:grid-cols-[1fr_1.1fr]">
       {/* Brand panel */}
       <div className="relative hidden overflow-hidden bg-slate-950 p-10 text-white lg:block">
@@ -167,6 +169,8 @@ export default function Login() {
         </p>
       </div>
     </div>
+    <JourneyStory />
+    </>
   );
 }
 
