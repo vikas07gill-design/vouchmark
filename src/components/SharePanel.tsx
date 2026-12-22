@@ -19,13 +19,13 @@ export function SharePanel({ c, dark = false }: { c: Candidate; dark?: boolean }
       </div>
       <div className="flex items-center gap-2 rounded-full bg-slate-100 p-1 pl-4">
         <span className="flex-1 truncate text-sm text-slate-700">{url.replace(/^https?:\/\//, "")}</span>
-        <button className={`${btn} bg-slate-900 text-white hover:bg-slate-700`} onClick={() => { navigator.clipboard?.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+        <button className={`${btn} bg-navy text-white hover:bg-navy-light`} onClick={() => { navigator.clipboard?.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
           {copied ? "✓ Copied" : "Copy link"}
         </button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <a className={`${btn} bg-[#25D366] text-white hover:opacity-90`} target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(text)}`}>WhatsApp</a>
-        <a className={`${btn} bg-[#0A66C2] text-white hover:opacity-90`} target="_blank" rel="noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}>LinkedIn</a>
+        <a className={`${btn} ${dark ? "bg-white/10 text-white ring-1 ring-white/20" : "bg-white text-slate-800 ring-1 ring-slate-300"} hover:opacity-90`} target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(text)}`}>WhatsApp</a>
+        <a className={`${btn} ${dark ? "bg-white/10 text-white ring-1 ring-white/20" : "bg-white text-slate-800 ring-1 ring-slate-300"} hover:opacity-90`} target="_blank" rel="noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}>LinkedIn</a>
         <a className={`${btn} ${dark ? "bg-white/10 text-white ring-1 ring-white/20" : "bg-white text-slate-800 ring-1 ring-slate-300"} hover:opacity-90`} href={`mailto:?subject=${encodeURIComponent(`Resume: ${c.contact.fullName}, ${c.role}`)}&body=${encodeURIComponent(text)}`}>Email</a>
         <a className={`${btn} ${dark ? "bg-white/10 text-white ring-1 ring-white/20" : "bg-white text-slate-800 ring-1 ring-slate-300"} hover:opacity-90`} target="_blank" rel="noreferrer" href={sharePath(c)}>Preview ↗</a>
       </div>

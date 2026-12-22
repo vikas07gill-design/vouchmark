@@ -32,7 +32,7 @@ export default function OwnerOffers() {
           <Card key={o.id} className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-bold">{o.title}</h2>
-              <span className={cx("rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1", o.live ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-amber-50 text-amber-800 ring-amber-200")}>
+              <span className={cx("rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1", o.live ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-slate-50 text-navy ring-slate-200")}>
                 {o.live ? `Live${o.liveAt ? ` since ${fmtDate(o.liveAt)}` : ""}` : "Coming soon"}
               </span>
             </div>

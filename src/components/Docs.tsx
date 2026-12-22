@@ -12,7 +12,7 @@ export function DocUpload({ kind, onUploaded, label, accept = "image/*,applicati
   return (
     <span className="inline-flex flex-col">
       <button type="button" disabled={busy} onClick={() => ref.current?.click()}
-        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-slate-400 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-900 hover:bg-slate-50 disabled:opacity-50">
+        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-slate-400 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-navy hover:bg-slate-50 disabled:opacity-50">
         {busy ? "Compressing…" : `⬆ ${label ?? DOC_LABELS[kind]}`}
       </button>
       <input ref={ref} type="file" accept={accept} hidden onChange={async (e) => {
@@ -47,8 +47,8 @@ export function DocChip({ m, onRemove, onVerify }: { m: DocMeta; onRemove?: () =
       <span>{m.mime === "application/pdf" ? "📄" : "🖼"}</span>
       <button type="button" className="max-w-[10rem] truncate font-medium hover:underline" title={m.name} onClick={() => openDoc(m)}>{DOC_LABELS[m.kind]}</button>
       <span className="text-slate-400">{m.sample ? "sample" : kb(m.storedBytes)}{saved > 0 && ` · ${saved}% smaller`}</span>
-      {m.verified ? <span className="font-semibold text-emerald-700">✓ Verified</span> : <span className="text-amber-700">Pending check</span>}
-      {onVerify && <button type="button" className="rounded-full bg-slate-900 px-2 py-0.5 text-white" onClick={() => onVerify(!m.verified)}>{m.verified ? "Undo" : "Verify"}</button>}
+      {m.verified ? <span className="font-semibold text-emerald-700">✓ Verified</span> : <span className="text-navy">Pending check</span>}
+      {onVerify && <button type="button" className="rounded-full bg-navy px-2 py-0.5 text-white" onClick={() => onVerify(!m.verified)}>{m.verified ? "Undo" : "Verify"}</button>}
       {onRemove && <button type="button" className="text-slate-400 hover:text-rose-600" onClick={() => { if (!m.sample) deleteFile(m.id); onRemove(); }}>✕</button>}
     </span>
   );

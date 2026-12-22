@@ -33,7 +33,7 @@ function Share({ c, co, busy, sent, onEmail }: { c: PlanCoupon; co?: Who; busy: 
   const wa = co?.phone ? `https://wa.me/91${digits10(co.phone)}?text=` : "https://wa.me/?text=";
   return (
     <>
-      <button className="text-sky-700 underline" disabled={busy} onClick={onEmail}>{co ? "Send email" : forSeekers(c) ? "Email all job seekers" : "Email all companies"}</button>
+      <button className="text-navy underline" disabled={busy} onClick={onEmail}>{co ? "Send email" : forSeekers(c) ? "Email all job seekers" : "Email all companies"}</button>
       <a className="text-emerald-700 underline" target="_blank" rel="noreferrer" href={wa + encodeURIComponent(shareText(c, co))}>WhatsApp</a>
       <button className="underline" onClick={async () => { await navigator.clipboard.writeText(shareText(c, co)).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>{copied ? "Copied" : "Copy"}</button>
       {sent && <span className="font-normal text-emerald-700">{sent} ✓</span>}
@@ -133,7 +133,7 @@ export function OwnerCoupons() {
   const can = allowed(f.type);
   const picked = f.appliesTo.filter((x) => can.some((y) => y.id === x));
   const flip = (id: CouponFor) => setF({ ...f, appliesTo: f.appliesTo.includes(id) ? f.appliesTo.filter((x) => x !== id) : [...f.appliesTo, id] });
-  const chip = (on: boolean) => cx("rounded-full px-3 py-1.5 text-sm font-semibold ring-1", on ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50");
+  const chip = (on: boolean) => cx("rounded-full px-3 py-1.5 text-sm font-semibold ring-1", on ? "bg-navy text-white ring-navy" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50");
   const madeC = list.find((c) => c.code === made);
   return (
     <div className="space-y-6">
@@ -198,12 +198,12 @@ export function OwnerCoupons() {
             <input className="mt-1 w-full" placeholder="e.g. Launch offer for new companies" maxLength={120} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <Button variant="gold" disabled={busy} onClick={add}>Create code</Button>
+          <Button variant="main" disabled={busy} onClick={add}>Create code</Button>
           {picked.includes("plan") && <span className="text-sm text-slate-600">Plan: company pays <b>{inr(preview)}</b> instead of {inr(BROWSE_FEE)}{preview === 0 && " (free month)"}, plus GST if on.</span>}
           {msg && <span className={cx("text-sm", /created|deleted|Saved/.test(msg) ? "text-emerald-700" : "text-rose-600")}>{msg}</span>}
         </div>
         {madeC && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 p-4 text-sm ring-1 ring-amber-200">
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-4 text-sm ring-1 ring-slate-200">
             <span>New code <b className="font-mono text-base">{madeC.code}</b> ({couponLabel(madeC)} on {forLabel(madeC)}{madeC.validTill ? `, till ${fmtDate(madeC.validTill)}` : ""}){whoOf(madeC) ? <> for <b>{whoOf(madeC)!.name}</b></> : " for everyone"}. Send it:</span>
             <span className="flex flex-wrap gap-3 text-xs font-semibold"><Share c={madeC} co={whoOf(madeC)} busy={busy} sent={sent[madeC.code]} onEmail={() => email(madeC)} /></span>
           </div>
@@ -227,8 +227,8 @@ export function OwnerCoupons() {
                     <td className="py-2 pr-3"><b className="font-mono">{c.code}</b>{c.note && <span className="block text-xs text-slate-500">{c.note}</span>}</td>
                     <td className="py-2 pr-3">
                       {co || c.companyId || c.candidateId
-                        ? <><span className="rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-800">Specific</span><span className="mt-1 block text-xs font-semibold">{co?.name ?? "Account removed"}</span>{co?.email && <span className="block text-xs text-slate-500">{co.email}</span>}</>
-                        : <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">General: everyone</span>}
+                        ? <><span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-navy">Specific</span><span className="mt-1 block text-xs font-semibold">{co?.name ?? "Account removed"}</span>{co?.email && <span className="block text-xs text-slate-500">{co.email}</span>}</>
+                        : <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-navy">General: everyone</span>}
                     </td>
                     <td className="py-2 pr-3">{couponLabel(c)}</td>
                     <td className="py-2 pr-3 first-letter:uppercase">{forLabel(c)}</td>

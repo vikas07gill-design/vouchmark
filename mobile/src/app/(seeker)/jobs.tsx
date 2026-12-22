@@ -32,7 +32,7 @@ export default function Jobs() {
           <Muted>{`${j.company} · ${j.city}`}</Muted>
           <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
             {j.applied ? <Chip text={j.stage ?? "Applied"} tone="good" /> : null}
-            {j.urgency === "Immediate" ? <Chip text="Hiring now" tone="warn" /> : null}
+            {j.urgency === "Immediate" ? <Chip text="Hiring now" tone="strong" /> : null}
             {j.skills.slice(0, 3).map((s) => <Chip key={s} text={s} />)}
           </View>
           <Text style={{ color: C.muted, fontSize: 12 }}>{`Posted ${ago(j.createdAt)}`}</Text>

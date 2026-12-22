@@ -33,9 +33,9 @@ export default function Chat() {
       <Chip text={h.stage} tone={stageTone(h.stage)} />
       <Err msg={error} />
       {h.messages.map((m) => (
-        <View key={m.id} style={{ alignSelf: m.from === mine ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: m.from === mine ? C.navy : "#fff", borderRadius: 12, padding: 10, borderWidth: 1, borderColor: C.line }}>
-          <Text style={{ color: m.from === mine ? "#fff" : C.text }}>{m.text}</Text>
-          <Text style={{ color: m.from === mine ? "#cbd5e1" : C.muted, fontSize: 11, marginTop: 2 }}>{ago(m.at)}</Text>
+        <View key={m.id} style={{ alignSelf: m.from === mine ? "flex-end" : "flex-start", maxWidth: "85%", backgroundColor: m.from === mine ? C.navy : C.white, borderRadius: 12, padding: 10, borderWidth: 1, borderColor: C.line }}>
+          <Text style={{ color: m.from === mine ? C.white : C.navy }}>{m.text}</Text>
+          <Text style={{ color: m.from === mine ? C.onNavy : C.muted, fontSize: 11, marginTop: 2 }}>{ago(m.at)}</Text>
         </View>
       ))}
       {!h.messages.length ? <Muted>No messages yet.</Muted> : null}

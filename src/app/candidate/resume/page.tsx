@@ -92,8 +92,8 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
             <li key={s.title} className="shrink-0">
               <button type="button" onClick={() => go(i)} aria-current={i === step ? "step" : undefined}
                 className={cx("flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ring-1",
-                  i === step ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-600 ring-slate-200")}>
-                <span className={cx("flex h-5 w-5 items-center justify-center rounded-full text-xs", i === step ? "bg-amber-400 text-slate-950" : i < step ? "bg-emerald-100 text-emerald-700" : "bg-slate-100")}>{i < step ? "✓" : i + 1}</span>
+                  i === step ? "bg-navy text-white ring-navy" : "bg-white text-slate-600 ring-slate-200")}>
+                <span className={cx("flex h-5 w-5 items-center justify-center rounded-full text-xs", i === step ? "bg-white text-navy" : i < step ? "bg-emerald-100 text-emerald-700" : "bg-slate-100")}>{i < step ? "✓" : i + 1}</span>
                 <span className="sm:hidden">{s.short}</span><span className="hidden sm:inline">{s.title}</span>
               </button>
             </li>
@@ -101,15 +101,15 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
         </ol>
         <Card className="!p-4">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-sm font-semibold">Resume strength: <span className="text-amber-700">{strength.score}%</span> · {strengthLabel(strength.score)}</p>
+            <p className="text-sm font-semibold">Resume strength: <span className="text-navy">{strength.score}%</span> · {strengthLabel(strength.score)}</p>
             <p className="text-xs text-slate-500">{strength.items.filter((i) => i.done).length}/{strength.items.length} done</p>
           </div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
-            <div className={cx("h-full rounded-full transition-all", strength.score >= 70 ? "bg-emerald-500" : "bg-amber-400")} style={{ width: `${strength.score}%` }} />
+            <div className={cx("h-full rounded-full transition-all", strength.score >= 70 ? "bg-emerald-500" : "bg-navy")} style={{ width: `${strength.score}%` }} />
           </div>
           {nextTodo ? (
             <button type="button" onClick={() => go(nextTodo.step)} className="mt-2 text-left text-sm text-slate-700">
-              Next: <span className="font-semibold text-amber-800 underline">{nextTodo.label}</span> →
+              Next: <span className="font-semibold text-navy underline">{nextTodo.label}</span> →
             </button>
           ) : <p className="mt-2 text-sm font-semibold text-emerald-700">✓ Your resume is complete. Share your link!</p>}
         </Card>
@@ -127,7 +127,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
                 <p className="text-xs text-slate-500">A clear face photo on a plain background. Companies trust a resume with a photo.</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-300">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-navy hover:bg-brand-dark">
                   📷 {r.photoDocId ? "Change ID photo" : "Add ID photo"}
                   <input type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setCropFile(f); }} />
                 </label>
@@ -259,7 +259,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
                 </div>
                 <div className="flex items-center gap-3">
                   {undoSummary !== undefined && <button type="button" className="text-xs font-semibold text-slate-500 underline" onClick={() => { set({ summary: undoSummary }); setUndoSummary(undefined); }}>Undo</button>}
-                  <button type="button" className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-200"
+                  <button type="button" className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-navy ring-1 ring-slate-300 hover:bg-slate-100"
                     onClick={() => { setUndoSummary(r.summary); set({ summary: buildSummary(c, { ...r, summary: "" }) }); }}>✨ Write it again from my details</button>
                 </div>
               </div>
@@ -293,7 +293,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
               <div className="grid grid-cols-2 gap-2">
                 {STEPS.slice(0, -1).map((s, i) => (
                   <button key={s.title} type="button" onClick={() => go(i)}
-                    className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-left text-sm font-semibold text-slate-800 ring-1 ring-slate-200 hover:ring-amber-400">
+                    className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-left text-sm font-semibold text-slate-800 ring-1 ring-slate-200 hover:ring-navy">
                     ✏️ <span>Edit {s.short.toLowerCase()}</span>
                   </button>
                 ))}
@@ -304,7 +304,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
                 <p className="text-sm font-semibold">Make it stronger</p>
                 <ul className="space-y-1.5">
                   {strength.items.filter((i) => !i.done).map((i) => (
-                    <li key={i.id}><button type="button" onClick={() => go(i.step)} className="text-left text-sm text-amber-800 underline">○ {i.label}</button></li>
+                    <li key={i.id}><button type="button" onClick={() => go(i.step)} className="text-left text-sm text-navy underline">○ {i.label}</button></li>
                   ))}
                 </ul>
               </Card>
@@ -325,7 +325,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
             <Button variant="secondary" className="flex-1 xl:flex-none" disabled={step === 0} onClick={() => go(step - 1)}>← Back</Button>
             {step < STEPS.length - 1
               ? <Button className="flex-1 xl:flex-none" onClick={() => go(step + 1)}>Next: {STEPS[step + 1].short} →</Button>
-              : <Button variant="gold" className="flex-1 xl:flex-none" onClick={() => go(0)}>✏️ Edit resume</Button>}
+              : <Button variant="main" className="flex-1 xl:flex-none" onClick={() => go(0)}>✏️ Edit resume</Button>}
           </div>
           <p className="text-xs text-slate-500">Saved automatically as you type.</p>
         </div>
@@ -350,7 +350,7 @@ function ChipList({ value, onChange, placeholder, suggestions }: { value: string
       {value.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {value.map((v) => (
-            <span key={v} className="inline-flex items-center gap-1 rounded-full bg-slate-900 py-1 pl-3 pr-1 text-sm text-white">
+            <span key={v} className="inline-flex items-center gap-1 rounded-full bg-navy py-1 pl-3 pr-1 text-sm text-white">
               {v}<button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(value.filter((x) => x !== v))} className="rounded-full px-1.5 text-slate-300 hover:text-white">×</button>
             </span>
           ))}
@@ -363,7 +363,7 @@ function ChipList({ value, onChange, placeholder, suggestions }: { value: string
       </div>
       <div className="flex flex-wrap gap-1.5">
         {suggestions.filter((s) => !has(s)).map((s) => (
-          <button key={s} type="button" onClick={() => add(s)} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200 hover:ring-amber-400">+ {s}</button>
+          <button key={s} type="button" onClick={() => add(s)} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200 hover:ring-navy">+ {s}</button>
         ))}
       </div>
     </div>

@@ -34,7 +34,7 @@ export function Footer() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500">
           <p>© 2026 {DOMAIN}</p>
           <p className="flex items-center gap-3">
-            {db.demoMode && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">Demo · sample data</span>}
+            {db.demoMode && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-navy">Demo · sample data</span>}
             {role === "owner" && db.demoMode && <button className="underline hover:text-slate-800" onClick={() => { if (window.confirm("Reset all demo data to the starting sample?")) reset(); }}>Reset demo data</button>}
           </p>
         </div>
@@ -46,9 +46,9 @@ export function Footer() {
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <p className="mb-3 text-sm font-semibold text-slate-900">{title}</p>
+      <p className="mb-3 text-sm font-semibold text-navy">{title}</p>
       <ul className="space-y-2 text-sm text-slate-500">
-        {links.map(([h, l]) => <li key={h + l}><Link href={h} className="hover:text-slate-900">{l}</Link></li>)}
+        {links.map(([h, l]) => <li key={h + l}><Link href={h} className="hover:text-navy">{l}</Link></li>)}
       </ul>
     </div>
   );

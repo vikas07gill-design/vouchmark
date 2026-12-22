@@ -61,10 +61,10 @@ export default function Dashboard() {
   if (!me) {
     return (
       <div className="mx-auto max-w-2xl space-y-6">
-        <div className="rounded-[2rem] bg-slate-950 p-10 text-center text-white">
+        <div className="rounded-[2rem] bg-navy p-10 text-center text-white">
           <h1 className="text-3xl font-extrabold">Your job seeker dashboard</h1>
           <p className="mt-2 text-slate-300">Track your badge, market salary standard, interview and job matches in one place.</p>
-          <Link href="/candidate/onboarding" className="mt-6 inline-flex rounded-full bg-amber-400 px-6 py-3 font-semibold text-slate-950">Create my free profile</Link>
+          <Link href="/candidate/onboarding" className="mt-6 inline-flex rounded-full bg-brand px-6 py-3 font-semibold text-navy">Create my free profile</Link>
         </div>
         {db.demoMode && <Card>
           <p className="mb-3 text-sm font-semibold text-slate-700">Demo: view as a sample job seeker</p>
@@ -118,7 +118,7 @@ export default function Dashboard() {
       {/* Profile card */}
       <HeroCard>
         <div className="flex items-start gap-4">
-          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-amber-400 text-2xl font-extrabold text-slate-950">
+          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white text-2xl font-extrabold text-navy">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
@@ -158,12 +158,12 @@ export default function Dashboard() {
       <MyPayRequests />
 
       {/* Journey: one compact line */}
-      <div className="rounded-3xl bg-white p-4 shadow-[0_8px_24px_-16px_rgba(15,23,42,.35)] ring-1 ring-slate-200 sm:p-5">
+      <div className="rounded-3xl bg-white p-4 ring-1 ring-slate-200 sm:p-5">
         <ol className="flex items-start">
           {steps.map((s, i) => (
             <li key={s.label} className="relative flex flex-1 flex-col items-center text-center">
               {i > 0 && <span className={cx("absolute right-1/2 top-4 h-1 w-full -translate-y-1/2 rounded-full", s.done ? "bg-emerald-400" : "bg-slate-200")} />}
-              <span className={cx("relative z-10 grid h-8 w-8 place-items-center rounded-full text-sm font-bold", s.done ? "bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-[0_4px_10px_-2px_rgba(16,185,129,.6)]" : "bg-slate-100 text-slate-400 ring-1 ring-slate-200")}>{s.done ? "✓" : i + 1}</span>
+              <span className={cx("relative z-10 grid h-8 w-8 place-items-center rounded-full text-sm font-bold", s.done ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-400 ring-1 ring-slate-200")}>{s.done ? "✓" : i + 1}</span>
               <span className={cx("mt-1.5 text-[11px] font-semibold leading-tight sm:text-xs", !s.done && "text-slate-400")}>{s.label}</span>
             </li>
           ))}
@@ -179,11 +179,11 @@ export default function Dashboard() {
               const conf = h.slots.find((x) => x.round === h.round && x.status === "confirmed");
               return (
                 <li key={h.id}>
-                  <Link href={`/candidate/hiring/${h.id}`} className={cx("flex items-center justify-between gap-3 rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:shadow-md", todo ? "border-amber-300 bg-amber-50" : "border-slate-200")}>
+                  <Link href={`/candidate/hiring/${h.id}`} className={cx("flex items-center justify-between gap-3 rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:shadow-md", todo ? "border-slate-300 bg-slate-50" : "border-slate-200")}>
                     <div className="min-w-0">
                       <p className="font-semibold">{h.company}</p>
                       <p className="text-sm text-slate-500">{h.role}{conf && h.stage === "Interview confirmed" ? ` · ${fmtSlot(conf)} · ${conf.mode}` : ""}</p>
-                      {todo && <p className="mt-1 text-sm font-semibold text-amber-800">{todo}</p>}
+                      {todo && <p className="mt-1 text-sm font-semibold text-navy">{todo}</p>}
                       <div className="mt-2 flex items-center gap-2"><StagePill stage={h.stage} />{h.messages.length > 0 && <span className="text-xs text-slate-500">💬 {h.messages.length}</span>}</div>
                     </div>
                     <span className="text-xl text-slate-400">›</span>
@@ -197,9 +197,9 @@ export default function Dashboard() {
 
       {/* Interview booking / booked */}
       {me.status === "Pending Review" && me.slot ? (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-5 ring-1 ring-orange-200">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-5 ring-1 ring-slate-200">
           <div>
-            <p className="text-xs font-semibold uppercase text-orange-700">Interview booked</p>
+            <p className="text-xs font-semibold uppercase text-navy">Interview booked</p>
             <p className="mt-1 text-2xl font-extrabold">{fmtDate(me.slot.date)} · {me.slot.time}</p>
             <p className="mt-1 text-sm text-slate-500">45 min live observation on video. Badge within 24 hours.</p>
           </div>
@@ -223,12 +223,12 @@ export default function Dashboard() {
                   <p className="text-sm text-slate-500">{r.city} · {SALARY_SLABS.find((s) => s.id === r.slabId)?.label}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-1"><PostedAgo date={r.createdAt} />{r.skills.map((s) => <SkillTag key={s} on={me.skills.includes(s)}>{s}</SkillTag>)}</div>
                 </div>
-                <span className={cx("grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-base font-extrabold", score >= 80 ? "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200" : score >= 50 ? "bg-amber-50 text-amber-600 ring-1 ring-amber-200" : "bg-slate-50 text-slate-400 ring-1 ring-slate-200")}>{score}%</span>
+                <span className={cx("grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-base font-extrabold", score >= 80 ? "bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200" : score >= 50 ? "bg-slate-50 text-navy ring-1 ring-slate-200" : "bg-slate-50 text-slate-400 ring-1 ring-slate-200")}>{score}%</span>
               </Link>
             </li>
           ))}
         </ul>
-        <Link href="/jobs" className="mt-3 block text-center text-sm font-semibold text-orange-600">See all jobs and apply →</Link>
+        <Link href="/jobs" className="mt-3 block text-center text-sm font-semibold text-navy">See all jobs and apply →</Link>
         {me.status !== "Tested" && <p className="mt-2 text-xs text-slate-500">Employers only see tested profiles in full. Get your badge to be put forward for these roles.</p>}
       </Fold>
 
@@ -281,13 +281,13 @@ export default function Dashboard() {
                   {g.mode === "completed" ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">✓ Completed</span> : g.mode === "not-started" ? (
                     <div className="flex gap-2">
                       <Button variant="secondary" onClick={() => setGapMode(me.id, g.courseId, "self-study")}>Self-study</Button>
-                      {db.coursesReady.includes(g.courseId) && <Button variant="gold" onClick={() => enroll(g.courseId)}>{pendingPay("enroll", [g.courseId]) ? "Payment pending · Enter UTR" : `Enrol${c.price ? ` · ₹${c.price}` : " · Free"}`}</Button>}
+                      {db.coursesReady.includes(g.courseId) && <Button variant="main" onClick={() => enroll(g.courseId)}>{pendingPay("enroll", [g.courseId]) ? "Payment pending · Enter UTR" : `Enrol${c.price ? ` · ₹${c.price}` : " · Free"}`}</Button>}
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-slate-500">{g.mode === "enrolled" ? "Enrolled" : "Self-studying"}</span>
                       {g.mode === "enrolled"
-                        ? <Link href="/learn" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Continue course</Link>
+                        ? <Link href="/learn" className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Continue course</Link>
                         : <Button onClick={() => setGapMode(me.id, g.courseId, "completed")}>Mark complete</Button>}
                     </div>
                   )}
@@ -310,7 +310,7 @@ export default function Dashboard() {
 
       {/* Profile strength */}
       <Fold title="Profile strength" note={`${pct}%`}>
-        <div className="h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-gradient-to-r from-amber-400 to-emerald-500" style={{ width: `${pct}%` }} /></div>
+        <div className="h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-navy" style={{ width: `${pct}%` }} /></div>
         <ul className="mt-4 grid gap-1.5 text-sm sm:grid-cols-2">
           {checks.map(([l, ok]) => <li key={l} className={ok ? "text-slate-700" : "text-slate-400"}>{ok ? "✓" : "○"} {l}</li>)}
         </ul>
@@ -321,20 +321,20 @@ export default function Dashboard() {
         <p className="text-xs text-slate-500">Market standards are for reference. Your expected in-hand salary is your own figure.</p>
         <div className="mt-3 space-y-2">
           {SALARY_SLABS.map((s, i) => (
-            <div key={s.id} className={cx("flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm", i === mySlabIdx ? "bg-emerald-50 font-semibold text-emerald-900 ring-1 ring-emerald-200" : me.expectedSalary >= s.min && me.expectedSalary < s.max ? "bg-amber-50 font-semibold text-amber-900 ring-1 ring-amber-200" : "text-slate-500")}>
+            <div key={s.id} className={cx("flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm", i === mySlabIdx ? "bg-navy font-semibold text-white" : me.expectedSalary >= s.min && me.expectedSalary < s.max ? "bg-slate-50 font-semibold text-navy ring-1 ring-slate-200" : "text-slate-500")}>
               <span>{s.label.replace(" / month", "")}</span>
               <span className="text-right">{[i === mySlabIdx && "Market standard for you", me.expectedSalary >= s.min && me.expectedSalary < s.max && "Your ask"].filter(Boolean).join(" · ")}</span>
             </div>
           ))}
         </div>
-        <Link href="/salary" className="mt-3 block text-sm font-semibold text-orange-600">Open Salary Guide →</Link>
+        <Link href="/salary" className="mt-3 block text-sm font-semibold text-navy">Open Salary Guide →</Link>
       </Fold>
 
       {/* Public preview */}
       <Fold title="What employers see" note="Public preview">
         <p className="text-xs text-slate-500">Your name, phone, email, resume and employer stay hidden.</p>
         <div className="mt-3 flex flex-wrap gap-1.5">{me.skills.map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>
-        <Link href={`/talent/${me.id}`} className="mt-3 block text-sm font-semibold text-orange-600">View as employer →</Link>
+        <Link href={`/talent/${me.id}`} className="mt-3 block text-sm font-semibold text-navy">View as employer →</Link>
       </Fold>
     </div>
   );
@@ -351,8 +351,8 @@ function ResumeCard({ c }: { c: Candidate }) {
         <div className="rounded-xl bg-slate-50 p-2"><p className="text-lg font-extrabold">{docs.length}</p><p className="text-[11px] text-slate-500">documents</p></div>
         <div className="rounded-xl bg-emerald-50 p-2"><p className="text-lg font-extrabold text-emerald-700">{verified}</p><p className="text-[11px] text-slate-500">verified</p></div>
       </div>
-      <Link href="/candidate/resume" className="mt-4 block rounded-full bg-slate-900 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-slate-700">{c.resume ? "Edit resume & documents" : "Build my resume"}</Link>
-      {c.resume && <Link href={sharePath(c)} className="mt-2 block text-center text-sm font-semibold text-orange-600">View my shareable link →</Link>}
+      <Link href="/candidate/resume" className="mt-4 block rounded-full bg-navy px-4 py-2 text-center text-sm font-semibold text-white hover:bg-navy-light">{c.resume ? "Edit resume & documents" : "Build my resume"}</Link>
+      {c.resume && <Link href={sharePath(c)} className="mt-2 block text-center text-sm font-semibold text-navy">View my shareable link →</Link>}
     </div>
   );
 }
@@ -384,7 +384,7 @@ function EditProfile({ c, onSave }: { c: Candidate; onSave: (p: Partial<Candidat
         <div className="flex flex-wrap gap-2">
           {[...new Set([...skillsForRole(f.role), ...f.skills])].map((s: Skill) => (
             <button key={s} type="button" disabled={c.status === "Tested"} onClick={() => setF({ ...f, skills: f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s] })}
-              className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>{s}</button>
+              className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>{s}</button>
           ))}
         </div>
       </L>

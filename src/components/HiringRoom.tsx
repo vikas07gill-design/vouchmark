@@ -28,10 +28,10 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-7 text-white sm:p-9">
+      <section className="relative overflow-hidden rounded-[2rem] bg-navy p-7 text-white sm:p-9">
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">Hiring card · {as === "company" ? "Company view" : "Your application"}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Hiring card · {as === "company" ? "Company view" : "Your application"}</p>
             <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{as === "company" ? c.contact.fullName : h.company}</h1>
             <p className="text-sm text-slate-400">
               {h.role} · {as === "company" ? `${c.experienceYears} yrs · ${c.city} · ${c.id.toUpperCase()}` : co?.city ?? ""}
@@ -40,11 +40,11 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
           </div>
           <div className="flex flex-col items-end gap-2">
             <StagePill stage={h.stage} />
-            {as === "company" && <Link href={h.stage === "Applied" ? `/talent/${c.id}` : `/resume/${c.id}`} className="text-sm font-semibold text-amber-300 underline">{h.stage === "Applied" ? "View profile" : "View resume"}</Link>}
+            {as === "company" && <Link href={h.stage === "Applied" ? `/talent/${c.id}` : `/resume/${c.id}`} className="text-sm font-semibold text-slate-300 underline">{h.stage === "Applied" ? "View profile" : "View resume"}</Link>}
           </div>
         </div>
         {next && !closed && (
-          <p className="relative mt-6 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950">
+          <p className="relative mt-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-navy">
             Next step: {next}
           </p>
         )}
@@ -93,7 +93,7 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
                 </p>
               )}
               {h.stage === "Joined" && (
-                <p className="mt-3 rounded-xl bg-slate-900 p-3 text-sm text-white">Joined · Appointment ref {h.appointmentRef} · {REPLACEMENT_DAYS}-day replacement guarantee active.</p>
+                <p className="mt-3 rounded-xl bg-navy p-3 text-sm text-white">Joined · Appointment ref {h.appointmentRef} · {REPLACEMENT_DAYS}-day replacement guarantee active.</p>
               )}
             </Card>
           )}
@@ -112,7 +112,7 @@ function Fact({ k, v }: { k: string; v: string }) {
   return (
     <div className="rounded-xl bg-slate-50 p-3">
       <dt className="text-xs text-slate-500">{k}</dt>
-      <dd className="font-semibold text-slate-900">{v}</dd>
+      <dd className="font-semibold text-navy">{v}</dd>
     </div>
   );
 }
@@ -128,13 +128,13 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
   if (as === "company") {
     if (h.stage === "Applied")
       return (
-        <Card className="space-y-3 ring-2 ring-amber-300">
+        <Card className="space-y-3 ring-2 ring-navy">
           <h2 className="text-lg font-bold">New application</h2>
           <p className="text-sm text-slate-600">
             {me.contact.fullName} applied to your job. Accepting opens their phone, email and verified documents, and moves them to interview scheduling. {FREE_NOW ? "Accepting is free right now; a joining fee applies only if they join you." : `You pay only the unlock fee (${inr(unlockFeeFor(me.status))}); no plan is needed.`}
           </p>
           <div className="flex gap-2">
-            <Button variant="gold" disabled={s.role === "company" && s.companyAccess === "pending"} onClick={() => s.acceptApplication(h.id)}>{s.pendingPay("acceptApplication", [h.id]) ? "Payment pending · Enter UTR" : "Accept & unlock"}</Button>
+            <Button variant="main" disabled={s.role === "company" && s.companyAccess === "pending"} onClick={() => s.acceptApplication(h.id)}>{s.pendingPay("acceptApplication", [h.id]) ? "Payment pending · Enter UTR" : "Accept & unlock"}</Button>
             <Button variant="ghost" className="text-rose-700" onClick={() => s.declineApplication(h.id)}>Decline</Button>
           </div>
         </Card>
@@ -142,11 +142,11 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
     if (h.stage === "Unlocked") return <SlotForm h={h} />;
     if (h.stage === "Interview confirmed" || (h.stage === "Interview done" && h.result?.outcome === "On hold"))
       return (
-        <Card className="space-y-3 ring-2 ring-amber-300">
+        <Card className="space-y-3 ring-2 ring-navy">
           <h2 className="text-lg font-bold">How did the interview go?</h2>
           <textarea rows={2} placeholder="Private note (e.g. strong on client handling, needs work on reports)" value={note} onChange={(e) => setNote(e.target.value)} className="w-full" />
           <div className="flex flex-wrap gap-2">
-            <Button onClick={() => s.markResult(h.id, "Selected", note)}>Selected</Button>
+            <Button variant="main" onClick={() => s.markResult(h.id, "Selected", note)}>Selected</Button>
             <Button variant="secondary" onClick={() => s.markResult(h.id, "Next round", note)}>Next round</Button>
             {h.result?.outcome !== "On hold" && <Button variant="secondary" onClick={() => s.markResult(h.id, "On hold", note)}>On hold</Button>}
             <Button variant="ghost" className="text-rose-700" onClick={() => s.markResult(h.id, "Not selected", note)}>Not selected</Button>
@@ -164,11 +164,11 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
   if (h.stage === "Interview proposed") {
     const open = h.slots.filter((x) => x.round === h.round && x.status === "proposed");
     return (
-      <Card className="space-y-3 ring-2 ring-amber-300">
+      <Card className="space-y-3 ring-2 ring-navy">
         <h2 className="text-lg font-bold">Pick your interview time</h2>
         <div className="space-y-2">
           {open.map((x) => (
-            <label key={x.id} className={cx("flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 text-sm", picked === x.id ? "border-slate-900 bg-slate-50" : "border-slate-200")}>
+            <label key={x.id} className={cx("flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3 text-sm", picked === x.id ? "border-navy bg-slate-50" : "border-slate-200")}>
               <span className="flex items-center gap-3">
                 <input type="radio" name="slot" checked={picked === x.id} onChange={() => setPicked(x.id)} />
                 <b>{fmtSlot(x)}</b>
@@ -187,7 +187,7 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
           </div>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <Button disabled={!picked} onClick={() => s.pickSlot(h.id, picked)}>Confirm this time</Button>
+            <Button variant="main" disabled={!picked} onClick={() => s.pickSlot(h.id, picked)}>Confirm this time</Button>
             <Button variant="secondary" onClick={() => setAsking(true)}>None of these work</Button>
           </div>
         )}
@@ -196,7 +196,7 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
   }
   if (h.stage === "Offer sent")
     return (
-      <Card className="space-y-3 ring-2 ring-amber-300">
+      <Card className="space-y-3 ring-2 ring-navy">
         <h2 className="text-lg font-bold">You have an offer</h2>
         <p className="text-sm text-slate-600">{h.offer?.designation} · {inr(h.offer?.monthlySalary ?? 0)} / month · joining {h.offer?.joiningDate}</p>
         {asking ? (
@@ -209,7 +209,7 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
           </div>
         ) : (
           <div className="flex gap-2">
-            <Button variant="gold" onClick={() => s.answerOffer(h.id, true)}>Accept offer</Button>
+            <Button variant="main" onClick={() => s.answerOffer(h.id, true)}>Accept offer</Button>
             <Button variant="ghost" onClick={() => setAsking(true)}>Decline</Button>
           </div>
         )}
@@ -226,14 +226,14 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
   if (h.stage === "Offer accepted" && !h.docsShared) {
     const docs = Object.values(me.resume?.docs ?? {});
     return (
-      <Card className="space-y-3 ring-2 ring-amber-300">
+      <Card className="space-y-3 ring-2 ring-navy">
         <h2 className="text-lg font-bold">Share your joining documents</h2>
         <p className="text-sm text-slate-600">
           Send your ID photo, certificates and last relieving letter to {h.company} straight from your vault. No scanning or emailing needed.
         </p>
         <p className="text-sm"><b>{docs.length}</b> document{docs.length === 1 ? "" : "s"} in your vault · {docs.filter((d) => d.verified).length} verified</p>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => s.shareDocs(h.id)}>Share documents</Button>
+          <Button variant="main" onClick={() => s.shareDocs(h.id)}>Share documents</Button>
           <Link href="/candidate/resume" className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Add more documents</Link>
         </div>
       </Card>
@@ -250,7 +250,7 @@ function SlotForm({ h }: { h: Hiring }) {
   const [rows, setRows] = useState([blank, { ...blank, time: "15:00" }]);
   const set = (i: number, p: Partial<typeof blank>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
   return (
-    <Card className="space-y-4 ring-2 ring-amber-300">
+    <Card className="space-y-4 ring-2 ring-navy">
       <div>
         <h2 className="text-lg font-bold">Propose interview slots{h.round > 1 ? ` · Round ${h.round}` : ""}</h2>
         <p className="text-sm text-slate-500">Give 2–3 options. The candidate picks one with a single tap from email or the dashboard.</p>
@@ -271,7 +271,7 @@ function SlotForm({ h }: { h: Hiring }) {
       ))}
       <div className="flex flex-wrap gap-2">
         {rows.length < 3 && <Button variant="secondary" onClick={() => setRows([...rows, blank])}>+ Add slot</Button>}
-        <Button onClick={() => proposeSlots(h.id, rows)}>Send to candidate</Button>
+        <Button variant="main" onClick={() => proposeSlots(h.id, rows)}>Send to candidate</Button>
       </div>
     </Card>
   );
@@ -284,7 +284,7 @@ function OfferForm({ h, expected }: { h: Hiring; expected: number }) {
   const [joining, setJ] = useState(new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10));
   const [note, setN] = useState("");
   return (
-    <Card className="space-y-3 ring-2 ring-amber-300">
+    <Card className="space-y-3 ring-2 ring-navy">
       <h2 className="text-lg font-bold">Send the offer</h2>
       {h.result?.note && <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-600"><b>Your interview note:</b> {h.result.note}</p>}
       <div className="grid gap-3 sm:grid-cols-3">
@@ -294,7 +294,7 @@ function OfferForm({ h, expected }: { h: Hiring; expected: number }) {
       </div>
       <input placeholder="Note to candidate (optional)" value={note} onChange={(e) => setN(e.target.value)} className="w-full" />
       <p className="text-xs text-slate-500">Candidate expects {inr(expected)} / month.</p>
-      <Button variant="gold" disabled={!designation || !salary} onClick={() => sendOffer(h.id, { designation, monthlySalary: salary, joiningDate: joining, note: note || undefined })}>Send offer</Button>
+      <Button variant="main" disabled={!designation || !salary} onClick={() => sendOffer(h.id, { designation, monthlySalary: salary, joiningDate: joining, note: note || undefined })}>Send offer</Button>
     </Card>
   );
 }
@@ -322,7 +322,7 @@ function JoinForm({ h }: { h: Hiring }) {
   const monthly = j?.monthlySalary || h.offer?.monthlySalary || 0;
   const fee = joiningFeeAmount(db.joiningFee, monthly);
   return (
-    <Card className="space-y-3 ring-2 ring-amber-300">
+    <Card className="space-y-3 ring-2 ring-navy">
       <h2 className="text-lg font-bold">{j ? "The candidate says they have joined" : "Issue appointment & confirm joining"}</h2>
       {j ? (
         <>
@@ -335,7 +335,7 @@ function JoinForm({ h }: { h: Hiring }) {
       <p className="text-sm text-slate-600">Confirming starts the {REPLACEMENT_DAYS}-day guarantee, adds a verified job to their resume and raises the joining fee: <b>{inr(fee)}</b> ({joiningFeeLabel(db.joiningFee)}).</p>
       <div className="flex flex-wrap gap-2">
         <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Appointment letter ref" />
-        <Button disabled={!ref.trim()} onClick={() => confirmJoined(h.id, ref.trim())}>Confirm joined</Button>
+        <Button variant="main" disabled={!ref.trim()} onClick={() => confirmJoined(h.id, ref.trim())}>Confirm joined</Button>
       </div>
       {j && (
         <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
@@ -381,8 +381,8 @@ function Timeline({ h }: { h: Hiring }) {
       <ol className="mt-4 space-y-3 border-l-2 border-slate-100 pl-4">
         {[...h.events].reverse().map((e, i) => (
           <li key={i} className="relative text-sm">
-            <span className={cx("absolute -left-[1.4rem] top-1 h-2.5 w-2.5 rounded-full", e.by === "company" ? "bg-slate-900" : e.by === "candidate" ? "bg-amber-500" : "bg-slate-300")} />
-            <p className="text-slate-900">{e.text}</p>
+            <span className={cx("absolute -left-[1.4rem] top-1 h-2.5 w-2.5 rounded-full", e.by === "company" ? "bg-navy" : e.by === "candidate" ? "bg-slate-500" : "bg-slate-300")} />
+            <p className="text-navy">{e.text}</p>
             <p className="text-xs text-slate-500">{fmtDateTime(e.at)} · {e.by === "company" ? "Company" : e.by === "candidate" ? "Candidate" : "System"}</p>
           </li>
         ))}
@@ -403,7 +403,7 @@ function Chat({ h, as }: { h: Hiring; as: Side }) {
         {h.messages.length === 0 && <p className="py-6 text-center text-sm text-slate-400">No messages yet.</p>}
         {h.messages.map((m) => (
           <div key={m.id} className={cx("flex", m.from === as ? "justify-end" : "justify-start")}>
-            <div className={cx("max-w-[85%] rounded-2xl px-3 py-2 text-sm", m.from === as ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-900")}>
+            <div className={cx("max-w-[85%] rounded-2xl px-3 py-2 text-sm", m.from === as ? "bg-navy text-white" : "bg-slate-100 text-navy")}>
               <p>{m.text}</p>
               <p className={cx("mt-1 text-[10px]", m.from === as ? "text-slate-400" : "text-slate-500")}>{m.from === "company" ? "Company" : "Candidate"} · {fmtDateTime(m.at)}</p>
             </div>

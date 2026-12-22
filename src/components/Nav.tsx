@@ -99,10 +99,10 @@ function useActive() {
 /** The "Cc" mark: white C + orange c on dark navy, same look as the Instagram logo. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <span aria-hidden className={cx("grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#111827] shadow-sm ring-1 ring-white/10", className)}>
+    <span aria-hidden className={cx("grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-navy shadow-sm ring-1 ring-white/10", className)}>
       <span className="flex items-baseline text-[17px] font-black leading-none tracking-tighter">
         <span className="text-white">{BRAND[0]}</span>
-        <span className="bg-gradient-to-br from-amber-400 to-orange-500 bg-clip-text text-[13px] text-transparent">{BRAND[0].toLowerCase()}</span>
+        <span className="text-[13px] text-brand">{BRAND[0].toLowerCase()}</span>
       </span>
     </span>
   );
@@ -110,7 +110,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900">
+    <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-navy">
       <LogoMark />
       {BRAND}
     </Link>
@@ -128,7 +128,7 @@ export function Nav() {
   const who = r === "candidate" ? me?.contact.fullName : r === "company" ? company?.name : r === "owner" ? "Owner" : undefined;
   const badge = r ? ROLE_LABEL[r] : "";
   const linkCls = (on: boolean) =>
-    cx("whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition lg:px-3.5 lg:py-2", on ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900");
+    cx("whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition lg:px-3.5 lg:py-2", on ? "bg-navy text-white" : "text-slate-600 hover:bg-slate-100 hover:text-navy");
   // A shared resume link (/r/...) shows only the resume: no menu, no bell, no login details.
   if (path.startsWith("/r/")) {
     return (
@@ -155,7 +155,7 @@ export function Nav() {
               {MAIN[r].map((l) => (
                 <Link key={l.href} href={l.href} className={linkCls(active(l.href))}>
                   {l.label}
-                  {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="ml-1.5 rounded-full bg-amber-400 px-1.5 text-xs font-bold text-slate-900">{myShortlist.length}</span>}
+                  {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="ml-1.5 rounded-full bg-slate-200 px-1.5 text-xs font-bold text-navy">{myShortlist.length}</span>}
                 </Link>
               ))}
               <div className="relative">
@@ -165,7 +165,7 @@ export function Nav() {
                     <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
                     <div className="absolute left-0 z-50 mt-2 w-56 rounded-2xl bg-white p-2 shadow-lg ring-1 ring-slate-200" onClick={() => setMoreOpen(false)}>
                       {more.map((l) => (
-                        <Link key={l.href} href={l.href} className={cx("block rounded-xl px-3 py-2 text-sm", active(l.href) ? "bg-slate-100 font-semibold text-slate-900" : "text-slate-700 hover:bg-slate-50")}>{l.label}</Link>
+                        <Link key={l.href} href={l.href} className={cx("block rounded-xl px-3 py-2 text-sm", active(l.href) ? "bg-slate-100 font-semibold text-navy" : "text-slate-700 hover:bg-slate-50")}>{l.label}</Link>
                       ))}
                     </div>
                   </>
@@ -181,13 +181,13 @@ export function Nav() {
             <>
               <Bell />
               <span className="hidden text-right leading-tight lg:block">
-                <span className="block max-w-56 truncate text-sm font-semibold text-slate-900">{who}</span>
+                <span className="block max-w-56 truncate text-sm font-semibold text-navy">{who}</span>
                 <span className="block text-xs text-slate-500">{badge} login</span>
               </span>
               <button onClick={out} className="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-slate-300 hover:bg-slate-50 lg:px-4 lg:py-2">Log out</button>
             </>
           ) : (
-            <Link href="/login" className="rounded-full bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-700">Log in</Link>
+            <Link href="/login" className="rounded-full bg-navy px-5 py-2 text-sm font-semibold text-white hover:bg-navy-light">Log in</Link>
           )}
         </div>
         {/* Phone: logged-in users get the bottom bar, so the top only needs the bell. */}
@@ -202,7 +202,7 @@ export function Nav() {
       {open && !who && (
         <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden" onClick={() => setOpen(false)}>
           {GUEST.map((l) => <Link key={l.href} href={l.href} className="block rounded-lg px-2 py-3 text-slate-700 hover:bg-slate-50">{l.label}</Link>)}
-          <Link href="/login" className="mt-1 block rounded-lg px-2 py-3 font-semibold text-slate-900 hover:bg-slate-50">Log in</Link>
+          <Link href="/login" className="mt-1 block rounded-lg px-2 py-3 font-semibold text-navy hover:bg-slate-50">Log in</Link>
         </div>
       )}
     </header>
@@ -225,29 +225,29 @@ export function BottomBar() {
     await logout();
     router.push(role === "owner" ? "/owner" : "/login");
   };
-  const tab = (on: boolean) => cx("flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-amber-400" : "text-slate-400");
+  const tab = (on: boolean) => cx("flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-white" : "text-slate-400");
 
   return (
     <>
       <div className="h-20 md:hidden" aria-hidden />
       {sheet && (
-        <div className="fixed inset-0 z-50 bg-slate-950/50 md:hidden" onClick={() => setSheet(false)}>
+        <div className="fixed inset-0 z-50 bg-navy/50 md:hidden" onClick={() => setSheet(false)}>
           <div className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-white p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200" />
             <p className="px-3 pb-2 text-sm"><b>{who}</b> <span className="text-slate-500">· {ROLE_LABEL[role]} login</span></p>
             {more.map((l) => (
               <Link key={l.href} href={l.href} onClick={() => setSheet(false)} className={cx("block rounded-xl px-3 py-3 text-base", active(l.href) ? "bg-slate-100 font-semibold" : "text-slate-700")}>{l.label}</Link>
             ))}
-            <button onClick={() => { setSheet(false); out(); }} className="mt-1 block w-full rounded-xl px-3 py-3 text-left text-base font-semibold text-rose-600">Log out</button>
+            <button onClick={() => { setSheet(false); out(); }} className="mt-1 block w-full rounded-xl px-3 py-3 text-left text-base font-semibold text-navy">Log out</button>
           </div>
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-800 bg-[#111827] px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-navy-light bg-navy px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
         {MAIN[role].map((l) => (
           <Link key={l.href} href={l.href} className={cx(tab(active(l.href)), "relative")}>
             <Icon name={l.icon} />
             {l.label}
-            {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="absolute right-[22%] top-1.5 rounded-full bg-amber-400 px-1.5 text-[10px] font-bold text-slate-900">{myShortlist.length}</span>}
+            {l.href === "/employer/shortlist" && myShortlist.length > 0 && <span className="absolute right-[22%] top-1.5 rounded-full bg-white px-1.5 text-[10px] font-bold text-navy">{myShortlist.length}</span>}
           </Link>
         ))}
         <button onClick={() => setSheet(true)} className={tab(moreOn || sheet)}>

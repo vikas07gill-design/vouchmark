@@ -46,14 +46,14 @@ export default function OwnerLogin() {
           <p className="text-sm text-slate-600">Enter the owner passcode.</p>
           <input type="password" autoComplete="current-password" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && code && enter()} className="w-full" placeholder="Passcode" />
           {err && <p className="text-sm text-rose-600">{err}</p>}
-          <Button className="w-full" disabled={!code || busy} onClick={enter}>Enter owner dashboard</Button>
+          <Button variant="main" className="w-full" disabled={!code || busy} onClick={enter}>Enter owner dashboard</Button>
         </>
       ) : (
         <>
-          <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="rounded-xl bg-slate-50 p-3 text-sm text-navy">
             No passcode is set yet, so this private address is the only lock. To add one, set <b>OWNER_PASSCODE</b> in your hosting environment variables.
           </p>
-          <Button className="w-full" disabled={busy} onClick={enter}>Enter owner dashboard</Button>
+          <Button variant="main" className="w-full" disabled={busy} onClick={enter}>Enter owner dashboard</Button>
         </>
       )}
     </Card>

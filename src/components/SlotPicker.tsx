@@ -32,7 +32,7 @@ export function SlotPicker({ candidateId, onBooked }: { candidateId: string; onB
           const dt = new Date(d);
           return (
             <button key={d} onClick={() => { setDay(d); setTime(""); setErr(""); }}
-              className={cx("rounded-lg p-2 text-center ring-1", d === day ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300 hover:bg-slate-50")}>
+              className={cx("rounded-lg p-2 text-center ring-1", d === day ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300 hover:bg-slate-50")}>
               <p className="text-xs">{dt.toLocaleDateString("en-IN", { weekday: "short" })}</p>
               <p className="font-semibold">{dt.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
               <p className={cx("text-[11px]", used >= DAILY_INTERVIEW_CAP ? "text-rose-400" : d === day ? "text-slate-300" : "text-slate-500")}>
@@ -50,7 +50,7 @@ export function SlotPicker({ candidateId, onBooked }: { candidateId: string; onB
             const taken = slotTaken(day, t);
             return (
               <button key={t} disabled={taken} onClick={() => setTime(t)}
-                className={cx("rounded-lg px-3 py-1.5 text-sm ring-1", taken ? "cursor-not-allowed bg-slate-100 text-slate-400 line-through ring-slate-200" : t === time ? "bg-amber-400 font-semibold ring-amber-500" : "bg-white ring-slate-300 hover:bg-slate-50")}>
+                className={cx("rounded-lg px-3 py-1.5 text-sm ring-1", taken ? "cursor-not-allowed bg-slate-100 text-slate-400 line-through ring-slate-200" : t === time ? "bg-navy font-semibold text-white ring-navy" : "bg-white ring-slate-300 hover:bg-slate-50")}>
                 {t}
               </button>
             );
@@ -58,7 +58,7 @@ export function SlotPicker({ candidateId, onBooked }: { candidateId: string; onB
         </div>
       )}
       {err && <p className="text-sm text-rose-600">{err}</p>}
-      <Button disabled={!time || full} onClick={() => {
+      <Button variant="main" disabled={!time || full} onClick={() => {
         const r = bookSlot(candidateId, day, time);
         if (!r.ok) setErr(r.reason ?? "Could not book."); else onBooked?.();
       }}>Confirm interview slot</Button>

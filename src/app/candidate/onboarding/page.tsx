@@ -41,7 +41,7 @@ export default function Onboarding() {
         sub="List yourself for free as an Untested profile, then book a live interview to earn a badge." />
       <ol className="mb-6 flex gap-2 text-sm">
         {["Your details", "Book interview", "Done"].map((s, i) => (
-          <li key={s} className={cx("flex-1 rounded-lg px-3 py-2 font-medium", step === i + 1 ? "bg-slate-900 text-white" : step > i + 1 ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-500")}>
+          <li key={s} className={cx("flex-1 rounded-lg px-3 py-2 font-medium", step === i + 1 ? "bg-navy text-white" : step > i + 1 ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-500")}>
             {i + 1}. {s}
           </li>
         ))}
@@ -50,7 +50,7 @@ export default function Onboarding() {
       {step === 1 && (
         <Card className="space-y-6">
           {me && (
-            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+            <p className="rounded-lg bg-slate-50 p-3 text-sm text-navy">
               You already have a profile on this device. <button className="font-semibold underline" onClick={() => router.push("/candidate/dashboard")}>Go to your dashboard</button>
             </p>
           )}
@@ -91,7 +91,7 @@ export default function Onboarding() {
               <div className="flex flex-wrap gap-2">
                 {[...new Set([...skillsForRole(f.role || "Accountant"), ...f.skills])].map((s) => (
                   <button type="button" key={s} onClick={() => set("skills", f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s])}
-                    className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>
+                    className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>
                     {s}
                   </button>
                 ))}
@@ -100,7 +100,7 @@ export default function Onboarding() {
           </fieldset>
           <div className="flex items-center justify-between">
             <p className="text-xs text-slate-500">You&apos;ll be listed as <b>Untested</b> until your interview.</p>
-            <Button disabled={!valid} onClick={() => {
+            <Button variant="main" disabled={!valid} onClick={() => {
               const { fullName, phone, email, currentEmployer, resumeFile, ...pub } = f;
               const nid = createCandidate({ ...pub, contact: { fullName, phone, email, currentEmployer, resumeFile } });
               if (!nid) return;
@@ -126,7 +126,7 @@ export default function Onboarding() {
           <p className="text-slate-600">Employers can now see your anonymous preview. Your name and contact stay private.</p>
           <p className="text-sm text-slate-600">{pendingImport.peek() ? "Next: check your resume. We have filled in your jobs and education from your PDF." : "Next: build your resume. Fill in education and jobs (or upload your old resume PDF) and attach certificates."}</p>
           <div className="flex justify-center gap-2">
-            <Button onClick={() => router.push("/candidate/resume")}>Build my resume</Button>
+            <Button variant="main" onClick={() => router.push("/candidate/resume")}>Build my resume</Button>
             <Button variant="secondary" onClick={() => router.push("/candidate/dashboard")}>Open dashboard</Button>
           </div>
         </Card>

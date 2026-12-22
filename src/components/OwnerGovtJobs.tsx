@@ -97,7 +97,7 @@ export function OwnerGovtJobs() {
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">{editing ? "Change government job notice" : "Government jobs"}</h2>
-          <Link href="/govt-jobs" target="_blank" className="text-sm font-semibold text-amber-700">Open public page ↗</Link>
+          <Link href="/govt-jobs" target="_blank" className="text-sm font-semibold text-navy">Open public page ↗</Link>
         </div>
         <p className="text-sm text-slate-600">
           Add sarkari job notices from the official notification (department website, employmentnews.gov.in, ncs.gov.in). Everyone can see them on Govt Jobs, even without login.
@@ -107,7 +107,7 @@ export function OwnerGovtJobs() {
           <Button onClick={() => { setOpen(true); setMsg(""); }}>+ Add a notice</Button>
         ) : (
           <>
-            <div className="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+            <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
               <p className="text-sm font-semibold">Fill from the official notice</p>
               <p className="text-xs text-slate-600">Paste the link to the notification PDF or the department&apos;s page. We read it and fill the form; you check and save.</p>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row">
@@ -162,8 +162,8 @@ export function OwnerGovtJobs() {
                 <p className="text-slate-500">{[j.org, j.category, j.state, j.posts ? `${j.posts.toLocaleString("en-IN")} posts` : "", j.lastDate ? `last date ${fmtDate(j.lastDate)}` : "last date not found", j.sourceUrl ? "auto-found" : ""].filter(Boolean).join(" · ")}</p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                {j.draft ? <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-bold text-violet-800">Needs check</span> : <GovtStatusPill j={j} />}
-                <button disabled={busy} className={cx("rounded-full border px-3 py-1 text-xs font-semibold", j.draft ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300")} onClick={() => edit(j)}>{j.draft ? "Check & publish" : "Edit"}</button>
+                {j.draft ? <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-navy">Needs check</span> : <GovtStatusPill j={j} />}
+                <button disabled={busy} className={cx("rounded-full border px-3 py-1 text-xs font-semibold", j.draft ? "border-navy bg-navy text-white" : "border-slate-300")} onClick={() => edit(j)}>{j.draft ? "Check & publish" : "Edit"}</button>
                 <button disabled={busy} className="rounded-full border border-rose-300 px-3 py-1 text-xs font-semibold text-rose-700" onClick={() => { if (window.confirm(`Remove "${j.title}"?`)) send({ remove: j.id }, "Removed."); }}>Remove</button>
               </div>
             </li>

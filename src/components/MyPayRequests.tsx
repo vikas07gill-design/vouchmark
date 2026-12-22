@@ -19,10 +19,10 @@ export function MyPayRequests() {
             <span className="min-w-0 flex-1">{r.description}<span className="block text-xs text-slate-500">{fmtDate(r.createdAt.slice(0, 10))}{r.utr ? ` · UTR ${r.utr}` : ""}{r.status === "rejected" && r.note ? ` · ${r.note}` : ""}</span></span>
             <b>{inr(r.amount)}</b>
             <span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold",
-              r.status === "approved" ? "bg-emerald-100 text-emerald-800" : r.status === "submitted" ? "bg-amber-100 text-amber-800" : r.status === "awaiting" ? "bg-slate-100 text-slate-700" : "bg-rose-100 text-rose-700")}>
+              r.status === "approved" ? "bg-emerald-100 text-emerald-800" : r.status === "submitted" ? "bg-slate-100 text-navy" : r.status === "awaiting" ? "bg-slate-100 text-slate-700" : "bg-rose-100 text-rose-700")}>
               {r.status === "approved" ? "Received" : r.status === "submitted" ? "Being checked" : r.status === "awaiting" ? "UTR not given" : r.status === "failed" ? "Needs a look" : "Not found"}
             </span>
-            {r.status === "awaiting" && <button className="text-xs font-semibold text-amber-700 underline" onClick={() => openPayRequest(r)}>Paid? Enter UTR / Pay</button>}
+            {r.status === "awaiting" && <button className="text-xs font-semibold text-navy underline" onClick={() => openPayRequest(r)}>Paid? Enter UTR / Pay</button>}
           </li>
         ))}
       </ul>

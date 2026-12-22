@@ -15,7 +15,7 @@ export default function Profile() {
     <Screen>
       <H1>{c.contact.fullName}</H1>
       <Muted>{`${c.role} · ${c.city} · ${c.experienceYears} yrs`}</Muted>
-      <Chip text={c.status === "Tested" ? "Verified profile" : "Not verified yet"} tone={c.status === "Tested" ? "good" : "warn"} />
+      <Chip text={c.status === "Tested" ? "Verified profile" : "Not verified yet"} tone={c.status === "Tested" ? "good" : "plain"} />
       <Card>
         <Muted>{`Email: ${c.contact.email}`}</Muted>
         <Muted>{`Mobile: ${c.contact.phone}`}</Muted>

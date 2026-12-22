@@ -30,12 +30,12 @@ export function PhotoCropper({ file, onCancel, onDone }: { file: File; onCancel:
   const save = () => canvas.current?.toBlob((b) => b && onDone(b), "image/webp", 0.82);
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-4">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-navy/60 p-4">
       <div className="grid w-full max-w-2xl gap-6 rounded-3xl bg-white p-6 sm:grid-cols-[240px_1fr]">
         <div className="relative mx-auto">
           <canvas ref={canvas} width={W} height={H} className="h-[320px] w-[240px] rounded-xl ring-1 ring-slate-300" />
           {/* face guide */}
-          <div className="pointer-events-none absolute left-1/2 top-[14%] h-[52%] w-[56%] -translate-x-1/2 rounded-[50%] border-2 border-dashed border-amber-400/80" />
+          <div className="pointer-events-none absolute left-1/2 top-[14%] h-[52%] w-[56%] -translate-x-1/2 rounded-[50%] border-2 border-dashed border-slate-300" />
         </div>
         <div className="space-y-4">
           <div>
@@ -65,7 +65,7 @@ function Slider({ label, min, max, step, v, set }: { label: string; min: number;
   return (
     <div>
       <p className="text-xs font-semibold text-slate-600">{label}</p>
-      <input type="range" min={min} max={max} step={step} value={v} onChange={(e) => set(Number(e.target.value))} className="w-full border-0 p-0 accent-amber-500" />
+      <input type="range" min={min} max={max} step={step} value={v} onChange={(e) => set(Number(e.target.value))} className="w-full border-0 p-0 accent-navy" />
     </div>
   );
 }

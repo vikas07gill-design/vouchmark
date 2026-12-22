@@ -45,7 +45,7 @@ export function OutsideJobs({ city }: { city: string }) {
             {j.snippet && <p className="line-clamp-3 text-sm text-slate-600">{j.snippet}</p>}
             <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
               <span className="text-xs text-slate-500">via {SOURCE_NAME[j.source]}</span>
-              <a href={`/api/outside-jobs/go/${encodeURIComponent(j.id)}`} target="_blank" rel="noopener nofollow" className={cx("rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white")}>Apply on site ↗</a>
+              <a href={`/api/outside-jobs/go/${encodeURIComponent(j.id)}`} target="_blank" rel="noopener nofollow" className={cx("rounded-full bg-brand px-4 py-2 text-sm font-semibold text-navy hover:bg-brand-dark")}>Apply on site ↗</a>
             </div>
           </Card>
         ))}

@@ -23,7 +23,7 @@ export default function ForEmployers() {
   return (
     <div className="space-y-24">
       {/* Hero */}
-      <section className="rounded-2xl bg-[#111827] px-6 py-12 text-white sm:px-12 sm:py-20">
+      <section className="rounded-2xl bg-navy px-6 py-12 text-white sm:px-12 sm:py-20">
         <div className="relative grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Hire accountants who have passed a live test</h1>
@@ -31,11 +31,11 @@ export default function ForEmployers() {
               For companies and CA firms in {AREA}. Every {BRAND} badge comes from a 45-minute live test on real accounts work: GST, TDS, Tally, reconciliations and closing.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/login?as=hire" className="rounded-full bg-amber-400 px-6 py-3 font-semibold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-300">Find verified candidates →</Link>
+              <Link href="/login?as=hire" className="rounded-full bg-brand px-6 py-3 font-semibold text-navy hover:bg-brand-dark">Find verified candidates →</Link>
               <Link href="/jobs" className="rounded-full px-6 py-3 font-semibold text-white ring-1 ring-white/25 hover:bg-white/10">I&apos;m looking for a job</Link>
             </div>
           </div>
-          <div className="rounded-2xl bg-white p-6 text-slate-900">
+          <div className="rounded-2xl bg-white p-6 text-navy">
             <p className="mb-3 text-xs font-semibold text-slate-500">Sample profile</p>
             <div className="flex items-center justify-between">
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">✓ Tested &amp; Verified</span>
@@ -43,9 +43,9 @@ export default function ForEmployers() {
             </div>
             <p className="mt-4 text-lg font-bold">Senior Accountant</p>
             <p className="text-sm text-slate-500">6 yrs · Gurugram · GST, TDS, Tally</p>
-            <div className="mt-4 rounded-2xl bg-emerald-50 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Market standard (reference)</p>
-              <p className="text-2xl font-extrabold text-emerald-900">₹40k – ₹50k <span className="text-sm font-medium">/ month</span></p>
+            <div className="mt-4 rounded-2xl bg-slate-100 p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Market standard (reference)</p>
+              <p className="text-2xl font-extrabold text-navy">₹40k – ₹50k <span className="text-sm font-medium">/ month</span></p>
             </div>
             <div className="mt-4 space-y-2">
               {[["GST filing", 5], ["Tally workflows", 5], ["Communication", 4]].map(([l, v]) => (
@@ -64,7 +64,7 @@ export default function ForEmployers() {
       <section className="!mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[["45 min", "live skill test per candidate"], [`${DAILY_INTERVIEW_CAP}/day`, "interviews, quality over volume"], ["8", "areas scored on every test"], [`${REPLACEMENT_DAYS} days`, "free replacement guarantee"]].map(([n, l]) => (
           <div key={l} className="rounded-2xl bg-white p-5 text-center shadow-sm ring-1 ring-slate-200">
-            <p className="text-2xl font-extrabold text-slate-900">{n}</p>
+            <p className="text-2xl font-extrabold text-navy">{n}</p>
             <p className="mt-1 text-xs text-slate-500">{l}</p>
           </div>
         ))}
@@ -80,7 +80,7 @@ export default function ForEmployers() {
             ["3", "You shortlist and hire", FREE_NOW ? "Search all profiles, open mobile numbers and emails for free. Pay only when someone joins you." : `Browse for ${inr(BROWSE_FEE)}/month, unlock mobile and email for ${inr(UNLOCK_FEE_VERIFIED)} (verified) or ${inr(UNLOCK_FEE_UNVERIFIED)} (unverified), and hire.`],
           ].map(([n, t, d]) => (
             <div key={n} className="rounded-2xl bg-white p-7 ring-1 ring-slate-200">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-100 font-bold text-amber-700">{n}</span>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-slate-100 font-bold text-navy">{n}</span>
               <h3 className="mt-4 text-lg font-bold">{t}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{d}</p>
             </div>
@@ -95,10 +95,10 @@ export default function ForEmployers() {
           <h3 className="mt-4 text-xl font-bold">Self-declared profile</h3>
           <p className="mt-2 text-sm text-slate-600">Role, years, city, claimed skills and expected salary. Not checked in a live interview yet. Unlock mobile and email {FREE_NOW ? "free" : <>for {inr(UNLOCK_FEE_UNVERIFIED)}</>}, open {UNLOCK_DAYS} days.</p>
         </div>
-        <div className="rounded-2xl bg-emerald-700 p-8 text-white">
+        <div className="rounded-2xl bg-navy p-8 text-white">
           <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">✓ Tested &amp; Verified</span>
           <h3 className="mt-4 text-xl font-bold">Badge, scores and market salary standard</h3>
-          <p className="mt-2 text-sm text-emerald-50">Scored on 8 areas by a live evaluator, with notes on what they can do on their own. Unlock mobile and email {FREE_NOW ? "free" : <>for {inr(UNLOCK_FEE_VERIFIED)}</>}, open {UNLOCK_DAYS} days.</p>
+          <p className="mt-2 text-sm text-slate-300">Scored on 8 areas by a live evaluator, with notes on what they can do on their own. Unlock mobile and email {FREE_NOW ? "free" : <>for {inr(UNLOCK_FEE_VERIFIED)}</>}, open {UNLOCK_DAYS} days.</p>
         </div>
       </section>
 
@@ -120,7 +120,7 @@ export default function ForEmployers() {
           ]).map(([n, u, d]) => (
             <div key={u} className="rounded-2xl bg-white p-7 ring-1 ring-slate-200">
               <p className="text-3xl font-extrabold">{n}</p>
-              <p className="text-sm font-semibold text-amber-700">{u}</p>
+              <p className="text-sm font-semibold text-navy">{u}</p>
               <p className="mt-3 text-sm text-slate-600">{d}</p>
             </div>
           ))}
@@ -144,7 +144,7 @@ export default function ForEmployers() {
           ))}
         </div>
         <p className="mt-6 text-center text-sm text-slate-500">
-          Want an estimate by role and experience? <Link href="/salary" className="font-semibold text-slate-900 underline">Open the Salary Guide</Link>
+          Want an estimate by role and experience? <Link href="/salary" className="font-semibold text-navy underline">Open the Salary Guide</Link>
         </p>
       </section>
 
@@ -164,16 +164,16 @@ export default function ForEmployers() {
       </section>
 
       {/* Roadmap + CTA */}
-      <section className="rounded-2xl bg-amber-400 px-6 py-12 text-center sm:px-12">
-        <h2 className="text-3xl font-extrabold text-slate-950">Need to hire this month?</h2>
-        <p className="mx-auto mt-3 max-w-xl text-slate-900/80">Tell us the role and budget. We&apos;ll match tested candidates or prioritise testing the right ones.</p>
+      <section className="rounded-2xl bg-navy px-6 py-12 text-center sm:px-12">
+        <h2 className="text-3xl font-extrabold text-white">Need to hire this month?</h2>
+        <p className="mx-auto mt-3 max-w-xl text-slate-300">Tell us the role and budget. We&apos;ll match tested candidates or prioritise testing the right ones.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/employer/post" className="rounded-full bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800">Post a job for free</Link>
-          <Link href="/login?as=hire" className="rounded-full bg-white/80 px-6 py-3 font-semibold text-slate-950 hover:bg-white">Browse talent</Link>
+          <Link href="/employer/post" className="rounded-full bg-brand px-6 py-3 font-semibold text-navy hover:bg-brand-dark">Post a job for free</Link>
+          <Link href="/login?as=hire" className="rounded-full px-6 py-3 font-semibold text-white ring-1 ring-white/25 hover:bg-white/10">Browse talent</Link>
         </div>
         <div className="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-2">
           {OPEN_ROLES.slice(0, 8).map((r) => (
-            <span key={r} className="rounded-full bg-slate-950 px-3 py-1 text-xs font-semibold text-white">{r}</span>
+            <span key={r} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white">{r}</span>
           ))}
         </div>
       </section>
@@ -184,7 +184,7 @@ export default function ForEmployers() {
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div className="text-center">
-      <p className="text-xs font-bold uppercase tracking-widest text-amber-600">{eyebrow}</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-navy">{eyebrow}</p>
       <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h2>
     </div>
   );

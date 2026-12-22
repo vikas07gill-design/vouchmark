@@ -7,11 +7,11 @@ import { Card, cx } from "./ui";
 
 const PAGE = 20;
 
-/** Status pill: green open, amber closing soon (with days left), blue starts soon, grey closed. */
+/** Status pill: green open, red closing soon (with days left), grey starts soon or closed. */
 export function GovtStatusPill({ j, className }: { j: GovtJob; className?: string }) {
   const st = govtStatus(j);
   const left = daysLeft(j.lastDate);
-  const tone: Record<GovtStatus, string> = { open: "bg-emerald-100 text-emerald-800", closing: "bg-amber-100 text-amber-900", upcoming: "bg-sky-100 text-sky-800", closed: "bg-slate-200 text-slate-600" };
+  const tone: Record<GovtStatus, string> = { open: "bg-emerald-100 text-emerald-800", closing: "bg-rose-100 text-rose-700", upcoming: "bg-slate-100 text-navy", closed: "bg-slate-200 text-slate-600" };
   const text = st === "closing" ? (left === 0 ? "Last day today" : `${left} day${left === 1 ? "" : "s"} left`) : st === "upcoming" ? `Starts ${fmtDate(j.startDate)}` : STATUS_LABEL[st];
   return <span className={cx("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold", tone[st], className)}>{text}</span>;
 }
@@ -63,13 +63,13 @@ export function GovtJobsList({ jobs }: { jobs: GovtJob[] }) {
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">{j.category}</span>
                 <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">{j.state}</span>
                 {j.posts > 0 && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700">{j.posts.toLocaleString("en-IN")} posts</span>}
-                {j.featured && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900">★ Featured</span>}
+                {j.featured && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-navy">★ Featured</span>}
               </div>
               {j.qualification && <p className="line-clamp-2 text-sm text-slate-600"><b className="text-slate-800">Qualification:</b> {j.qualification}</p>}
               <p className="text-sm"><b>Last date:</b> {fmtDate(j.lastDate)}</p>
               <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                <Link href={`/govt-jobs/${govtSlug(j)}`} className="text-sm font-semibold text-amber-700">Full details →</Link>
-                {st !== "closed" && <a href={j.applyUrl} target="_blank" rel="noopener nofollow" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Apply on official site ↗</a>}
+                <Link href={`/govt-jobs/${govtSlug(j)}`} className="text-sm font-semibold text-navy">Full details →</Link>
+                {st !== "closed" && <a href={j.applyUrl} target="_blank" rel="noopener nofollow" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-navy hover:bg-brand-dark">Apply on official site ↗</a>}
               </div>
             </Card>
           );
@@ -84,4 +84,4 @@ export function GovtJobsList({ jobs }: { jobs: GovtJob[] }) {
   );
 }
 
-const chip = (on: boolean) => cx("min-h-11 shrink-0 md:min-h-9 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-slate-900 !bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700");
+const chip = (on: boolean) => cx("min-h-11 shrink-0 md:min-h-9 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-navy !bg-navy text-white" : "border-slate-300 bg-white text-slate-700");

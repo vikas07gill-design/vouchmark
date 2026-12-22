@@ -14,16 +14,16 @@ export default function Posts() {
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <Err msg={error} />
-      {co && !co.approved ? <Card><Chip text="Awaiting approval" tone="warn" /><Muted>Our team checks new employers. You can post jobs once approved.</Muted></Card> : null}
+      {co && !co.approved ? <Card><Chip text="Awaiting approval" tone="strong" /><Muted>Our team checks new employers. You can post jobs once approved.</Muted></Card> : null}
       {posts.map((r) => (
         <Card key={r.id}>
           <H2>{r.role}</H2>
           <Muted>{`${r.city} · ${r.openings} opening${r.openings === 1 ? "" : "s"} · posted ${ago(r.createdAt)}`}</Muted>
-          <Chip text={`${count(r.id)} applicant${count(r.id) === 1 ? "" : "s"}`} tone={count(r.id) ? "good" : "plain"} />
+          <Chip text={`${count(r.id)} applicant${count(r.id) === 1 ? "" : "s"}`} tone={count(r.id) ? "strong" : "plain"} />
         </Card>
       ))}
       {!posts.length ? <Empty text="No job posts yet." /> : null}
-      <Button title="Post a job on the website" kind="ghost" onPress={() => Linking.openURL(`${API_URL}/employer/post`)} />
+      <Button title="Post a job on the website" onPress={() => Linking.openURL(`${API_URL}/employer/post`)} />
     </Screen>
   );
 }

@@ -33,7 +33,7 @@ export default function BillingAndUnlocks() {
       <HeroCard>
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">{company.name}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">{company.name}</p>
             <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Billing</h1>
             <p className="mt-1 text-sm text-slate-300">
               {companyAccess === "pending" && "Awaiting approval. We check your GST details first, usually within one working day."}
@@ -69,7 +69,7 @@ export default function BillingAndUnlocks() {
       </Fold>
 
       <Fold title="Open unlocks" note={`${active.length}`} open={active.length > 0}>
-        <Link href="/talent" className="text-sm font-semibold text-orange-600">Find more profiles →</Link>
+        <Link href="/talent" className="text-sm font-semibold text-navy">Find more profiles →</Link>
         {active.length === 0 ? <p className="mt-3 text-sm text-slate-500">No open unlocks.</p> : (
           <ul className="mt-3 space-y-2">
             {active.map(({ s, end, c }) => (
@@ -115,10 +115,10 @@ export default function BillingAndUnlocks() {
                   <td className="py-2 pr-3 font-semibold">{inr(p.amount)}{p.couponCode && <span className="block text-xs font-normal text-emerald-700">{inr(p.discount ?? 0)} off with {p.couponCode}</span>}</td>
                   <td className="py-2 pr-3">{fmtDate(p.raisedAt)}</td>
                   <td className="py-2 pr-3">{fmtDate(p.dueDate)}</td>
-                  <td className="py-2 pr-3">{p.paidAt ? <span className="text-emerald-700">Paid {fmtDate(p.paidAt)}</span> : late > 0 ? <span className="font-semibold text-rose-700">{late} days overdue</span> : <span className="text-amber-700">Due</span>}</td>
+                  <td className="py-2 pr-3">{p.paidAt ? <span className="text-emerald-700">Paid {fmtDate(p.paidAt)}</span> : late > 0 ? <span className="font-semibold text-rose-700">{late} days overdue</span> : <span className="text-navy">Due</span>}</td>
                   <td className="py-2"><div className="flex flex-wrap gap-3">
                     <Link href={`/invoice/${p.id}`} className="font-semibold underline">GST invoice</Link>
-                    {!p.paidAt && db.upiPay && <button className="font-semibold text-amber-700 underline" onClick={() => payInvoice(p.id)}>{pendingPay("payInvoice", [p.id]) ? "Paid? Enter UTR" : "Pay by UPI"}</button>}
+                    {!p.paidAt && db.upiPay && <button className="font-semibold text-navy underline" onClick={() => payInvoice(p.id)}>{pendingPay("payInvoice", [p.id]) ? "Paid? Enter UTR" : "Pay by UPI"}</button>}
                   </div></td>
                 </tr>
               );
@@ -147,7 +147,7 @@ function BuyPlan({ renew }: { renew: boolean }) {
   const plusGst = db.gst?.company === "exclusive" ? " + GST" : "";
   return (
     <div className="mt-4 space-y-2">
-      <Button variant="gold" disabled={busy} onClick={buy}>{open ? "Payment pending · Enter UTR" : renew ? `Add ${BROWSE_DAYS} more days · ${inr(BROWSE_FEE)}${plusGst}` : `Buy plan · ${inr(BROWSE_FEE)}${plusGst}`}</Button>
+      <Button variant="main" disabled={busy} onClick={buy}>{open ? "Payment pending · Enter UTR" : renew ? `Add ${BROWSE_DAYS} more days · ${inr(BROWSE_FEE)}${plusGst}` : `Buy plan · ${inr(BROWSE_FEE)}${plusGst}`}</Button>
       <p className="text-xs text-slate-400">Have a coupon code? Enter it at checkout.</p>
       {msg && <p className="text-sm text-emerald-400">{msg}</p>}
     </div>

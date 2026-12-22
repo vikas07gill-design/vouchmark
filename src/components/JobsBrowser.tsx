@@ -56,7 +56,7 @@ export function JobsBrowser() {
                   <p className="text-sm text-slate-500">{r.city} · {r.openings} opening{r.openings > 1 ? "s" : ""}</p>
                   <PostedAgo date={r.createdAt} className="mt-1.5" />
                 </div>
-                <span className={cx("rounded-full px-3 py-1 text-sm font-bold", score >= 80 ? "bg-emerald-100 text-emerald-800" : score >= 50 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600")}>{score}% match</span>
+                <span className={cx("rounded-full px-3 py-1 text-sm font-bold", score >= 80 ? "bg-emerald-100 text-emerald-800" : score >= 50 ? "bg-slate-200 text-navy" : "bg-slate-100 text-slate-600")}>{score}% match</span>
               </div>
               <p className="text-lg font-semibold">{SALARY_SLABS.find((s) => s.id === r.slabId)?.label}</p>
               <div className="flex flex-wrap gap-1.5">{r.skills.map((s) => <SkillTag key={s} on={me.skills.includes(s)}>{s}</SkillTag>)}</div>
@@ -70,7 +70,7 @@ export function JobsBrowser() {
                 {app ? (
                   <Link href={`/candidate/hiring/${app.id}`} className="flex items-center gap-2 text-sm font-semibold">Applied · <StagePill stage={app.stage} /> →</Link>
                 ) : (
-                  <Button variant="gold" onClick={() => { const id = applyToJob(r.id); if (id) router.push(`/candidate/hiring/${id}`); }}>Apply with my resume</Button>
+                  <Button variant="main" onClick={() => { const id = applyToJob(r.id); if (id) router.push(`/candidate/hiring/${id}`); }}>Apply with my resume</Button>
                 )}
               </div>
             </Card>
@@ -78,9 +78,9 @@ export function JobsBrowser() {
         })}
       </div>
       {jobs.length === 0 && <Card className="text-center text-slate-500">No jobs match these filters yet.</Card>}
-      <Link href="/govt-jobs" className="flex items-center justify-between gap-3 rounded-3xl bg-slate-900 p-5 text-white">
+      <Link href="/govt-jobs" className="flex items-center justify-between gap-3 rounded-3xl bg-navy p-5 text-white">
         <span><b className="block text-lg">Government jobs</b><span className="text-sm text-slate-300">Sarkari naukri notices with last dates and official apply links</span></span>
-        <span className="shrink-0 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950">See all →</span>
+        <span className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-semibold text-navy">See all →</span>
       </Link>
       <OutsideJobs city={city} />
     </div>
@@ -88,4 +88,4 @@ export function JobsBrowser() {
 }
 
 /** A filter chip (select or button). Dark when a filter is on. */
-const chip = (on: boolean) => cx("min-h-11 shrink-0 md:min-h-9 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-slate-900 !bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700");
+const chip = (on: boolean) => cx("min-h-11 shrink-0 md:min-h-9 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-navy !bg-navy text-white" : "border-slate-300 bg-white text-slate-700");
