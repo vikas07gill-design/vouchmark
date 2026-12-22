@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { salaryVerifiedOf, type PublicCandidate } from "@/lib/privacy";
-import { slabById, unlockFeeFor, UNLOCK_DAYS } from "@/lib/config";
+import { slabById, unlockFeeFor, UNLOCK_DAYS, FREE_NOW } from "@/lib/config";
 import { inr } from "@/lib/format";
 import { Button, Card, Lock, SkillTag, StatusPill, TierBadge, cx } from "./ui";
 
@@ -48,7 +48,7 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
         {c.contact ? (
           <span className="text-slate-800">{c.contact.fullName} · {c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</span>
         ) : (
-          <span>Mobile &amp; email hidden · unlock for {inr(unlockFeeFor(c.status))} ({UNLOCK_DAYS} days)</span>
+          <span>Mobile &amp; email hidden · unlock {FREE_NOW ? "free" : <>for {inr(unlockFeeFor(c.status))}</>} ({UNLOCK_DAYS} days)</span>
         )}
       </div>
       {!tested && (

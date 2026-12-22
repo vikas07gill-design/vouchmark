@@ -4,7 +4,7 @@
 import type { Candidate, Company, CourseId, DbState, Enrollment, Evaluation, GapItem, Hiring, InterviewSlot, JoinClaim, Offer, Payment, Requirement, Role, Seminar, ShortlistEntry } from "./types";
 import { isIdDoc } from "./types";
 import { mailsFor, maskContacts } from "./hiring";
-import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, couponDiscount, couponFor, couponLabel, normCode, taxRuleFor, withTax, type CouponFor, type PlanCoupon, type TaxSetting, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, JOB_LIVE_DAYS, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
+import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, couponDiscount, couponFor, couponLabel, normCode, taxRuleFor, withTax, type CouponFor, type PlanCoupon, type TaxSetting, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, FREE_NOW, JOB_LIVE_DAYS, sessionFee, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
 import { digits10 } from "./format";
 import { candidateIssues, companyIssues, fillTemplate, type Target } from "./profileCheck";
 
@@ -154,19 +154,21 @@ const str = (v: unknown, max = 500) => (typeof v === "string" ? v.slice(0, max) 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
 export type Access = "active" | "pending" | "none" | "expired";
-/** active = browsing plan running; pending = awaiting approval; none = approved, no plan bought yet; expired = plan ended. */
+/** Is a browsing plan running today? */
+export const planRunning = (co: Company | undefined, today: string) => !!co?.subscription && co.subscription.end >= today;
+
+/** active = browsing plan running, or browsing is free (FREE_NOW); pending = awaiting approval; none = approved, no plan bought yet; expired = plan ended. */
 export function companyAccess(co: Company | undefined, today: string): Access | undefined {
   if (!co) return undefined;
   if (!co.approved) return "pending";
-  if (!co.subscription) return "none";
-  return co.subscription.end < today ? "expired" : "active";
+  if (FREE_NOW || planRunning(co, today)) return "active";
+  return co.subscription ? "expired" : "none";
 }
 
 /** Is this job post open to job seekers? Posting is free once approved; a plan keeps posts up past JOB_LIVE_DAYS. */
 export function jobLive(r: Requirement, co: Company | undefined, today: string) {
-  const access = companyAccess(co, today);
-  if (!access || access === "pending") return false;
-  return access === "active" || addDays(r.createdAt, JOB_LIVE_DAYS) > today;
+  if (!co?.approved) return false;
+  return planRunning(co, today) || addDays(r.createdAt, JOB_LIVE_DAYS) > today;
 }
 
 /** May this company pay to open a person's contact? Anyone with a plan, or without one for people who applied to its own job. */
@@ -236,8 +238,8 @@ function openCard(d: DbState, x: Ctx, candidateId: string, companyId: string, ex
   const shortlist = has
     ? d.shortlist.map((s) => (s === has ? { ...s, ...open } : s))
     : [...d.shortlist, { companyId, candidateId, addedAt: x.today, ...open }];
-  const pr = priceOf(d, x, { companyId }, fee, "unlock", coupon);
-  const payments = [{ ...pay(x, companyId, "Unlock", pr.amount, `${renewing ? "Renewed unlock" : "Unlock"} (${tag}, ${UNLOCK_DAYS} days): ${c.contact.fullName} (${c.id.toUpperCase()})${codeNote(pr.cp)}`, true), ...pr.extra }, ...d.payments];
+  const pr = priceOf(d, x, { companyId }, fee, "unlock", fee > 0 ? coupon : undefined);
+  const payments = fee === 0 ? d.payments : [{ ...pay(x, companyId, "Unlock", pr.amount, `${renewing ? "Renewed unlock" : "Unlock"} (${tag}, ${UNLOCK_DAYS} days): ${c.contact.fullName} (${c.id.toUpperCase()})${codeNote(pr.cp)}`, true), ...pr.extra }, ...d.payments];
   let hirings = d.hirings;
   const h0 = existing ?? d.hirings.find((h) => h.candidateId === candidateId && h.companyId === companyId);
   if (h0 && h0.stage !== "Applied") {
@@ -422,6 +424,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     case "buyPlan": {
       const co = needCompany();
       if (!co.approved) deny("Your company is awaiting approval. You can buy the plan once it's approved.");
+      if (FREE_NOW) deny("Searching profiles and opening contacts is free right now, so you don't need a plan.");
       const pr = priceOf(d, x, { companyId: co.id }, BROWSE_FEE, "plan", a[0]);
       const { cp, amount } = pr;
       const sub = co.subscription;
@@ -696,7 +699,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const me = needMe();
       const sm = d.seminars.find((s) => s.id === a[0]) ?? deny("Session not found.");
       const isIn = sm.registered.includes(me.id);
-      if (!isIn && sm.price > 0) deny("Register for this session first.");
+      if (!isIn && sessionFee(sm) > 0) deny("Register for this session first.");
       if (!isIn && sm.registered.length >= sm.seats) deny("This session is full.");
       if (!sm.link) deny("The joining link isn't added yet. Please check again shortly.");
       let nd: DbState = {
@@ -732,12 +735,12 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const sm = d.seminars.find((s) => s.id === a[0]) ?? deny("Seminar not found.");
       const isIn = sm.registered.includes(me.id);
       if (!isIn && sm.registered.length >= sm.seats) deny("This seminar is full.");
-      const pr = priceOf(d, x, { candidateId: me.id }, sm.price, "seminar", !isIn && sm.price > 0 ? a[1] : undefined);
+      const pr = priceOf(d, x, { candidateId: me.id }, sessionFee(sm), "seminar", !isIn && sessionFee(sm) > 0 ? a[1] : undefined);
       return {
         db: {
           ...d,
           seminars: d.seminars.map((s) => (s.id === sm.id ? { ...s, registered: isIn ? s.registered.filter((y) => y !== me.id) : [...s.registered, me.id] } : s)),
-          payments: !isIn && sm.price > 0 ? [{ ...pay(x, "", "Seminar fee", pr.amount, `Seminar: ${sm.title} (${me.contact.fullName})${codeNote(pr.cp)}`, true), candidateId: me.id, ...pr.extra }, ...d.payments] : d.payments,
+          payments: !isIn && sessionFee(sm) > 0 ? [{ ...pay(x, "", "Seminar fee", pr.amount, `Seminar: ${sm.title} (${me.contact.fullName})${codeNote(pr.cp)}`, true), candidateId: me.id, ...pr.extra }, ...d.payments] : d.payments,
         },
       };
     }

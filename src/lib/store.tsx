@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Seminar } from "./types";
 import type { Candidate, Company, CourseId, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Requirement, Role, ShortlistEntry } from "./types";
 import { applyAction, canUnlock, companyAccess, Denied, makeCtx, unlockActive, unlockEnd, type Access, type ActionName, type Actions } from "./engine";
-import { DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, type JoiningFee, type MoneyOffer, type PlanCoupon, type TaxSetting } from "./config";
+import { DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, FREE_NOW, type JoiningFee, type MoneyOffer, type PlanCoupon, type TaxSetting } from "./config";
 import { todayISO } from "./format";
 import type { View } from "./view";
 import type { PayRequest } from "./types";
@@ -180,7 +180,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [paying, setPaying] = useState<{ request: PayRequest; upi: { upiId: string; payee: string }; resumed?: boolean }>();
   /** The open request for the same thing (same item; any coupon code), so a customer who paid but closed the window isn't asked to pay again. */
   const pendingFor = useCallback((name: ActionName | "payInvoice", args: unknown[]) =>
-    (latest.current.payRequests ?? []).find((r) => r.status === "awaiting" && r.name === name && args.every((a, i) => JSON.stringify(r.args[i]) === JSON.stringify(a))), []);
+    (FREE_NOW && name !== "payInvoice" ? [] : latest.current.payRequests ?? []).find((r) => r.status === "awaiting" && r.name === name && args.every((a, i) => JSON.stringify(r.args[i]) === JSON.stringify(a))), []);
   /** Pay for something now (args carry the coupon code last, if any). */
   const payNow = useCallback(async (name: ActionName | "payInvoice", args: unknown[]): Promise<PayResult> => {
     if (latest.current.upiPay) {
@@ -255,7 +255,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       unlock: (id) => { void pay("unlock", [id]); },
       payInvoice: (pid) => pay("payInvoice", [pid]),
       openPayRequest: (r) => { if (db.upiPay) setPaying({ request: r, upi: db.upiPay, resumed: true }); },
-      pendingPay: (name, args) => (db.upiPay ? (db.payRequests ?? []).find((r) => r.status === "awaiting" && r.name === name && args.every((a, i) => JSON.stringify(r.args[i]) === JSON.stringify(a))) : undefined),
+      pendingPay: (name, args) => (db.upiPay && !(FREE_NOW && name !== "payInvoice") ? (db.payRequests ?? []).find((r) => r.status === "awaiting" && r.name === name && args.every((a, i) => JSON.stringify(r.args[i]) === JSON.stringify(a))) : undefined),
       setUpiPay: async (u) => { const r = await withView(post("/api/admin/settings", { upiPay: u })); return r.ok ? undefined : r.error; },
       addPayRef: async (id, utr, invoice) => { const r = await withView(post("/api/admin/pay-requests", invoice ? { invoiceId: id, utr } : { id, utr })); return r.ok ? undefined : r.error ?? "Something went wrong."; },
       decidePayRequest: async (id, approve, note) => { const r = await withView(post("/api/admin/pay-requests", { id, approve, note })); return r.ok ? undefined : r.error ?? "Something went wrong."; },

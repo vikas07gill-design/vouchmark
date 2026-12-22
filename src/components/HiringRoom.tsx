@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { HIRING_FLOW, type Hiring, type InterviewMode } from "@/lib/types";
-import { REPLACEMENT_DAYS, joiningFeeAmount, joiningFeeLabel, unlockFeeFor } from "@/lib/config";
+import { REPLACEMENT_DAYS, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, FREE_NOW } from "@/lib/config";
 import { IJoinedForm, JoinSteps } from "./JoinTracker";
 import { DocChip } from "./Docs";
 import { fmtDateTime, fmtSlot, nextAction, STAGE_STYLE } from "@/lib/hiring";
@@ -131,7 +131,7 @@ function Actions({ h, as }: { h: Hiring; as: Side }) {
         <Card className="space-y-3 ring-2 ring-amber-300">
           <h2 className="text-lg font-bold">New application</h2>
           <p className="text-sm text-slate-600">
-            {me.contact.fullName} applied to your job. Accepting opens their phone, email and verified documents, and moves them to interview scheduling. You pay only the unlock fee ({inr(unlockFeeFor(me.status))}); no plan is needed.
+            {me.contact.fullName} applied to your job. Accepting opens their phone, email and verified documents, and moves them to interview scheduling. {FREE_NOW ? "Accepting is free right now; a joining fee applies only if they join you." : `You pay only the unlock fee (${inr(unlockFeeFor(me.status))}); no plan is needed.`}
           </p>
           <div className="flex gap-2">
             <Button variant="gold" disabled={s.role === "company" && s.companyAccess === "pending"} onClick={() => s.acceptApplication(h.id)}>{s.pendingPay("acceptApplication", [h.id]) ? "Payment pending · Enter UTR" : "Accept & unlock"}</Button>

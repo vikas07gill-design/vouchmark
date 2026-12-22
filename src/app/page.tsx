@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { JobSearch } from "@/components/GuestJobs";
 import { PublicJobCard } from "@/components/PublicJobCard";
-import { BRAND, BROWSE_FEE, UNLOCK_FEE_VERIFIED } from "@/lib/config";
+import { BRAND, BROWSE_FEE, UNLOCK_FEE_VERIFIED, FREE_NOW } from "@/lib/config";
 import { AREA } from "@/lib/focus";
 import { inr } from "@/lib/format";
 import { SCORE_LABELS } from "@/lib/types";
@@ -60,8 +60,8 @@ export default async function Home() {
         ]} />
         <Steps title="If you are hiring" cta="Hire accountants" href="/login?as=hire" steps={[
           ["Register your company", "We check your GST details, usually within one working day."],
-          ["Post jobs for free", `Or browse every tested profile yourself for ${inr(BROWSE_FEE)} a month.`],
-          ["Unlock and hire", `Open a tested person's mobile number and email for ${inr(UNLOCK_FEE_VERIFIED)}.`],
+          ["Post jobs for free", FREE_NOW ? "Or search every tested profile yourself. That is free too." : `Or browse every tested profile yourself for ${inr(BROWSE_FEE)} a month.`],
+          ["Unlock and hire", FREE_NOW ? "Open a person's mobile number and email, free. You pay a joining fee only when someone joins you." : `Open a tested person's mobile number and email for ${inr(UNLOCK_FEE_VERIFIED)}.`],
         ]} />
       </section>
 

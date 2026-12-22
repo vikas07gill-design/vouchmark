@@ -16,7 +16,7 @@ import { OwnerUpiPayments } from "@/components/OwnerUpiPayments";
 import { OwnerTax } from "@/components/OwnerTax";
 import { OwnerOutsideJobs } from "@/components/OwnerOutsideJobs";
 import { OwnerGovtJobs } from "@/components/OwnerGovtJobs";
-import { COUPON_VALUE, type JoiningFee } from "@/lib/config";
+import { COUPON_VALUE, type JoiningFee, FREE_NOW } from "@/lib/config";
 import { sameBuyer } from "@/lib/engine";
 
 type Tab = "Overview" | "Profiles" | "Payments" | "Subscriptions" | "Coupons" | "Hiring" | "Companies" | "Job seekers" | "Settings" | "Outside jobs" | "Govt jobs";
@@ -62,7 +62,7 @@ export default function OwnerDashboard() {
   const thisMonth = paid.filter((p) => p.paidAt!.startsWith(month)).reduce((a, p) => a + p.amount, 0);
   const allTime = paid.reduce((a, p) => a + p.amount, 0);
   const pendingSum = pending.reduce((a, p) => a + p.amount, 0);
-  const subs = db.companies.filter((c) => c.subscription).map((c) => ({ c, sub: c.subscription!, left: days(today, c.subscription!.end) }));
+  const subs = db.companies.filter((c) => !FREE_NOW && c.subscription).map((c) => ({ c, sub: c.subscription!, left: days(today, c.subscription!.end) }));
   const activeSubs = subs.filter((x) => x.left >= 0);
   const expiring = subs.filter((x) => x.left >= 0 && x.left <= 7);
   const expired = subs.filter((x) => x.left < 0);
@@ -281,7 +281,7 @@ export default function OwnerDashboard() {
               return (
                 <tr key={c.id}>
                   <Td b>{c.name}</Td>
-                  <Td>{sub?.plan ?? (c.approved ? "No plan" : "Awaiting approval")}</Td>
+                  <Td>{sub?.plan ?? (c.approved ? (FREE_NOW ? "Free access" : "No plan") : "Awaiting approval")}</Td>
                   <Td>{sub ? inr(sub.amount) : "—"}{sub?.coupon && <span className="block text-xs text-emerald-700">code {sub.coupon}</span>}</Td>
                   <Td>{sub ? fmtDate(sub.start) : "—"}</Td>
                   <Td>{sub ? fmtDate(sub.end) : "—"}</Td>
@@ -467,7 +467,7 @@ function JoiningFeeSetting() {
       {f.mode === "pct"
         ? <input type="number" step={0.01} className="w-24 text-xs" value={f.pct} onChange={(e) => setF({ ...f, pct: Number(e.target.value) })} />
         : <input type="number" step={500} className="w-32 text-xs" value={f.fixed} onChange={(e) => setF({ ...f, fixed: Number(e.target.value) })} />}
-      <span className="text-xs text-slate-500">{f.mode === "pct" ? "% (8.33% ≈ one month's salary)" : "₹ per joining"}</span>
+      <span className="text-xs text-slate-500">{f.mode === "pct" ? "% (5% = 60% of one month's salary)" : "₹ per joining"}</span>
       <button onClick={save} className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Save</button>
       <span className="text-xs text-slate-500">Each candidate gets a {inr(COUPON_VALUE)} movie or food coupon out of it once the fee is settled.</span>
       {msg && <span className="text-xs text-slate-600">{msg}</span>}

@@ -1,5 +1,5 @@
 "use client";
-import { BRAND, BROWSE_FEE } from "@/lib/config";
+import { BRAND, BROWSE_FEE, FREE_NOW } from "@/lib/config";
 import { inr, todayISO } from "@/lib/format";
 import { OVERDUE_PAUSE_DAYS, overdueDays } from "@/lib/engine";
 import Link from "next/link";
@@ -64,7 +64,7 @@ export function RoleGate({ children }: { children: React.ReactNode }) {
       {role === "company" && companyAccess && companyAccess !== "active" && (
         <div className="mb-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
           {companyAccess === "pending" ? (
-            <><b>Your company account is awaiting approval.</b> You can post jobs for free as soon as our team verifies your GST details.</>
+            <><b>Your company account is awaiting approval.</b> {FREE_NOW ? "You can post jobs, search profiles and open contacts for free" : "You can post jobs for free"} as soon as our team verifies your GST details.</>
           ) : companyAccess === "none" ? (
             <><b>Posting jobs is free.</b> To search all profiles yourself, start the {inr(BROWSE_FEE)}/month browsing plan. <Link href="/employer/billing-and-unlocks" className="font-semibold underline">Start plan</Link></>
           ) : (

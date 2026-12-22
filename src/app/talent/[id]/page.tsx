@@ -3,14 +3,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { salaryVerifiedOf, toPublic } from "@/lib/privacy";
-import { courseById, slabById } from "@/lib/config";
+import { courseById, slabById, FREE_NOW, unlockFeeFor } from "@/lib/config";
 import { scoreLabels, type ScoreKey } from "@/lib/types";
 import { isFinanceRole } from "@/lib/roles";
-import { fmtDate, inr } from "@/lib/format";
+import { fmtDate, inr, priceTag } from "@/lib/format";
 import { useState } from "react";
 import { Button, Card, Lock, ScoreBar, SkillTag, StatusPill, TierBadge } from "@/components/ui";
 import { UnlockDialog, UnverifiedNote } from "@/components/UnlockDialog";
-import { unlockFeeFor } from "@/lib/config";
 
 export default function Profile() {
   const { id } = useParams<{ id: string }>();
@@ -76,7 +75,7 @@ export default function Profile() {
             <div className="mt-5 space-y-2">
               {role === "company" && !c.contact && (
                 <Button className="w-full" variant="gold" disabled={!canUnlock(c.id)} onClick={() => setPaying(true)}>
-                  {unlockUntil(c.id) ? "Unlock again" : "Unlock mobile & email"} · {inr(unlockFeeFor(c.status))}
+                  {unlockUntil(c.id) ? "Unlock again" : "Unlock mobile & email"} · {priceTag(unlockFeeFor(c.status))}
                 </Button>
               )}
               {role === "company" && <Button className="w-full" variant={shortlisted ? "secondary" : "primary"} onClick={() => toggleShortlist(c.id)}>{shortlisted ? "✓ In your shortlist" : "Add to shortlist"}</Button>}
@@ -94,7 +93,7 @@ export default function Profile() {
                 <p>{c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</p><p>{c.contact.email}</p><p className="text-slate-500">{c.contact.currentEmployer}</p>
                 {unlockUntil(c.id) && <p className="pt-1 text-xs text-slate-500">Open until {fmtDate(unlockUntil(c.id)!)}</p>}
               </div>
-            ) : <p className="mt-2 text-sm text-slate-500">Mobile number and email are hidden. Unlock for {inr(unlockFeeFor(c.status))} to see them for 30 days{unlockUntil(c.id) ? ` (your last unlock ended ${fmtDate(unlockUntil(c.id)!)})` : ""}.</p>}
+            ) : <p className="mt-2 text-sm text-slate-500">Mobile number and email are hidden. Unlock {FREE_NOW ? "free" : <>for {inr(unlockFeeFor(c.status))}</>} to see them for 30 days{unlockUntil(c.id) ? ` (your last unlock ended ${fmtDate(unlockUntil(c.id)!)})` : ""}.</p>}
           </Card>
         </aside>
       </div>

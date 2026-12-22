@@ -4,7 +4,7 @@ import { useStore } from "@/lib/store";
 import { toPublic } from "@/lib/privacy";
 import { BADGE_TIERS, type BadgeTier, type Skill } from "@/lib/types";
 import Link from "next/link";
-import { BROWSE_FEE, SALARY_SLABS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED } from "@/lib/config";
+import { BROWSE_FEE, SALARY_SLABS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, FREE_NOW } from "@/lib/config";
 import { inr } from "@/lib/format";
 import { CandidateCard } from "@/components/CandidateCard";
 import { Card, PageHeader, cx } from "@/components/ui";
@@ -54,12 +54,12 @@ export default function TalentPage() {
   return (
     <div>
       <PageHeader eyebrow="Accounts and finance" title="Find tested accountants"
-        sub={`Verified profiles show a badge, the market salary standard and evaluator notes. Unverified profiles show self-declared skills. Mobile and email stay hidden until you unlock: ${inr(UNLOCK_FEE_VERIFIED)} verified, ${inr(UNLOCK_FEE_UNVERIFIED)} unverified, open for 30 days.`} />
+        sub={`Verified profiles show a badge, the market salary standard and evaluator notes. Unverified profiles show self-declared skills. Mobile and email stay hidden until you unlock${FREE_NOW ? ", which is free right now. Each unlock stays open for 30 days." : `: ${inr(UNLOCK_FEE_VERIFIED)} verified, ${inr(UNLOCK_FEE_UNVERIFIED)} unverified, open for 30 days.`}`} />
       {role === "company" && companyAccess !== "active" && (
         <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 border-amber-300 bg-amber-50">
           <p className="text-sm text-amber-900">
             {companyAccess === "pending"
-              ? <>Your company is awaiting approval. Once approved, start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all profiles.</>
+              ? <>Your company is awaiting approval. Once approved, {FREE_NOW ? "you can see all profiles for free." : <>start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all profiles.</>}</>
               : <>Start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all verified and unverified profiles. Below are only people already in your shortlist or hiring board.</>}
           </p>
           {companyAccess !== "pending" && <Link href="/employer/billing-and-unlocks" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Start plan</Link>}

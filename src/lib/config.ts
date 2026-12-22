@@ -5,6 +5,12 @@ export const BRAND = "CareerChinta";
 export const DOMAIN = "careerchinta.com";
 export const DAILY_INTERVIEW_CAP = 5;
 
+/**
+ * Free for now (the owner's decision, 22 December 2026): the browsing plan, contact unlocks, courses
+ * and live sessions cost nothing. Only the joining fee is charged. Set to false to bring back the prices below.
+ */
+export const FREE_NOW: boolean = true;
+
 // ---------- Employer pricing (payments are recorded as paid until Razorpay is live) ----------
 /** Browsing plan: see all profiles (contacts masked). */
 export const BROWSE_FEE = 1000; // ₹ per month
@@ -15,11 +21,11 @@ export const JOB_LIVE_DAYS = 30;
 export const UNLOCK_FEE_VERIFIED = 299;
 export const UNLOCK_FEE_UNVERIFIED = 99;
 export const UNLOCK_DAYS = 30;
-export const unlockFeeFor = (status: string) => (status === "Tested" ? UNLOCK_FEE_VERIFIED : UNLOCK_FEE_UNVERIFIED);
+export const unlockFeeFor = (status: string) => FREE_NOW ? 0 : (status === "Tested" ? UNLOCK_FEE_VERIFIED : UNLOCK_FEE_UNVERIFIED);
 
 /** Company joining fee when a candidate joins through the platform. The owner can change it on the owner dashboard. */
 export type JoiningFee = { mode: "pct" | "fixed"; pct: number; fixed: number };
-export const DEFAULT_JOINING_FEE: JoiningFee = { mode: "pct", pct: 8.33, fixed: 25000 }; // 8.33% of annual CTC ≈ 1 month salary
+export const DEFAULT_JOINING_FEE: JoiningFee = { mode: "pct", pct: 5, fixed: 25000 }; // 5% of annual CTC = 60% of one month's salary
 export const joiningFeeAmount = (f: JoiningFee, monthlySalary: number) =>
   f.mode === "fixed" ? Math.max(0, Math.round(f.fixed)) : Math.max(0, Math.round((monthlySalary * 12 * f.pct) / 100));
 export const joiningFeeLabel = (f: JoiningFee) => (f.mode === "fixed" ? `a fixed ₹${f.fixed.toLocaleString("en-IN")}` : `${f.pct}% of annual CTC`);
@@ -42,7 +48,7 @@ export const SALARY_SLABS: SalarySlab[] = [
 export const slabById = (id?: string) => SALARY_SLABS.find((s) => s.id === id);
 
 // Prices are demo values until pricing is decided.
-export const COURSES: Course[] = [
+const COURSE_LIST: Course[] = [
   { id: "gst", title: "GST Filing in Practice", hours: 8, covers: "GSTR-1, GSTR-3B, 2B matching, ITC reversals", price: 999, format: "Live batch", trainer: `${BRAND} team`,
     lessons: ["GST basics and registration", "GSTR-1: outward supplies", "GSTR-3B and payment", "GSTR-2B matching and ITC", "ITC reversals and notices", "Practice: one month end to end"] },
   { id: "tds", title: "TDS Returns End to End", hours: 6, covers: "24Q/26Q, challans, TRACES, correction returns", price: 799, format: "Live batch", trainer: `${BRAND} team`,
@@ -56,6 +62,9 @@ export const COURSES: Course[] = [
   { id: "recon", title: "Reconciliations Bootcamp", hours: 4, covers: "Bank, vendor, customer and GST reconciliations", price: 499, format: "Self-paced", trainer: `${BRAND} team`,
     lessons: ["Bank reconciliation", "Vendor and customer ledgers", "GST reconciliation", "Practice set"] },
 ];
+export const COURSES: Course[] = FREE_NOW ? COURSE_LIST.map((c) => ({ ...c, price: 0 })) : COURSE_LIST;
+/** What a live session costs today. */
+export const sessionFee = (s: { price: number }) => (FREE_NOW ? 0 : s.price);
 export const courseById = (id: string) => COURSES.find((c) => c.id === id)!;
 
 export const OWNER = { name: "Owner", title: `${BRAND} admin` };

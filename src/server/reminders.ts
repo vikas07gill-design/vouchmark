@@ -1,6 +1,6 @@
 // Daily email reminders: 7, 3 and 1 days before a due date, and on the day.
 // Runs at most once a day, started by the first visit of the day (no cron needed on Hostinger).
-import { BRAND, DOMAIN } from "@/lib/config";
+import { BRAND, DOMAIN, FREE_NOW } from "@/lib/config";
 import { addDays, unlockEnd } from "@/lib/engine";
 import { todayISO } from "@/lib/format";
 import { sendMail } from "./auth";
@@ -24,7 +24,7 @@ export async function runDailyReminders(today = todayISO()) {
 
     for (const co of d.companies.filter((c) => c.approved && c.email)) {
       const sub = co.subscription;
-      if (sub && (sub.amount > 0 || sub.coupon)) { // free months from a 100% coupon get reminders too
+      if (!FREE_NOW && sub && (sub.amount > 0 || sub.coupon)) { // free months from a 100% coupon get reminders too
         const n = inDays(today, sub.end);
         if (WHEN.includes(n)) mails.push({ to: co.email, subject: `Your ${BRAND} browsing plan ends ${when(n)}`, text: `Hello ${co.contactName || co.name},\n\nYour browsing plan ends on ${sub.end}. Renew on the Billing page to keep browsing and unlocking profiles:\n${link}/employer/billing-and-unlocks\n\n${BRAND}` });
       }

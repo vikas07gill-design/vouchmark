@@ -3,7 +3,7 @@ import type { Candidate, Company, CourseId, CourseMedia, DbState, PayRequest, Re
 import { companyAccess, jobLive, unlockActive } from "./engine";
 import { companyCanSeeDoc, maskNotes, maskResumeForCompany, maskResumeText, salaryVerifiedOf } from "./privacy";
 import { jobOpen } from "./focus";
-import type { JoiningFee, MoneyOffer, PlanCoupon, TaxSetting } from "./config";
+import { sessionFee, type JoiningFee, type MoneyOffer, type PlanCoupon, type TaxSetting } from "./config";
 
 export type DemoAccount = { role: "candidate" | "company"; id: string; title: string; sub: string };
 export type Market = Pick<Candidate, "role" | "city" | "experienceYears" | "skills" | "status"> & { evaluation?: Pick<NonNullable<Candidate["evaluation"]>, "tier" | "slabId"> };
@@ -102,7 +102,7 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
     // Contacts show only while an unlock is open (30 days) or after a hire.
     const unlocked = new Set(shortlist.filter((x) => unlockActive(x, today)).map((x) => x.candidateId));
     const applied = new Set(hirings.map((h) => h.candidateId));
-    // Browsing the directory needs an active ₹1,000/month plan. Without one, only people already
+    // Browsing the directory needs an active ₹1,000/month plan (or FREE_NOW). Without one, only people already
     // in this company's shortlist or hiring cards are sent.
     const browsing = companyAccess(co, today) === "active";
     const known = new Set([...shortlist.map((x) => x.candidateId), ...applied]);
@@ -146,11 +146,12 @@ function seminarFor(sm: Seminar, meId?: string): Seminar {
   const isIn = !!meId && sm.registered.includes(meId);
   return {
     ...sm,
+    price: sessionFee(sm),
     registered: sm.registered.map((r) => (r === meId ? r : "-")),
     attended: (sm.attended ?? []).filter((r) => r === meId),
     link: isIn ? sm.link : sm.link ? "hidden" : undefined,
     // A paid session's recording is for the people who registered.
-    recording: sm.price === 0 || isIn ? sm.recording : undefined,
+    recording: sessionFee(sm) === 0 || isIn ? sm.recording : undefined,
   };
 }
 

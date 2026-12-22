@@ -8,7 +8,7 @@ import { StagePill } from "@/components/HiringRoom";
 import { Card, cx } from "@/components/ui";
 import { DoNext, Fold, GlassStat, Tile, HeroCard } from "@/components/depth";
 import { inr, todayISO } from "@/lib/format";
-import { BROWSE_FEE } from "@/lib/config";
+import { BROWSE_FEE, FREE_NOW } from "@/lib/config";
 
 const COLUMNS: { title: string; stages: HiringStage[] }[] = [
   { title: "Applications", stages: ["Applied"] },
@@ -37,7 +37,7 @@ export default function HiringBoard() {
     : myJobs.length === 0 ? { text: "Post your first job. It is free.", cta: "Post job", href: "/employer/post" }
     : companyAccess !== "active" ? { text: `Start the ${inr(BROWSE_FEE)}/month plan to see every profile`, cta: "Start plan", href: "/employer/billing-and-unlocks" }
     : myShortlist.length === 0 ? { text: "Shortlist a few verified candidates to compare them", cta: "Find talent", href: "/talent" }
-    : planDays <= 7 ? { text: `Your plan ends in ${planDays} day${planDays === 1 ? "" : "s"}. Renew to keep browsing.`, cta: "Renew", href: "/employer/billing-and-unlocks" }
+    : !FREE_NOW && planDays <= 7 ? { text: `Your plan ends in ${planDays} day${planDays === 1 ? "" : "s"}. Renew to keep browsing.`, cta: "Renew", href: "/employer/billing-and-unlocks" }
     : { text: "Unlock a shortlisted profile to start a hiring card", cta: "Shortlist", href: "/employer/shortlist" };
 
   return (
@@ -59,7 +59,7 @@ export default function HiringBoard() {
           <Tile href="/talent" icon="search" label="Find talent" />
           <Tile href="/employer/post" icon="plus" n={myJobs.length} label="Post a job" />
           <Tile href="/employer/shortlist" icon="star" n={myShortlist.length} label="Shortlist" />
-          <Tile href="/employer/billing-and-unlocks" icon="card" label={companyAccess === "active" ? `Plan · ${planDays} days left` : "Billing"} />
+          <Tile href="/employer/billing-and-unlocks" icon="card" label={FREE_NOW ? "Unlocks & billing" : companyAccess === "active" ? `Plan · ${planDays} days left` : "Billing"} />
         </div>
       )}
 
