@@ -59,7 +59,8 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
     if (took.current) return;
     took.current = true;
     const p = pendingImport.take();
-    if (p) { fill(p); setFromSignup(true); }
+    // Like iimjobs: after an upload at sign-up the resume is done, so open the finished preview.
+    if (p) { fill(p); setFromSignup(true); setStep(STEPS.length - 1); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // A resume that is already prepared opens on its preview, with edit buttons for each part.
@@ -321,7 +322,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
           </>}
 
           {/* Back / next: sticky at the bottom of a phone screen */}
-          <div className="fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-slate-200 bg-white/95 p-3 backdrop-blur xl:static xl:border-0 xl:bg-transparent xl:p-0">
+          <div className="fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] md:bottom-0 z-30 max-xl:!m-0 flex gap-3 border-t border-slate-200 bg-white/95 p-3 backdrop-blur xl:static xl:border-0 xl:bg-transparent xl:p-0">
             <Button variant="secondary" className="flex-1 xl:flex-none" disabled={step === 0} onClick={() => go(step - 1)}>← Back</Button>
             {step < STEPS.length - 1
               ? <Button className="flex-1 xl:flex-none" onClick={() => go(step + 1)}>Next: {STEPS[step + 1].short} →</Button>

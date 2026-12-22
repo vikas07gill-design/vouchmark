@@ -12,6 +12,19 @@ export const pendingImport = {
   clear: () => { try { sessionStorage.removeItem(PENDING_KEY); } catch {} },
 };
 
+/** Sends a resume PDF to be read (it is not stored) and returns what was found. Throws a friendly message. */
+export async function readResumePdf(f: File): Promise<ParsedResume> {
+  if (f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) throw new Error("Please choose a PDF file. If your resume is in Word, save it as PDF first.");
+  const fd = new FormData();
+  fd.append("file", f);
+  const res = await fetch("/api/resume/parse", { method: "POST", body: fd }).catch(() => undefined);
+  const out = (await res?.json().catch(() => ({}))) as { ok?: boolean; parsed?: ParsedResume; error?: string } | undefined;
+  if (!out?.ok || !out.parsed) throw new Error(out?.error ?? "Something went wrong. Please try again.");
+  const p = out.parsed;
+  if (!p.jobs.length && !p.education.length && !p.summary && !p.fullName) throw new Error("We could not find resume details in this PDF. Please fill them in by hand.");
+  return p;
+}
+
 /** "Upload your old resume PDF" box. Sends the PDF to be read (it is not stored) and shows what was found. */
 export function ResumeImport({ onApply, applyLabel = "Fill my resume", compact }: { onApply: (p: ParsedResume) => void; applyLabel?: string; compact?: boolean }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -22,22 +35,10 @@ export function ResumeImport({ onApply, applyLabel = "Fill my resume", compact }
 
   const read = async (f: File) => {
     setErr(""); setFound(undefined); setDone(false);
-    if (f.type !== "application/pdf" && !/\.pdf$/i.test(f.name)) { setErr("Please choose a PDF file. If your resume is in Word, save it as PDF first."); return; }
     setBusy(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", f);
-      const res = await fetch("/api/resume/parse", { method: "POST", body: fd });
-      const out = (await res.json().catch(() => ({}))) as { ok?: boolean; parsed?: ParsedResume; error?: string };
-      if (!out.ok || !out.parsed) throw new Error(out.error ?? "Something went wrong. Please try again.");
-      const p = out.parsed;
-      if (!p.jobs.length && !p.education.length && !p.summary && !p.fullName) throw new Error("We could not find resume details in this PDF. Please fill them in by hand.");
-      setFound(p);
-    } catch (x) {
-      setErr((x as Error).message);
-    } finally {
-      setBusy(false);
-    }
+    try { setFound(await readResumePdf(f)); }
+    catch (x) { setErr((x as Error).message); }
+    finally { setBusy(false); }
   };
 
   return (
