@@ -79,7 +79,7 @@ export default function Shortlist() {
                   </Link>
                 )}
                 {s.status === "Hired" && (
-                  <p className="rounded-xl bg-slate-900 p-3 text-sm text-white">🎉 Hired. {REPLACEMENT_DAYS}-day free replacement guarantee is active.</p>
+                  <p className="rounded-xl bg-slate-900 p-3 text-sm text-white">Hired. {REPLACEMENT_DAYS}-day free replacement guarantee is active.</p>
                 )}
               </Card>
             );

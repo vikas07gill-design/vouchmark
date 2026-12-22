@@ -80,7 +80,7 @@ export default function Terms() {
       </S>
 
       <S n={10} title="Law and disputes">
-        <p>These terms are governed by the laws of India. Please write to us first so we can try to resolve any problem. If it is not resolved within 30 days, the courts at <L k="city" /> have exclusive jurisdiction.</p>
+        <p>These terms are governed by the laws of India. Please write to us first so we can try to resolve any problem. If it is not resolved within 30 days, {LEGAL.city ? <>the courts at <L k="city" /> have exclusive jurisdiction.</> : <>the dispute goes to the courts in India that have jurisdiction under law.</>}</p>
       </S>
 
       <S n={11} title="Changes and contact">

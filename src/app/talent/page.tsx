@@ -9,6 +9,7 @@ import { inr } from "@/lib/format";
 import { CandidateCard } from "@/components/CandidateCard";
 import { Card, PageHeader, cx } from "@/components/ui";
 import { ROLE_GROUPS, roleGroupOf } from "@/lib/roles";
+import { OPEN_FIELDS, roleOpen } from "@/lib/focus";
 
 
 export default function TalentPage() {
@@ -18,14 +19,14 @@ export default function TalentPage() {
   const [slab, setSlab] = useState<string>("");
   const [skills, setSkills] = useState<Skill[]>([]);
   const [city, setCity] = useState("");
-  const [field, setField] = useState("");
+  const [field, setField] = useState(OPEN_FIELDS[0]);
   const [requested, setRequested] = useState<string[]>([]);
   const [showFilters, setShowFilters] = useState(false);
 
   const list = useMemo(() => {
     return db.candidates
       .filter((c) => (view === "tested" ? c.status === "Tested" : true))
-      .filter((c) => !field || roleGroupOf(c.role) === field)
+      .filter((c) => !field || (field === OPEN_FIELDS[0] ? roleOpen(c.role) : roleGroupOf(c.role) === field))
       .filter((c) => !tiers.length || (c.evaluation && tiers.includes(c.evaluation.tier)))
       .filter((c) => {
         if (!slab) return true;
@@ -48,11 +49,11 @@ export default function TalentPage() {
 
   const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const testedCount = db.candidates.filter((c) => c.status === "Tested").length;
-  const activeFilters = tiers.length + skills.length + (slab ? 1 : 0) + (city ? 1 : 0) + (field ? 1 : 0);
+  const activeFilters = tiers.length + skills.length + (slab ? 1 : 0) + (city ? 1 : 0) + (field !== OPEN_FIELDS[0] ? 1 : 0);
 
   return (
     <div>
-      <PageHeader eyebrow="Talent directory · All jobs" title="Find verified candidates"
+      <PageHeader eyebrow="Accounts and finance" title="Find tested accountants"
         sub={`Verified profiles show a badge, the market salary standard and evaluator notes. Unverified profiles show self-declared skills. Mobile and email stay hidden until you unlock: ${inr(UNLOCK_FEE_VERIFIED)} verified, ${inr(UNLOCK_FEE_UNVERIFIED)} unverified, open for 30 days.`} />
       {role === "company" && companyAccess !== "active" && (
         <Card className="mb-6 flex flex-wrap items-center justify-between gap-3 border-amber-300 bg-amber-50">
@@ -61,7 +62,7 @@ export default function TalentPage() {
               ? <>Your company is awaiting approval. Once approved, start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all profiles.</>
               : <>Start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all verified and unverified profiles. Below are only people already in your shortlist or hiring board.</>}
           </p>
-          {companyAccess !== "pending" && <Link href="/employer/billing-and-unlocks" className="press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Start plan</Link>}
+          {companyAccess !== "pending" && <Link href="/employer/billing-and-unlocks" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Start plan</Link>}
         </Card>
       )}
       {/* Phone: one row with Verified/All and a Filters button that opens the filter list */}

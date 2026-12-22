@@ -1,15 +1,95 @@
-"use client";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useStore } from "@/lib/store";
-import { homeFor } from "@/components/RoleGate";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { JobSearch } from "@/components/GuestJobs";
+import { PublicJobCard } from "@/components/PublicJobCard";
+import { BRAND, BROWSE_FEE, UNLOCK_FEE_VERIFIED } from "@/lib/config";
+import { AREA } from "@/lib/focus";
+import { inr } from "@/lib/format";
+import { SCORE_LABELS } from "@/lib/types";
+import { currentSession } from "@/server/auth";
+import { publicJobs } from "@/server/publicJobs";
 
-// Entry point: logged-in users go to their portal, everyone else to the login screen.
-export default function Root() {
-  const { ready, role } = useStore();
-  const router = useRouter();
-  useEffect(() => {
-    if (ready) router.replace(role ? homeFor(role) : "/login");
-  }, [ready, role, router]);
-  return null;
+export const metadata: Metadata = {
+  title: `${BRAND} · Accounts and finance jobs in ${AREA}`,
+  description: `Find accountant, GST, TDS, audit and finance jobs in ${AREA}, or hire accountants who have passed a live skill test.`,
+};
+
+const HOME = { candidate: "/candidate/dashboard", company: "/employer/hiring", owner: "/admin" } as const;
+
+/** Homepage for visitors. Logged-in people go straight to their own portal. */
+export default async function Home() {
+  const role = (await currentSession())?.role;
+  if (role) redirect(HOME[role]);
+  const jobs = (await publicJobs().catch(() => [])).slice(0, 6);
+
+  return (
+    <div className="space-y-16 sm:space-y-20">
+      <section className="rounded-2xl bg-[#111827] px-5 py-10 text-white sm:px-12 sm:py-16">
+        <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Accounts and finance jobs in {AREA}</h1>
+        <p className="mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">Show employers what you can do, not just what your resume says. Take a live skill test, earn a badge and apply for free.</p>
+        <div className="mt-8 max-w-3xl"><JobSearch /></div>
+        <p className="mt-5 text-sm text-slate-300">
+          Hiring? <Link href="/login?as=hire" className="font-semibold text-amber-400 underline underline-offset-4">Find tested accountants</Link>
+        </p>
+      </section>
+
+      <section>
+        <div className="mb-5 flex items-end justify-between gap-3">
+          <h2 className="text-2xl font-bold tracking-tight">Latest jobs</h2>
+          {jobs.length > 0 && <Link href="/jobs" className="text-sm font-semibold underline underline-offset-4">See all jobs</Link>}
+        </div>
+        {jobs.length > 0 ? (
+          <div className="grid gap-4 md:grid-cols-2">{jobs.map((j) => <PublicJobCard key={j.id} j={j} />)}</div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6">
+            <div>
+              <p className="font-semibold">No open jobs right now</p>
+              <p className="mt-1 text-sm text-slate-600">Create a free profile so employers can find you when they start hiring.</p>
+            </div>
+            <Link href="/login" className="rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-700">Create free profile</Link>
+          </div>
+        )}
+      </section>
+
+      <section className="grid gap-10 md:grid-cols-2">
+        <Steps title="If you are looking for a job" cta="Create free profile" href="/login" steps={[
+          ["Make your profile", "Upload your old resume PDF and we fill in the details."],
+          ["Take the skill test", "A 45-minute live interview on real accounts work. It is free."],
+          ["Apply and get found", "Your phone number and email stay hidden until an employer unlocks them."],
+        ]} />
+        <Steps title="If you are hiring" cta="Hire accountants" href="/login?as=hire" steps={[
+          ["Register your company", "We check your GST details before you can see any profile."],
+          ["See scores, not claims", `Browse badges and test scores for ${inr(BROWSE_FEE)} a month.`],
+          ["Unlock and hire", `Get the mobile number and email of a tested person for ${inr(UNLOCK_FEE_VERIFIED)}.`],
+        ]} />
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-10">
+        <h2 className="text-2xl font-bold tracking-tight">What the skill test covers</h2>
+        <p className="mt-2 max-w-2xl text-slate-600">An evaluator watches the person do the work on a video call and scores each area out of 5.</p>
+        <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+          {Object.values(SCORE_LABELS).map((l) => <li key={l} className="border-l-2 border-amber-400 pl-3 text-sm font-medium">{l}</li>)}
+        </ul>
+        <Link href="/about" className="mt-6 inline-block text-sm font-semibold underline underline-offset-4">How testing and pricing work</Link>
+      </section>
+    </div>
+  );
+}
+
+function Steps({ title, steps, cta, href }: { title: string; steps: [string, string][]; cta: string; href: string }) {
+  return (
+    <div>
+      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+      <ol className="mt-5 space-y-5">
+        {steps.map(([t, d], i) => (
+          <li key={t} className="flex gap-4">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-900 text-sm font-bold text-white">{i + 1}</span>
+            <div><p className="font-semibold">{t}</p><p className="mt-0.5 text-sm text-slate-600">{d}</p></div>
+          </li>
+        ))}
+      </ol>
+      <Link href={href} className="mt-6 inline-block rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-700">{cta}</Link>
+    </div>
+  );
 }

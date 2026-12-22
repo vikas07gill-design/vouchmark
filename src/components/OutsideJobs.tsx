@@ -45,14 +45,14 @@ export function OutsideJobs({ city }: { city: string }) {
             {j.snippet && <p className="line-clamp-3 text-sm text-slate-600">{j.snippet}</p>}
             <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
               <span className="text-xs text-slate-500">via {SOURCE_NAME[j.source]}</span>
-              <a href={`/api/outside-jobs/go/${encodeURIComponent(j.id)}`} target="_blank" rel="noopener nofollow" className={cx("press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white")}>Apply on site ↗</a>
+              <a href={`/api/outside-jobs/go/${encodeURIComponent(j.id)}`} target="_blank" rel="noopener nofollow" className={cx("rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white")}>Apply on site ↗</a>
             </div>
           </Card>
         ))}
       </div>
       {list.length === 0 && <Card className="text-center text-sm text-slate-500">No outside jobs match this search.</Card>}
       {list.length > shown && (
-        <div className="text-center"><button className="press rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold" onClick={() => setShown(shown + PAGE)}>Show more ({list.length - shown} left)</button></div>
+        <div className="text-center"><button className="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-semibold" onClick={() => setShown(shown + PAGE)}>Show more ({list.length - shown} left)</button></div>
       )}
       <p className="text-center text-xs text-slate-400">
         {sources.includes("adzuna") && <a href="https://www.adzuna.in" target="_blank" rel="noopener" className="underline">Jobs by Adzuna</a>}

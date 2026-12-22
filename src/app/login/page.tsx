@@ -8,7 +8,6 @@ import { BRAND } from "@/lib/config";
 import { homeFor } from "@/components/RoleGate";
 import { LogoMark } from "@/components/Nav";
 import { cx } from "@/components/ui";
-import { JourneyStory } from "@/components/JourneyStory";
 
 type Side = "job" | "hire";
 const digits = (s: string) => s.replace(/\D/g, "").slice(-10);
@@ -67,11 +66,9 @@ export default function Login() {
 
   return (
     <>
-    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-xl ring-1 ring-slate-200 lg:grid-cols-[1fr_1.1fr]">
+    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 lg:grid-cols-[1fr_1.1fr]">
       {/* Brand panel */}
-      <div className="relative hidden overflow-hidden bg-slate-950 p-10 text-white lg:block">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-amber-500/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-orange-600/20 blur-3xl" />
+      <div className="relative hidden overflow-hidden bg-[#111827] p-10 text-white lg:block">
         <div className="relative flex h-full flex-col">
           <p className="flex items-center gap-2 text-lg font-extrabold">
             <LogoMark />{BRAND}
@@ -81,13 +78,13 @@ export default function Login() {
           </h1>
           <ul className="mt-8 space-y-4 text-sm text-slate-300">
             {(side === "job"
-              ? ["Free profile and a resume link you can share anywhere", "Skill badge and your market salary standard", "Interviews, offers and joining tracked in one place"]
+              ? ["Free profile and a resume link you can share anywhere", "Free live skill test and a badge employers can check", "Interviews, offers and joining tracked in one place"]
               : ["Skill-tested candidates with their expected in-hand salary", "Contacts stay private until you choose to unlock", "Interviews, offers and joining tracked in one place"]
             ).map((t) => (
               <li key={t} className="flex gap-3"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/20 text-xs text-emerald-300">✓</span>{t}</li>
             ))}
           </ul>
-          <p className="mt-auto pt-10 text-xs text-slate-500">For every kind of job: sales, IT, support, operations, HR, accounts and more.</p>
+          <p className="mt-auto pt-10 text-xs text-slate-500">Accounts and finance jobs in Delhi NCR.</p>
         </div>
       </div>
 
@@ -97,10 +94,10 @@ export default function Login() {
         <p className="mt-1 text-sm text-slate-500">Log in or create an account in seconds.</p>
 
         <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
-          {([["job", "🔍", "Find a job"], ["hire", "🏢", "Hire people"]] as const).map(([k, icon, label]) => (
+          {([["job", "Find a job"], ["hire", "Hire people"]] as const).map(([k, label]) => (
             <button key={k} onClick={() => { setSide(k); setMsg(""); }}
               className={cx("rounded-xl px-4 py-3 text-sm font-bold transition", side === k ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800")}>
-              <span className="mr-1.5">{icon}</span>{label}
+              {label}
             </button>
           ))}
         </div>
@@ -169,7 +166,6 @@ export default function Login() {
         </p>
       </div>
     </div>
-    <JourneyStory />
     </>
   );
 }

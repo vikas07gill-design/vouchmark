@@ -7,7 +7,8 @@ import type { Skill } from "@/lib/types";
 import { Button, Card, Lock, PageHeader, cx } from "@/components/ui";
 import { SlotPicker } from "@/components/SlotPicker";
 import { ResumeImport, pendingImport } from "@/components/ResumeImport";
-import { ROLES, skillsForRole } from "@/lib/roles";
+import { skillsForRole } from "@/lib/roles";
+import { NCR_CITIES, OPEN_ROLES } from "@/lib/focus";
 
 
 export default function Onboarding() {
@@ -61,7 +62,7 @@ export default function Onboarding() {
                 phone: verified || x.phone ? x.phone : p.phone,
                 email: vEmail || x.email ? x.email : p.email,
                 city: x.city || p.city,
-                role: p.role && ROLES.includes(p.role) ? p.role : x.role,
+                role: p.role && OPEN_ROLES.includes(p.role) ? p.role : x.role,
                 experienceYears: p.experienceYears ?? x.experienceYears,
                 skills: [...new Set([...x.skills, ...p.skills])],
               }));
@@ -82,13 +83,13 @@ export default function Onboarding() {
             <legend className="mb-2 font-semibold">Public profile (visible to employers)</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Role"><select value={f.role} onChange={(e) => set("role", e.target.value)}><option value="" disabled>Pick your role</option><RoleOptions current={f.role} /></select></Field>
-              <Field label="City"><input value={f.city} onChange={(e) => set("city", e.target.value)} /></Field>
+              <Field label="City"><input list="ncr" value={f.city} onChange={(e) => set("city", e.target.value)} /><datalist id="ncr">{NCR_CITIES.map((c) => <option key={c} value={c} />)}</datalist></Field>
               <Field label="Years of experience"><input type="number" min={0} max={40} value={f.experienceYears} onChange={(e) => set("experienceYears", Number(e.target.value))} /></Field>
               <Field label="Expected in-hand salary (₹ / month)"><input type="number" step={1000} min={0} value={f.expectedSalary} onChange={(e) => set("expectedSalary", Number(e.target.value))} /></Field>
             </div>
             <Field label="Skills you have (pick your role first)">
               <div className="flex flex-wrap gap-2">
-                {[...new Set([...skillsForRole(f.role), ...f.skills])].map((s) => (
+                {[...new Set([...skillsForRole(f.role || "Accountant"), ...f.skills])].map((s) => (
                   <button type="button" key={s} onClick={() => set("skills", f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s])}
                     className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>
                     {s}

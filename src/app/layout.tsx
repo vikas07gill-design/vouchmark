@@ -16,8 +16,8 @@ const inter = Inter({ subsets: ["latin"] });
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `${BRAND} · Jobs for Everyone, Verified Candidates, Transparent Salaries`,
-  description: "Find jobs and hire skill-tested people in sales, IT, customer support, operations, HR, accounts and more. Every badge comes with the market salary standard for reference.",
+  title: `${BRAND} · Accounts and finance jobs in Delhi NCR`,
+  description: "Find accounts and finance jobs in Delhi NCR, or hire accountants who have passed a live skill test.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

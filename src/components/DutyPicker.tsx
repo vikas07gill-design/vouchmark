@@ -29,7 +29,7 @@ export function DutyPicker({ title, value, onChange, max = 12 }: { title: string
           return (
             <button key={g.id} type="button" onClick={() => setOpen(g.id)}
               className={cx("shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ring-1", g.id === group?.id ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-700 ring-slate-200")}>
-              {g.icon} {g.label}{n > 0 && <span className="ml-1 press rounded-full bg-amber-400 [--press:#b45309] px-1.5 text-slate-950">{n}</span>}
+              {g.icon} {g.label}{n > 0 && <span className="ml-1 rounded-full bg-amber-400 px-1.5 text-slate-950">{n}</span>}
             </button>
           );
         })}

@@ -112,7 +112,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
         <Section n={3} title="Skills">
           {r?.competencies && r.competencies.length > 0 && (
             <div className="mb-3 flex flex-wrap gap-2">
-              {r.competencies.map((x) => <span key={x} className="press rounded-full bg-slate-900 px-3 py-1 text-sm font-medium text-white">{x}</span>)}
+              {r.competencies.map((x) => <span key={x} className="rounded-full bg-slate-900 px-3 py-1 text-sm font-medium text-white">{x}</span>)}
             </div>
           )}
           {!isFinanceRole(c.role) ? (

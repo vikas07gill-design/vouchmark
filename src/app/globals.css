@@ -5,28 +5,6 @@ input, select, textarea {
 }
 label { @apply text-sm font-medium text-slate-700; }
 
-/* Depth and gentle motion (job seeker home) */
-@keyframes float3d { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
-@keyframes rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: none; } }
-@keyframes shine { 0% { transform: translateX(-120%) skewX(-20deg); } 60%,100% { transform: translateX(220%) skewX(-20deg); } }
-.float3d { animation: float3d 6s ease-in-out infinite; transform-style: preserve-3d; }
-.shine::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent); animation: shine 7s ease-in-out infinite; }
-.rise { animation: rise .45s ease-out both; }
-.space-y-5 > .rise:nth-child(2), .grid > .rise:nth-child(2) { animation-delay: .05s; }
-.space-y-5 > .rise:nth-child(3), .grid > .rise:nth-child(3) { animation-delay: .1s; }
-.grid > .rise:nth-child(4) { animation-delay: .15s; }
-.press { box-shadow: 0 3px 0 var(--press, #020617), 0 8px 16px -10px rgba(15,23,42,.5); transition: transform .1s, box-shadow .1s; }
-.press:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--press, #020617), 0 3px 8px -6px rgba(15,23,42,.5); }
-.press:disabled { box-shadow: none; }
-.lift { transition: transform .15s, box-shadow .15s; }
-.lift:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -20px rgba(15,23,42,.55); }
-.tile3d { box-shadow: 0 4px 0 #e2e8f0, 0 10px 20px -12px rgba(15,23,42,.35); transition: transform .12s, box-shadow .12s; }
-.tile3d:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #e2e8f0, 0 14px 24px -12px rgba(15,23,42,.4); }
-.tile3d:active { transform: translateY(3px); box-shadow: 0 1px 0 #e2e8f0, 0 4px 10px -8px rgba(15,23,42,.35); }
-.btn3d { box-shadow: 0 4px 0 #c2410c, 0 10px 18px -8px rgba(234,88,12,.6), inset 0 1px 0 rgba(255,255,255,.5); transition: transform .12s, box-shadow .12s; }
-.btn3d:active { transform: translateY(3px); box-shadow: 0 1px 0 #c2410c, 0 4px 10px -6px rgba(234,88,12,.6); }
-@media (prefers-reduced-motion: reduce) { .float3d, .rise, .shine::after { animation: none !important; } .lift:hover, .tile3d:hover { transform: none; } }
-
 @media print {
   header.sticky, footer, nav, .no-print { display: none !important; }
   body { background: white; }

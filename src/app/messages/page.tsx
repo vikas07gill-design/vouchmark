@@ -23,7 +23,7 @@ export default function Messages() {
             <p className="text-xs text-slate-500">{fmtDate(n.at.slice(0, 10))}</p>
             <h2 className="font-bold">{n.subject}</h2>
             <p className="whitespace-pre-line text-sm text-slate-700">{n.text.replace(/:?[ \t]*https:\/\/\S+/g, ".").replace(/\.\./g, ".").trim()}</p>
-            <Link href={edit.href} className="inline-block press rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">{edit.label}</Link>
+            <Link href={edit.href} className="inline-block rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">{edit.label}</Link>
           </Card>
         ))}
       </div>

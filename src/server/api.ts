@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { CourseId, CourseMedia, DbState } from "@/lib/types";
-import { courseById } from "@/lib/config";
+import { COURSES, courseById } from "@/lib/config";
 import { makeCtx } from "@/lib/engine";
 import { demoAccountsOf, marketOf, scopeFor, type View } from "@/lib/view";
 import { todayISO } from "@/lib/format";
@@ -12,6 +12,8 @@ import { courseMedia, demoMode, joiningFeeRule, loadState, moneyOffers, offerCli
 export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<View> {
   const db = d ?? (await loadState());
   const demo = await demoMode();
+  const media = await courseMedia();
+  const today = todayISO();
   return {
     ...scopeFor(db, s ?? {}, todayISO()),
     demoMode: demo,
@@ -30,7 +32,8 @@ export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<V
     emailLog: s?.role === "owner" ? await emailLog() : undefined,
     planCoupons: s?.role === "owner" ? await planCoupons() : undefined,
     ...(await taxView(s)),
-    courseMedia: mediaFor(await courseMedia(), db, s),
+    courseMedia: mediaFor(media, db, s),
+    coursesReady: COURSES.filter((c) => media[c.id]?.some(Boolean) || db.seminars.some((m) => m.courseId === c.id && m.date >= today)).map((c) => c.id),
     ...(await upiView(s)),
   };
 }
