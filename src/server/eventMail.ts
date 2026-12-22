@@ -53,7 +53,7 @@ export function eventMails(prev: DbState, next: DbState, name: ActionName, args:
     case "approveCompany": {
       const co = comp(String(a[0]));
       const was = prev.companies.find((c) => c.id === a[0]);
-      if (co?.email && co.approved && !was?.approved) out.push({ to: co.email, subject: `${co.name} is approved on ${BRAND}`, text: `${hi(co.contactName || co.name)}Your company is approved. Start the browsing plan on the Billing page to see all profiles, post jobs and unlock contacts.\n\n${site}/employer/billing-and-unlocks${sig}` });
+      if (co?.email && co.approved && !was?.approved) out.push({ to: co.email, subject: `${co.name} is approved on ${BRAND}`, text: `${hi(co.contactName || co.name)}Your company is approved. You can now post jobs for free:\n${site}/employer/post\n\nTo search all profiles yourself, start the browsing plan on the Billing page:\n${site}/employer/billing-and-unlocks${sig}` });
       break;
     }
     case "bookSlot": {

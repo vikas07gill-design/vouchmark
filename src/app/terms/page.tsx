@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LEGAL, BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_VALUE, DEFAULT_JOINING_FEE, DOMAIN, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
+import { LEGAL, BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_VALUE, DEFAULT_JOINING_FEE, DOMAIN, JOB_LIVE_DAYS, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
 import { OVERDUE_PAUSE_DAYS } from "@/lib/engine";
 import { inr } from "@/lib/format";
 import { LegalPage, L, S, UL } from "@/components/Legal";
@@ -38,6 +38,7 @@ export default function Terms() {
 
       <S n={4} title="For employers: fees">
         <UL items={[
+          <><b>Job posting:</b> free for approved companies. A post stays up for {JOB_LIVE_DAYS} days, or longer while your browsing plan runs. You can unlock people who apply without a browsing plan.</>,
           <><b>Browsing plan:</b> {inr(BROWSE_FEE)} per month ({BROWSE_DAYS} days) to search and view all profiles with contact details hidden. The plan starts once your company account is approved. It renews only when you pay for the next period.</>,
           <><b>Contact unlock:</b> {inr(UNLOCK_FEE_VERIFIED)} per Tested &amp; Verified profile or {inr(UNLOCK_FEE_UNVERIFIED)} per Unverified profile. An unlock shows that person&apos;s mobile number and email for {UNLOCK_DAYS} days and can be renewed.</>,
           <><b>Joining fee:</b> when a job seeker you found or contacted through {BRAND} joins your company, you pay a joining fee of {joiningFeeLabel(DEFAULT_JOINING_FEE)} (about one month&apos;s salary) unless a different fee is shown on your dashboard or agreed in writing before the hire. The fee also applies if you hire that person outside {BRAND} within 12 months of first contacting them through {BRAND}, including for a different role or through a related company.</>,

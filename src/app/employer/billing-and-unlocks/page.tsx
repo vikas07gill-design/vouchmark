@@ -58,6 +58,7 @@ export default function BillingAndUnlocks() {
       <Fold title="Prices" note={`${inr(BROWSE_FEE)} / month`}>
         <p className="text-sm text-slate-600">The plan shows every verified and unverified profile: badge, expected in-hand salary, evaluator notes and skills. Mobile number and email stay hidden until you unlock a profile.</p>
         <ul className="mt-3 space-y-2 text-sm">
+          <li className="flex justify-between"><span>Post a job</span><b>Free</b></li>
           <li className="flex justify-between"><span>Browsing plan</span><b>{inr(BROWSE_FEE)} / month</b></li>
           <li className="flex justify-between"><span>Unlock verified profile</span><b>{inr(UNLOCK_FEE_VERIFIED)}</b></li>
           <li className="flex justify-between"><span>Unlock unverified profile</span><b>{inr(UNLOCK_FEE_UNVERIFIED)}</b></li>
@@ -140,7 +141,7 @@ function BuyPlan({ renew }: { renew: boolean }) {
     setBusy(true); setMsg("");
     const r = await buyPlan();
     setBusy(false);
-    if (r === undefined) setMsg(renew ? `Plan extended by ${BROWSE_DAYS} days.` : "Plan started. You can now browse profiles and post jobs.");
+    if (r === undefined) setMsg(renew ? `Plan extended by ${BROWSE_DAYS} days.` : "Plan started. You can now browse all profiles.");
   };
   const plusGst = db.gst?.company === "exclusive" ? " + GST" : "";
   return (

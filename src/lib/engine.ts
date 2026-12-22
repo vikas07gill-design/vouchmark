@@ -4,7 +4,7 @@
 import type { Candidate, Company, CourseId, DbState, Enrollment, Evaluation, GapItem, Hiring, InterviewSlot, JoinClaim, Offer, Payment, Requirement, Role, Seminar, ShortlistEntry } from "./types";
 import { isIdDoc } from "./types";
 import { mailsFor, maskContacts } from "./hiring";
-import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, couponDiscount, couponFor, couponLabel, normCode, taxRuleFor, withTax, type CouponFor, type PlanCoupon, type TaxSetting, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
+import { BRAND, BROWSE_DAYS, BROWSE_FEE, COUPON_TYPES, couponDiscount, couponFor, couponLabel, normCode, taxRuleFor, withTax, type CouponFor, type PlanCoupon, type TaxSetting, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, JOB_LIVE_DAYS, UNLOCK_DAYS, MONEY_OFFER_IDS, courseById, joiningFeeAmount, joiningFeeLabel, unlockFeeFor, type JoiningFee } from "./config";
 import { digits10 } from "./format";
 import { candidateIssues, companyIssues, fillTemplate, type Target } from "./profileCheck";
 
@@ -160,6 +160,20 @@ export function companyAccess(co: Company | undefined, today: string): Access | 
   if (!co.approved) return "pending";
   if (!co.subscription) return "none";
   return co.subscription.end < today ? "expired" : "active";
+}
+
+/** Is this job post open to job seekers? Posting is free once approved; a plan keeps posts up past JOB_LIVE_DAYS. */
+export function jobLive(r: Requirement, co: Company | undefined, today: string) {
+  const access = companyAccess(co, today);
+  if (!access || access === "pending") return false;
+  return access === "active" || addDays(r.createdAt, JOB_LIVE_DAYS) > today;
+}
+
+/** May this company pay to open a person's contact? Anyone with a plan, or without one for people who applied to its own job. */
+export function canUnlock(d: Pick<DbState, "hirings">, co: Company | undefined, candidateId: string, today: string) {
+  const access = companyAccess(co, today);
+  if (!access || access === "pending") return false;
+  return access === "active" || d.hirings.some((h) => h.companyId === co!.id && h.candidateId === candidateId && !!h.requirementId);
 }
 
 /** Days the company's oldest unpaid invoice is past its due date (0 if none). */
@@ -400,7 +414,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     }
     case "unlock": {
       const co = needCompany();
-      if (!w.canAct) deny("Your employer account isn't active.");
+      if (!canUnlock(d, co, str(a[0]), x.today)) deny("Start the browsing plan to unlock this profile.");
       const c = d.candidates.find((y) => y.id === a[0]) ?? deny("Profile not found.");
       notOverdue(d, co, x.today);
       return { db: openCard(d, x, c.id, co.id, undefined, a[1]) };
@@ -473,7 +487,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       return deny("Confirm the joining on the hiring card instead.");
     case "addRequirement": {
       const co = needCompany();
-      if (!w.canAct) deny("Your employer account isn't active.");
+      if (!co.approved) deny("You can post jobs once your company is approved."); // free: no plan needed
       const r = a[0] as Actions["addRequirement"][0];
       const req: Requirement = {
         id: x.uid("rq"), companyId: co.id, company: co.name, city: str(r.city, 80), role: str(r.role, 80), tier: r.tier, slabId: str(r.slabId, 10),
@@ -488,6 +502,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
       const req = d.requirements.find((r) => r.id === a[0]) ?? deny("Job not found.");
       const dup = d.hirings.find((h) => h.candidateId === c.id && h.companyId === req.companyId);
       if (dup) return { db: d, value: dup.id };
+      if (!jobLive(req, d.companies.find((y) => y.id === req.companyId), x.today)) deny("This job is closed.");
       const h: Hiring = {
         id: x.uid("h"), candidateId: c.id, companyId: req.companyId, requirementId: req.id, company: req.company, role: req.role, stage: "Applied", round: 1, slots: [],
         events: [{ at: x.now, by: "candidate", text: `Applied to the job post: ${req.role}, ${req.city}.` }], messages: [], emails: [], createdAt: x.now, updatedAt: x.now,
@@ -497,7 +512,7 @@ export function applyAction<N extends ActionName>(d: DbState, x: Ctx, name: N, a
     }
     case "acceptApplication": {
       const h = asCompanyOn(a[0]);
-      if (!w.canAct) deny("Your employer account isn't active.");
+      if (!w.owner && !w.co?.approved) deny("Your employer account isn't active."); // applicants need only the unlock fee, not the plan
       if (w.co) notOverdue(d, w.co, x.today);
       return { db: openCard(d, x, h.candidateId, h.companyId, h, a[1]) };
     }

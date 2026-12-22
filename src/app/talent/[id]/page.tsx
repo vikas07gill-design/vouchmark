@@ -14,7 +14,7 @@ import { unlockFeeFor } from "@/lib/config";
 
 export default function Profile() {
   const { id } = useParams<{ id: string }>();
-  const { ready, db, isUnlocked, toggleShortlist, requestVerification, myShortlist, role, companyAccess, unlockUntil } = useStore();
+  const { ready, db, isUnlocked, toggleShortlist, requestVerification, myShortlist, role, canUnlock, unlockUntil } = useStore();
   const [paying, setPaying] = useState(false);
   if (!ready) return null;
   const raw = db.candidates.find((c) => c.id === id);
@@ -75,7 +75,7 @@ export default function Profile() {
             {tested && slab && <p className="mt-1 text-sm text-slate-500">Market standard for this profile: <b className="text-slate-700">{slab.label}</b>. Shown for reference only.</p>}
             <div className="mt-5 space-y-2">
               {role === "company" && !c.contact && (
-                <Button className="w-full" variant="gold" disabled={companyAccess !== "active"} onClick={() => setPaying(true)}>
+                <Button className="w-full" variant="gold" disabled={!canUnlock(c.id)} onClick={() => setPaying(true)}>
                   {unlockUntil(c.id) ? "Unlock again" : "Unlock mobile & email"} · {inr(unlockFeeFor(c.status))}
                 </Button>
               )}

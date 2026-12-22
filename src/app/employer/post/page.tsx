@@ -4,7 +4,8 @@ import { RoleOptions } from "@/components/RoleOptions";
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { toPublic } from "@/lib/privacy";
-import { SALARY_SLABS } from "@/lib/config";
+import { BROWSE_FEE, JOB_LIVE_DAYS, SALARY_SLABS } from "@/lib/config";
+import { inr } from "@/lib/format";
 import { BADGE_TIERS, type BadgeTier, type Requirement, type Skill } from "@/lib/types";
 import { Button, Card, PageHeader, PostedAgo, cx } from "@/components/ui";
 import { CandidateCard } from "@/components/CandidateCard";
@@ -39,15 +40,15 @@ export default function PostRequirement() {
 
   return (
     <div>
-      <PageHeader eyebrow="For employers" title="Post a job"
-        sub="For accounts and finance jobs in Delhi NCR. Your job goes live for job seekers to apply, and we show matching tested candidates right away." />
+      <PageHeader eyebrow="For employers" title="Post a job for free"
+        sub="For accounts and finance jobs in Delhi NCR. Your job goes live for job seekers to apply." />
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
         <Card className="min-w-0 space-y-4 self-start">
           {posted ? (
             <div className="space-y-3 py-6 text-center">
               <p className="text-4xl">✓</p>
               <h2 className="text-xl font-bold">Your job is live</h2>
-              <p className="text-sm text-slate-600">Job seekers can now see it on their Jobs page and apply. Applications arrive on your hiring board. Meanwhile, shortlist the matches on the right.</p>
+              <p className="text-sm text-slate-600">Job seekers can now see it on their Jobs page and apply. Applications arrive on your hiring board. </p>
               <Button variant="secondary" onClick={() => setPosted(false)}>Post another</Button>
             </div>
           ) : (
@@ -87,7 +88,8 @@ export default function PostRequirement() {
                 <F label="Your name"><input value={f.contactName} onChange={(e) => set("contactName", e.target.value)} /></F>
                 <F label="Mobile"><input placeholder="+91 98xxx xxxxx" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></F>
               </div>
-              <Button className="w-full" disabled={!valid || companyAccess !== "active"} onClick={() => { addRequirement({ ...f, companyId: company?.id ?? "" }); setPosted(true); setF((cur) => ({ ...cur, details: "" })); }}>Publish job</Button>
+              <Button className="w-full" disabled={!valid || !companyAccess || companyAccess === "pending"} onClick={() => { addRequirement({ ...f, companyId: company?.id ?? "" }); setPosted(true); setF((cur) => ({ ...cur, details: "" })); }}>Publish job for free</Button>
+              <p className="text-center text-xs text-slate-500">{companyAccess === "active" ? "Your post stays up while your plan runs." : `Your post stays up for ${JOB_LIVE_DAYS} days. You pay only when you unlock an applicant.`}</p>
             </>
           )}
           {mine.length > 0 && (
@@ -108,7 +110,13 @@ export default function PostRequirement() {
           )}
         </Card>
 
-        <section>
+        {companyAccess !== "active" ? (
+          <Card className="self-start">
+            <h2 className="text-lg font-bold">Want to search candidates yourself?</h2>
+            <p className="mt-2 text-sm text-slate-600">The browsing plan ({inr(BROWSE_FEE)} a month) shows every profile with badge and test scores. You don&apos;t need it to post jobs or to unlock people who apply.</p>
+            <Link href="/employer/billing-and-unlocks" className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">See plan and prices</Link>
+          </Card>
+        ) : <section>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-bold">{matches.length} tested match{matches.length === 1 ? "" : "es"} right now</h2>
             <Link href="/talent" className="text-sm font-semibold text-amber-700">Browse all →</Link>
@@ -120,7 +128,7 @@ export default function PostRequirement() {
               {matches.map((c) => <CandidateCard key={c.id} c={c} shortlisted={myShortlist.some((s) => s.candidateId === c.id)} onShortlist={() => toggleShortlist(c.id)} />)}
             </div>
           )}
-        </section>
+        </section>}
       </div>
     </div>
   );

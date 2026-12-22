@@ -9,6 +9,8 @@ export const DAILY_INTERVIEW_CAP = 5;
 /** Browsing plan: see all profiles (contacts masked). */
 export const BROWSE_FEE = 1000; // ₹ per month
 export const BROWSE_DAYS = 30;
+/** Posting a job is free for approved companies. Without a plan a post stays up this many days. */
+export const JOB_LIVE_DAYS = 30;
 /** Contact unlock: reveals mobile number and email for UNLOCK_DAYS. */
 export const UNLOCK_FEE_VERIFIED = 299;
 export const UNLOCK_FEE_UNVERIFIED = 99;
