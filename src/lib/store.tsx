@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Seminar } from "./types";
 import type { Candidate, Company, CourseId, Evaluation, GapItem, Hiring, InterviewSlot, Offer, Requirement, Role, ShortlistEntry } from "./types";
-import { applyAction, companyAccess, Denied, makeCtx, unlockActive, unlockEnd, type Access, type ActionName, type Actions } from "./engine";
+import { applyAction, canUnlock, companyAccess, Denied, makeCtx, unlockActive, unlockEnd, type Access, type ActionName, type Actions } from "./engine";
 import { DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, DEFAULT_MONEY_OFFERS, type JoiningFee, type MoneyOffer, type PlanCoupon, type TaxSetting } from "./config";
 import { todayISO } from "./format";
 import type { View } from "./view";
@@ -25,6 +25,8 @@ type Store = {
   company?: Company;
   /** active = can unlock and post; pending = awaiting owner approval; expired = plan ended */
   companyAccess?: Access;
+  /** This company may pay to unlock this person (has a plan, or the person applied to its job). */
+  canUnlock: (candidateId: string) => boolean;
   myShortlist: ShortlistEntry[];
   /** Demo one-tap login (sample accounts) or, for the owner, reload after the passcode page. */
   login: (role: Role, id?: string) => Promise<boolean>;
@@ -228,6 +230,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       me: role === "candidate" ? db.candidates.find((c) => c.id === db.session?.id) : undefined,
       company: co,
       companyAccess: access,
+      canUnlock: (id) => canUnlock(db, co, id, todayISO()),
       myShortlist: mine,
       login: demoLogin,
       logout: async () => { await withView(post("/api/auth/logout")); },

@@ -153,7 +153,7 @@ export default function OwnerDashboard() {
               </Todo>
             ))}
             {expired.map(({ c, left }) => (
-              <Todo key={c.id} tone="amber" text={<><b>{c.name}</b>: {c.subscription!.plan} ended {-left} day{left === -1 ? "" : "s"} ago. Unlocks and job posts are paused until renewal.</>}>
+              <Todo key={c.id} tone="amber" text={<><b>{c.name}</b>: {c.subscription!.plan} ended {-left} day{left === -1 ? "" : "s"} ago. Browsing is paused until renewal.</>}>
                 <a href={`tel:${c.phone}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Call</a>
               </Todo>
             ))}

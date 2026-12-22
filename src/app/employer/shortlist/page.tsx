@@ -9,7 +9,7 @@ import { Button, Card, Lock, PageHeader, SkillTag, StatusPill, TierBadge } from 
 import { UnlockDialog, UnverifiedNote } from "@/components/UnlockDialog";
 
 export default function Shortlist() {
-  const { ready, db, toggleShortlist, isUnlocked, hiringFor, myShortlist, companyAccess, unlockUntil } = useStore();
+  const { ready, db, toggleShortlist, isUnlocked, hiringFor, myShortlist, canUnlock, unlockUntil } = useStore();
   const [paying, setPaying] = useState<string | null>(null);
   if (!ready) return null;
 
@@ -51,7 +51,7 @@ export default function Shortlist() {
                   {(s.status === "Shortlisted" || expired) && (
                     <div className="flex gap-2">
                       {s.status === "Shortlisted" && <Button variant="ghost" onClick={() => toggleShortlist(p.id)}>Remove</Button>}
-                      <Button variant="gold" disabled={companyAccess !== "active"} onClick={() => setPaying(p.id)}>{expired ? "Unlock again" : "Unlock"} for {inr(unlockFeeFor(p.status))}</Button>
+                      <Button variant="gold" disabled={!canUnlock(p.id)} onClick={() => setPaying(p.id)}>{expired ? "Unlock again" : "Unlock"} for {inr(unlockFeeFor(p.status))}</Button>
                     </div>
                   )}
                 </div>

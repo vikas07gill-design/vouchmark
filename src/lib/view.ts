@@ -1,6 +1,6 @@
 // What each logged-in person is allowed to receive from the server.
-import type { Candidate, Company, CourseId, CourseMedia, DbState, PayRequest, Role, Seminar, UpiSetting } from "./types";
-import { companyAccess, unlockActive } from "./engine";
+import type { Candidate, Company, CourseId, CourseMedia, DbState, PayRequest, Requirement, Role, Seminar, UpiSetting } from "./types";
+import { companyAccess, jobLive, unlockActive } from "./engine";
 import { companyCanSeeDoc, maskNotes, maskResumeForCompany, maskResumeText, salaryVerifiedOf } from "./privacy";
 import { jobOpen } from "./focus";
 import type { JoiningFee, MoneyOffer, PlanCoupon, TaxSetting } from "./config";
@@ -77,14 +77,14 @@ export function scopeFor(d: DbState, s: { role?: Role; id?: string }, today: str
     if (!me) return empty;
     const hirings = d.hirings.filter((h) => h.candidateId === me.id);
     const coIds = new Set([...hirings.map((h) => h.companyId), ...d.requirements.map((r) => r.companyId)]);
-    // Jobs only from approved employers with an active plan, in the field and area we work on (plus any already applied to).
-    const live = new Set(d.companies.filter((c) => companyAccess(c, today) === "active").map((c) => c.id));
+    // Jobs only from approved employers, in the field and area we work on (plus any already applied to).
+    const live = (r: Requirement) => jobLive(r, d.companies.find((c) => c.id === r.companyId), today);
     return {
       ...empty,
       session: { role: "candidate", id: me.id },
       myCandidateId: me.id,
       candidates: [me],
-      requirements: d.requirements.filter((r) => (live.has(r.companyId) && jobOpen(r)) || hirings.some((h) => h.requirementId === r.id)).map((r) => ({ ...r, phone: "", contactName: "" })),
+      requirements: d.requirements.filter((r) => (live(r) && jobOpen(r)) || hirings.some((h) => h.requirementId === r.id)).map((r) => ({ ...r, phone: "", contactName: "" })),
       hirings: hirings.map((h) => ({ ...h, emails: h.emails.filter((m) => m.to === "candidate") })),
       companies: d.companies.filter((c) => coIds.has(c.id)).map(publicCompany),
       payments: d.payments.filter((p) => p.candidateId === me.id),

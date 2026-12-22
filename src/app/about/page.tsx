@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BRAND, BROWSE_FEE, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
+import { BRAND, BROWSE_FEE, COUPON_VALUE, DAILY_INTERVIEW_CAP, DEFAULT_JOINING_FEE, JOB_LIVE_DAYS, REPLACEMENT_DAYS, UNLOCK_DAYS, UNLOCK_FEE_UNVERIFIED, UNLOCK_FEE_VERIFIED, joiningFeeLabel } from "@/lib/config";
 import { AREA, OPEN_ROLES } from "@/lib/focus";
 import { inr } from "@/lib/format";
 import { TierBadge } from "@/components/ui";
@@ -14,7 +14,7 @@ const FAQ = [
   ["How is a candidate tested?", "A 45-minute live observation interview on video. The candidate works through real accounts tasks (GST returns, TDS, Tally entries, reconciliations) while our evaluator scores them."],
   ["What does the salary standard mean?", "Each job seeker sets their own expected in-hand salary. After the interview we also show the market standard salary for that skill level, for reference only, so both sides know where the market is."],
   ["Why are mobile numbers and emails hidden?", "To protect candidates and keep hiring on the platform. Mobile number and email stay hidden on every profile, verified or unverified, until an employer pays to unlock that profile."],
-  [`What do employers pay?`, `${inr(BROWSE_FEE)} a month to browse all profiles. Unlocking mobile and email costs ${inr(UNLOCK_FEE_VERIFIED)} for a verified profile or ${inr(UNLOCK_FEE_UNVERIFIED)} for an unverified one, and stays open for ${UNLOCK_DAYS} days. When someone joins you, a joining fee applies (${joiningFeeLabel(DEFAULT_JOINING_FEE)}, about one month's salary).`],
+  [`What do employers pay?`, `Posting a job is free. ${inr(BROWSE_FEE)} a month to browse all profiles; you don't need this plan to unlock people who apply to your job. Unlocking mobile and email costs ${inr(UNLOCK_FEE_VERIFIED)} for a verified profile or ${inr(UNLOCK_FEE_UNVERIFIED)} for an unverified one, and stays open for ${UNLOCK_DAYS} days. When someone joins you, a joining fee applies (${joiningFeeLabel(DEFAULT_JOINING_FEE)}, about one month's salary).`],
   ["What is the joining coupon?", `When you join a company through ${BRAND}, press "I Joined" on your dashboard. Once the company confirms and settles its joining fee, you get a ${inr(COUPON_VALUE)} movie or food coupon, paid out of that fee.`],
   ["Is it free for job seekers?", "Yes. Listing and the evaluation are free. Optional short courses help close skill gaps before a re-test."],
 ];
@@ -105,8 +105,9 @@ export default function ForEmployers() {
       {/* Pricing */}
       <section>
         <SectionTitle eyebrow="Pricing for employers" title="Simple, pay-as-you-hire" />
-        <div className="mt-10 grid gap-6 md:grid-cols-4">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
           {[
+            ["Free", "to post a job", `For approved companies. Each post stays up for ${JOB_LIVE_DAYS} days.`],
             [inr(BROWSE_FEE), "per month", "Browse every verified and unverified profile. Mobile and email stay masked."],
             [inr(UNLOCK_FEE_VERIFIED), "per verified profile", `Reveals mobile number and email ID. Open for ${UNLOCK_DAYS} days.`],
             [inr(UNLOCK_FEE_UNVERIFIED), "per unverified profile", `Reveals mobile number and email ID. Open for ${UNLOCK_DAYS} days.`],
@@ -162,7 +163,7 @@ export default function ForEmployers() {
         <h2 className="text-3xl font-extrabold text-slate-950">Need to hire this month?</h2>
         <p className="mx-auto mt-3 max-w-xl text-slate-900/80">Tell us the role and budget. We&apos;ll match tested candidates or prioritise testing the right ones.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/employer/post" className="rounded-full bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800">Post a requirement</Link>
+          <Link href="/employer/post" className="rounded-full bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800">Post a job for free</Link>
           <Link href="/login?as=hire" className="rounded-full bg-white/80 px-6 py-3 font-semibold text-slate-950 hover:bg-white">Browse talent</Link>
         </div>
         <div className="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-2">

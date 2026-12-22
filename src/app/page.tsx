@@ -30,7 +30,7 @@ export default async function Home() {
         <p className="mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">Show employers what you can do, not just what your resume says. Take a live skill test, earn a badge and apply for free.</p>
         <div className="mt-8 max-w-3xl"><JobSearch /></div>
         <p className="mt-5 text-sm text-slate-300">
-          Hiring? <Link href="/login?as=hire" className="font-semibold text-amber-400 underline underline-offset-4">Find tested accountants</Link>
+          Hiring? <Link href="/login?as=hire" className="font-semibold text-amber-400 underline underline-offset-4">Post a job for free</Link>
         </p>
       </section>
 
@@ -59,9 +59,9 @@ export default async function Home() {
           ["Apply and get found", "Your phone number and email stay hidden until an employer unlocks them."],
         ]} />
         <Steps title="If you are hiring" cta="Hire accountants" href="/login?as=hire" steps={[
-          ["Register your company", "We check your GST details before you can see any profile."],
-          ["See scores, not claims", `Browse badges and test scores for ${inr(BROWSE_FEE)} a month.`],
-          ["Unlock and hire", `Get the mobile number and email of a tested person for ${inr(UNLOCK_FEE_VERIFIED)}.`],
+          ["Register your company", "We check your GST details, usually within one working day."],
+          ["Post jobs for free", `Or browse every tested profile yourself for ${inr(BROWSE_FEE)} a month.`],
+          ["Unlock and hire", `Open a tested person's mobile number and email for ${inr(UNLOCK_FEE_VERIFIED)}.`],
         ]} />
       </section>
 
