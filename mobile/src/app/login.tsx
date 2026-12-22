@@ -42,6 +42,9 @@ export default function Login() {
         <View style={s.logo}><Text style={s.logoText}>Cc</Text></View>
         <Text style={s.brand}>CareerChinta</Text>
         <Text style={s.tag}>Career ki chinta khatam</Text>
+        <Pressable accessibilityRole="button" onPress={() => router.push("/story")} hitSlop={8} style={s.storyBtn}>
+          <Text style={s.storyText}>▶  See your job journey</Text>
+        </Pressable>
       </View>
       <View style={s.sheet}>
         <Screen>
@@ -80,6 +83,8 @@ const s = StyleSheet.create({
   logoText: { color: "#fff", fontSize: 28, fontWeight: "900" },
   brand: { color: "#fff", fontSize: 26, fontWeight: "800" },
   tag: { color: C.amber, fontSize: 14 },
+  storyBtn: { marginTop: 8, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: "#475569" },
+  storyText: { color: "#e2e8f0", fontSize: 13, fontWeight: "700" },
   sheet: { flex: 1, backgroundColor: C.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", paddingTop: 8 },
   tabs: { flexDirection: "row", backgroundColor: "#e2e8f0", borderRadius: 12, padding: 4 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: "center" },

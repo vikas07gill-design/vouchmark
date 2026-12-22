@@ -17,6 +17,7 @@ export default function Root() {
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="story" options={{ headerShown: false }} />
         <Stack.Screen name="signup" options={{ title: "Create your profile" }} />
         <Stack.Screen name="(seeker)" options={{ headerShown: false }} />
         <Stack.Screen name="(employer)" options={{ headerShown: false }} />
