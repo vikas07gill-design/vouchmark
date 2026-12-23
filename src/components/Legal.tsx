@@ -11,7 +11,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro?: R
     <article className="mx-auto max-w-3xl">
       <nav className="mb-6 flex flex-wrap gap-2 text-xs font-semibold">
         {[["/privacy", "Privacy Policy"], ["/terms", "Terms of Use"], ["/refund-policy", "Refund & Cancellation"], ["/contact", "Contact Us"]].map(([h, l]) => (
-          <Link key={h} href={h} className="rounded-full bg-white px-3 py-1.5 text-slate-600 ring-1 ring-slate-200 hover:text-slate-900">{l}</Link>
+          <Link key={h} href={h} className="rounded-full bg-white px-3 py-1.5 text-slate-600 ring-1 ring-slate-200 hover:text-navy">{l}</Link>
         ))}
       </nav>
       <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-10">
@@ -27,7 +27,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro?: R
 export function S({ n, title, children }: { n?: number | string; title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-bold text-slate-900">{n !== undefined && <span className="mr-2 text-slate-400">{n}.</span>}{title}</h2>
+      <h2 className="text-lg font-bold text-navy">{n !== undefined && <span className="mr-2 text-slate-400">{n}.</span>}{title}</h2>
       {children}
     </section>
   );

@@ -18,7 +18,7 @@ export function PublicJobCard({ j }: { j: PublicJob }) {
       {j.skills.length > 0 && <div className="flex flex-wrap gap-1.5">{j.skills.slice(0, 5).map((s) => <SkillTag key={s}>{s}</SkillTag>)}</div>}
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
         <span className="text-xs text-slate-500">{j.openings} opening{j.openings > 1 ? "s" : ""} · {j.urgency}</span>
-        <Link href="/login?next=/jobs" className="rounded-full bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">Log in to apply</Link>
+        <Link href="/login?next=/jobs" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-navy hover:bg-brand-dark">Log in to apply</Link>
       </div>
     </Card>
   );

@@ -6,9 +6,9 @@ export function cx(...c: (string | false | null | undefined)[]) {
 }
 
 const tierStyle: Record<BadgeTier, string> = {
-  Starting: "bg-sky-50 text-sky-800 ring-sky-200",
-  Mid: "bg-violet-50 text-violet-800 ring-violet-200",
-  Top: "bg-amber-50 text-amber-800 ring-amber-300",
+  Starting: "bg-white text-navy ring-slate-300",
+  Mid: "bg-slate-200 text-navy ring-slate-300",
+  Top: "bg-navy text-white ring-slate-600",
 };
 export function TierBadge({ tier, size = "sm" }: { tier: BadgeTier; size?: "sm" | "lg" }) {
   return (
@@ -26,7 +26,7 @@ export function StatusPill({ status }: { status: ProfileStatus }) {
     status === "Tested"
       ? "bg-emerald-50 text-emerald-800 ring-emerald-200"
       : status === "Pending Review"
-        ? "bg-orange-50 text-orange-800 ring-orange-200"
+        ? "bg-slate-50 text-navy ring-slate-200"
         : "bg-slate-100 text-slate-600 ring-slate-300";
   const label = status === "Tested" ? "✓ Tested & Verified" : status === "Pending Review" ? "Interview booked" : "Unverified / Untested";
   return <span className={cx("inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1", style)}>{label}</span>;
@@ -38,12 +38,13 @@ export function Card({ children, className }: { children: React.ReactNode; class
 
 export function Button({
   children, variant = "primary", className, ...rest
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "gold" }) {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "main" }) {
   const v = {
-    primary: "bg-slate-900 text-white hover:bg-slate-700 disabled:bg-slate-300",
-    secondary: "bg-white text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50 disabled:text-slate-400",
+    primary: "bg-navy text-white hover:bg-navy-light disabled:bg-slate-300",
+    secondary: "bg-white text-navy ring-1 ring-slate-300 hover:bg-slate-50 disabled:text-slate-400",
     ghost: "text-slate-700 hover:bg-slate-100",
-    gold: "bg-amber-400 text-slate-950 hover:bg-amber-300 disabled:bg-amber-200",
+    /** Orange: the one main action on a page (Apply, Post job, Pay). Everything else is navy or white. */
+    main: "bg-brand text-navy hover:bg-brand-dark disabled:bg-slate-200 disabled:text-slate-500",
   }[variant];
   return (
     <button {...rest} className={cx("inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition sm:min-h-9 disabled:cursor-not-allowed", v, className)}>
@@ -61,10 +62,10 @@ export function ScoreBar({ label, value }: { label: string; value: number }) {
     <div>
       <div className="flex justify-between text-xs text-slate-600">
         <span>{label}</span>
-        <span className="font-semibold text-slate-900">{value}/5</span>
+        <span className="font-semibold text-navy">{value}/5</span>
       </div>
       <div className="mt-1 h-2 rounded-full bg-slate-100">
-        <div className={cx("h-2 rounded-full", value >= 4 ? "bg-emerald-500" : value >= 3 ? "bg-amber-400" : "bg-rose-400")} style={{ width: `${value * 20}%` }} />
+        <div className={cx("h-2 rounded-full", value >= 4 ? "bg-emerald-500" : value >= 3 ? "bg-navy" : "bg-rose-400")} style={{ width: `${value * 20}%` }} />
       </div>
     </div>
   );
@@ -84,7 +85,7 @@ export function Lock() {
 export function PostedAgo({ date, className }: { date: string; className?: string }) {
   const d = daysSince(date);
   return (
-    <span title={`Posted on ${fmtDate(date)}`} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", d <= 3 ? "bg-emerald-50 text-emerald-700" : d < 30 ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700", className)}>
+    <span title={`Posted on ${fmtDate(date)}`} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", d <= 3 ? "bg-slate-100 text-navy" : "bg-slate-100 text-slate-500", className)}>
       {postedAgo(date)}
     </span>
   );

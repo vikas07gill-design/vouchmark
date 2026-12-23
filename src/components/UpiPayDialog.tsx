@@ -34,7 +34,7 @@ export function UpiPayDialog({ request: r, upi, resumed, onClose, onUtr }: {
   const done = r.status === "submitted" || r.status === "approved";
   const [showQr, setShowQr] = useState(!resumed);
   const utrBox = (
-    <div className={resumed ? "space-y-2 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200" : "space-y-2 border-t border-slate-100 pt-4"}>
+    <div className={resumed ? "space-y-2 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200" : "space-y-2 border-t border-slate-100 pt-4"}>
       {resumed ? (
         <>
           <p className="text-sm font-bold">Already paid? Enter the UTR here</p>
@@ -49,14 +49,14 @@ export function UpiPayDialog({ request: r, upi, resumed, onClose, onUtr }: {
       <div className="flex gap-2">
         <input id="utr" inputMode="numeric" autoComplete="off" placeholder="e.g. 412345678901" className="min-w-0 flex-1" value={utr} maxLength={30}
           onChange={(e) => { setUtr(e.target.value); setMsg(""); }} onKeyDown={(e) => { if (e.key === "Enter") send(); }} />
-        <Button variant="gold" disabled={busy || utr.replace(/\W/g, "").length < 10} onClick={send}>I&apos;ve paid</Button>
+        <Button variant="main" disabled={busy || utr.replace(/\W/g, "").length < 10} onClick={send}>I&apos;ve paid</Button>
       </div>
       {msg && <p className="text-sm text-rose-600">{msg}</p>}
       <p className="text-xs text-slate-500">Can&apos;t find the UTR? If you wrote <b>{r.ref}</b> in the payment note, we&apos;ll still match it from our bank statement. You can also email support@careerchinta.com with a screenshot.</p>
     </div>
   );
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-900/50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-navy/50 p-4" onClick={onClose}>
       <Card className="w-full max-w-md">
         <div onClick={(e) => e.stopPropagation()} className="space-y-4">
           <div className="flex items-start justify-between gap-3">
@@ -80,7 +80,7 @@ export function UpiPayDialog({ request: r, upi, resumed, onClose, onUtr }: {
                 <>
                   <p className="text-sm text-slate-600">This payment is still open. If you already paid, you don&apos;t need to pay again.</p>
                   {utrBox}
-                  <button className="text-sm font-semibold text-amber-700 underline" onClick={() => setShowQr(!showQr)}>{showQr ? "Hide payment details" : `Not paid yet? Pay ${inr(r.amount)} now`}</button>
+                  <button className="text-sm font-semibold text-navy underline" onClick={() => setShowQr(!showQr)}>{showQr ? "Hide payment details" : `Not paid yet? Pay ${inr(r.amount)} now`}</button>
                 </>
               )}
               {showQr && (
@@ -88,7 +88,7 @@ export function UpiPayDialog({ request: r, upi, resumed, onClose, onUtr }: {
                   <div className="flex flex-col items-center gap-2 rounded-xl bg-slate-50 p-4">
                     {qr ? <img src={qr} alt="UPI QR code" width={200} height={200} className="rounded-lg bg-white p-2" /> : <div className="h-[200px] w-[200px] animate-pulse rounded-lg bg-slate-200" />}
                     <p className="text-xs text-slate-500">Scan with any UPI app: Google Pay, PhonePe, Paytm, BHIM or your bank app</p>
-                    <a href={link} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white sm:hidden">Open UPI app</a>
+                    <a href={link} className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white sm:hidden">Open UPI app</a>
                   </div>
                   <ul className="space-y-1 text-sm">
                     <li className="flex justify-between gap-2"><span className="text-slate-500">UPI ID</span><button className="font-semibold underline decoration-dotted" onClick={() => copy(upi.upiId, "id")}>{upi.upiId} {copied === "id" ? "✓" : "⧉"}</button></li>

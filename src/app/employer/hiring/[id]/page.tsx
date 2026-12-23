@@ -14,7 +14,7 @@ export default function EmployerHiringCard({ params }: { params: Promise<{ id: s
   if (!h) return <Card className="text-center">Hiring card not found. <Link href="/employer/hiring" className="font-semibold underline">Back to hiring board</Link></Card>;
   return (
     <div className="space-y-4">
-      <Link href="/employer/hiring" className="text-sm font-semibold text-slate-600 hover:text-slate-900">← Hiring board</Link>
+      <Link href="/employer/hiring" className="text-sm font-semibold text-slate-600 hover:text-navy">← Hiring board</Link>
       <HiringRoom h={h} as="company" />
     </div>
   );

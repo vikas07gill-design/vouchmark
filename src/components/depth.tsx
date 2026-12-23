@@ -5,15 +5,15 @@ import { cx } from "./ui";
 
 /** The dark summary card at the top of a portal page. */
 export function HeroCard({ children }: { children: React.ReactNode }) {
-  return <section className="rounded-2xl bg-[#111827] p-5 text-white sm:p-8">{children}</section>;
+  return <section className="rounded-2xl bg-navy p-5 text-white sm:p-8">{children}</section>;
 }
 
 /** Round progress ring for profile strength. */
 export function Ring({ pct, label, sub = "profile" }: { pct: number; label?: string; sub?: string }) {
   return (
     <div className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full"
-      style={{ background: `conic-gradient(#fbbf24 0% ${pct}%, rgba(255,255,255,.1) ${pct}% 100%)` }} title={sub}>
-      <div className="grid h-12 w-12 place-items-center rounded-full bg-slate-900 text-center leading-none">
+      style={{ background: `conic-gradient(#ffffff 0% ${pct}%, rgba(255,255,255,.1) ${pct}% 100%)` }} title={sub}>
+      <div className="grid h-12 w-12 place-items-center rounded-full bg-navy text-center leading-none">
         <span className="text-sm font-extrabold">{label ?? `${pct}%`}<span className="block text-[9px] font-medium text-slate-400">{sub}</span></span>
       </div>
     </div>
@@ -40,7 +40,7 @@ export function Tile({ href, onClick, icon, n, label }: { href?: string; onClick
     <>
       <span className="relative">
         <svg viewBox="0 0 20 20" className="h-6 w-6 text-slate-700" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={TILE_ICONS[icon]} /></svg>
-        {n !== undefined && n > 0 && <span className="absolute -right-3 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-amber-400 px-1 text-[10px] font-bold text-slate-950">{n}</span>}
+        {n !== undefined && n > 0 && <span className="absolute -right-3 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-navy px-1 text-[10px] font-bold text-white">{n}</span>}
       </span>
       <span className="mt-2 text-center text-[11px] font-semibold leading-tight text-slate-700 sm:text-xs">{label}</span>
     </>
@@ -83,12 +83,12 @@ export function GlassStat({ n, l, warn }: { n: React.ReactNode; l: string; warn?
 /** "Do this next": one clear step with one orange button. */
 export function DoNext({ text, cta, href }: { text: string; cta: string; href: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200 sm:p-5">
+    <div className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-2 ring-navy sm:p-5">
       <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-wider text-orange-700">Do this next</p>
-        <p className="mt-0.5 text-sm font-bold text-slate-900 sm:text-lg">{text}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-navy">Do this next</p>
+        <p className="mt-0.5 text-sm font-bold text-navy sm:text-lg">{text}</p>
       </div>
-      <Link href={href} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-amber-400 hover:bg-amber-300 px-5 text-sm font-bold text-slate-950">{cta} →</Link>
+      <Link href={href} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-brand hover:bg-brand-dark px-5 text-sm font-bold text-navy">{cta} →</Link>
     </div>
   );
 }

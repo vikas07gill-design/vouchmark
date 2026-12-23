@@ -20,7 +20,7 @@ export function OwnerTax() {
     if (err) setMsg(err); else { setF(next); setMsg(done); }
   };
   const gstinOk = !f.gstin || GSTIN_RE.test(f.gstin);
-  const chip = (on: boolean) => cx("px-3 py-1.5 text-sm font-semibold", on ? "bg-slate-900 text-white" : "bg-white text-slate-700 hover:bg-slate-50");
+  const chip = (on: boolean) => cx("px-3 py-1.5 text-sm font-semibold", on ? "bg-navy text-white" : "bg-white text-slate-700 hover:bg-slate-50");
   const mode = (k: "company" | "candidate") => (
     <div className="flex w-fit overflow-hidden rounded-full ring-1 ring-slate-300">
       <button className={chip(f[k] === "exclusive")} onClick={() => setF({ ...f, [k]: "exclusive" })}>Exclusive (GST on top)</button>
@@ -48,7 +48,7 @@ export function OwnerTax() {
         </div>
         {saved.on
           ? <Button variant="secondary" disabled={busy} onClick={() => { if (window.confirm("Switch GST off? New invoices will have no GST. Old invoices stay as they are.")) save({ ...f, on: false }, "GST switched off."); }}>Switch GST off</Button>
-          : <Button variant="gold" disabled={busy || !f.gstin || !gstinOk || !f.legalName || !f.address} onClick={() => { if (window.confirm(`Switch GST on at ${f.rate}%? Every new purchase and invoice will include GST from now on.`)) save({ ...f, on: true }, "GST switched on."); }}>Switch GST on</Button>}
+          : <Button variant="main" disabled={busy || !f.gstin || !gstinOk || !f.legalName || !f.address} onClick={() => { if (window.confirm(`Switch GST on at ${f.rate}%? Every new purchase and invoice will include GST from now on.`)) save({ ...f, on: true }, "GST switched on."); }}>Switch GST on</Button>}
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {field("gstin", "GSTIN", "e.g. 07ABCDE1234F1Z5")}

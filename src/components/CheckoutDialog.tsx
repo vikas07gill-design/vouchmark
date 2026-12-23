@@ -49,7 +49,7 @@ export function CheckoutDialog({ quote: q, upiOn, onApply, onRemove, onPay, onCl
     <div className={cx("flex justify-between gap-3 py-1", cls)}><span>{label}</span><span className="tabular-nums">{value}</span></div>
   );
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-900/50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-navy/50 p-4" onClick={onClose}>
       <Card className="w-full max-w-md">
         <div onClick={(e) => e.stopPropagation()} className="space-y-4">
           <div className="flex items-start justify-between gap-3">
@@ -84,9 +84,9 @@ export function CheckoutDialog({ quote: q, upiOn, onApply, onRemove, onPay, onCl
             {t?.inclusive && <p className="text-xs text-slate-500">Includes GST {t.rate}% of {inr(t.gst)}.</p>}
           </div>
 
-          {blocked && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">Online payment is not open yet. Please write to support and we&apos;ll help you.</p>}
+          {blocked && <p className="rounded-xl bg-slate-50 p-3 text-sm text-navy ring-1 ring-slate-200">Online payment is not open yet. Please write to support and we&apos;ll help you.</p>}
           {msg && <p className="text-sm text-rose-600">{msg}</p>}
-          <Button variant="gold" className="w-full" disabled={busy || blocked} onClick={pay}>
+          <Button variant="main" className="w-full" disabled={busy || blocked} onClick={pay}>
             {free ? "Get it free" : upiOn ? `Pay ${inr(q.amount)} by UPI` : `Pay ${inr(q.amount)}`}
           </Button>
         </div>

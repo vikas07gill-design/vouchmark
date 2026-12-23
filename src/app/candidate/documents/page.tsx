@@ -138,16 +138,16 @@ function DocRow({ m, today, companies, job, lockPrivate, onPatch, onRemove }: Ro
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {lockPrivate ? (
-          <span className="rounded-full bg-slate-900 px-3 py-1 font-semibold text-white">🔒 Always private</span>
+          <span className="rounded-full bg-navy px-3 py-1 font-semibold text-white">🔒 Always private</span>
         ) : (
-          <button onClick={() => onPatch({ private: !m.private })} className={cx("rounded-full px-3 py-1 font-semibold ring-1", m.private ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>
+          <button onClick={() => onPatch({ private: !m.private })} className={cx("rounded-full px-3 py-1 font-semibold ring-1", m.private ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>
             {m.private ? "🔒 Private" : "👁 Normal"}
           </button>
         )}
         {shares.map((s) => (
-          <span key={s.companyId} className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-amber-900 ring-1 ring-amber-200">
+          <span key={s.companyId} className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-3 py-1 text-navy ring-1 ring-slate-200">
             Shared with {s.company} until {fmtDate(s.until)}
-            <button className="ml-1 text-amber-700" title="Stop sharing" onClick={() => onPatch({ shares: (m.shares ?? []).filter((x) => x.companyId !== s.companyId) })}>✕</button>
+            <button className="ml-1 text-navy" title="Stop sharing" onClick={() => onPatch({ shares: (m.shares ?? []).filter((x) => x.companyId !== s.companyId) })}>✕</button>
           </span>
         ))}
       </div>
@@ -161,7 +161,7 @@ function DocRow({ m, today, companies, job, lockPrivate, onPatch, onRemove }: Ro
           <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="text-xs">
             {[3, 7, 15, 30].map((d) => <option key={d} value={d}>{d} days</option>)}
           </select>
-          <button className="rounded-full bg-slate-900 px-3 py-1 font-semibold text-white disabled:bg-slate-300" disabled={!co || shareOpen(m, co, today)}
+          <button className="rounded-full bg-navy px-3 py-1 font-semibold text-white disabled:bg-slate-300" disabled={!co || shareOpen(m, co, today)}
             onClick={() => onPatch({ shares: [...(m.shares ?? []).filter((x) => x.companyId !== co), { companyId: co, company: companies.find(([id]) => id === co)![1], until: addDays(today, days - 1) }] })}>
             Share
           </button>
@@ -203,7 +203,7 @@ function WorkExperience({ r, today, companies, onSave, onPatch, onRemove }: {
       </div>
 
       {draft && (
-        <div className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50/40 p-4">
+        <div className="space-y-3 rounded-2xl border border-slate-300 bg-slate-50 p-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <input placeholder="Company name" value={draft.company} onChange={(e) => setDraft({ ...draft, company: e.target.value })} />
             <input placeholder="Job title" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
@@ -223,7 +223,7 @@ function WorkExperience({ r, today, companies, onSave, onPatch, onRemove }: {
         const isOpen = shown === j.id;
         const count = JOB_DOC_KINDS.filter((k) => j.docIds[k] && r.docs[j.docIds[k]!]).length;
         return (
-          <div key={j.id} className={cx("rounded-2xl border", isOpen ? "border-slate-900" : "border-slate-200")}>
+          <div key={j.id} className={cx("rounded-2xl border", isOpen ? "border-navy" : "border-slate-200")}>
             <button type="button" onClick={() => setOpen(isOpen ? "" : j.id)} className="flex w-full flex-wrap items-center justify-between gap-2 p-4 text-left">
               <span>
                 <span className="font-semibold">{j.company || "Unnamed company"}</span>

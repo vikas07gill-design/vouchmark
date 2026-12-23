@@ -8,9 +8,11 @@ export function AppTabs({ tabs }: { tabs: { name: string; title: string; icon: s
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: C.navy },
-        headerTintColor: "#fff",
+        headerTintColor: C.white,
         headerTitleStyle: { fontWeight: "700" },
-        tabBarActiveTintColor: C.orange,
+        tabBarActiveTintColor: C.navy,
+        tabBarStyle: { backgroundColor: C.white, borderTopColor: C.line },
+        tabBarLabelStyle: { fontWeight: "600" },
         tabBarInactiveTintColor: C.muted,
       }}
     >

@@ -42,7 +42,7 @@ export default function EmployerSignup() {
         </div>
         <div className="flex items-center justify-between gap-4">
           <p className="text-xs text-slate-500">By registering you agree to keep candidate contact details private and to pay the fees shown before you unlock or hire.</p>
-          <Button disabled={!valid} onClick={() => {
+          <Button variant="main" disabled={!valid} onClick={() => {
             const id = createCompany({ ...f, email: vEmail || f.email, gst: f.gst.toUpperCase(), phone: verified || f.phone });
             if (id) setTimeout(() => router.push("/employer/hiring"), 400);
           }}>Register</Button>

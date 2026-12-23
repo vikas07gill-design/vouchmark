@@ -28,7 +28,7 @@ export default function Shortlist() {
         <div className="space-y-4">
           {rows.length === 0 && (
             <Card className="text-center text-slate-500">
-              No one shortlisted yet. <Link href="/talent" className="font-semibold text-slate-900 underline">Browse candidates</Link>
+              No one shortlisted yet. <Link href="/talent" className="font-semibold text-navy underline">Browse candidates</Link>
             </Card>
           )}
           {rows.map(({ s, p }) => {
@@ -51,7 +51,7 @@ export default function Shortlist() {
                   {(s.status === "Shortlisted" || expired) && (
                     <div className="flex gap-2">
                       {s.status === "Shortlisted" && <Button variant="ghost" onClick={() => toggleShortlist(p.id)}>Remove</Button>}
-                      <Button variant="gold" disabled={!canUnlock(p.id)} onClick={() => setPaying(p.id)}>{expired ? "Unlock again" : "Unlock"} {FREE_NOW ? "free" : <>for {inr(unlockFeeFor(p.status))}</>}</Button>
+                      <Button variant="main" disabled={!canUnlock(p.id)} onClick={() => setPaying(p.id)}>{expired ? "Unlock again" : "Unlock"} {FREE_NOW ? "free" : <>for {inr(unlockFeeFor(p.status))}</>}</Button>
                     </div>
                   )}
                 </div>
@@ -59,12 +59,12 @@ export default function Shortlist() {
                 {p.status !== "Tested" && <UnverifiedNote />}
                 {p.evaluation && <p className="text-sm text-slate-700"><b>Evaluator notes:</b> {p.evaluation.notes}</p>}
                 {p.contact ? (
-                  <div className="grid gap-3 rounded-xl bg-emerald-50 p-4 text-sm sm:grid-cols-2">
-                    <p>📞 <a className="font-semibold" href={`tel:${p.contact.phone}`}>{p.contact.phone}</a>{p.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</p>
+                  <div className="grid gap-3 rounded-xl bg-slate-50 ring-1 ring-slate-200 p-4 text-sm sm:grid-cols-2">
+                    <p>📞 <a className="font-semibold" href={`tel:${p.contact.phone}`}>{p.contact.phone}</a>{p.contact.phoneVerified === false && <span className="ml-1 rounded bg-slate-100 px-1.5 text-[11px] font-semibold text-navy">mobile not verified</span>}</p>
                     <p>✉️ <a className="font-semibold" href={`mailto:${p.contact.email}`}>{p.contact.email}</a></p>
                     <p>🏢 {p.contact.currentEmployer || "Not shared"}</p>
                     {p.status === "Tested" && <p>📄 <Link href={`/resume/${p.id}`} className="font-semibold underline">Resume &amp; verified documents</Link></p>}
-                    <p className="text-xs text-emerald-800 sm:col-span-2">
+                    <p className="text-xs text-slate-500 sm:col-span-2">
                       {s.status === "Hired" ? "Hired: contact stays open." : until ? `Open until ${fmtDate(until)} (${Math.max(0, Math.round((Date.parse(until) - Date.parse(today)) / 86400000)) + 1} days left)` : ""}
                     </p>
                   </div>
@@ -74,12 +74,12 @@ export default function Shortlist() {
                   </p>
                 )}
                 {s.status !== "Shortlisted" && h && (
-                  <Link href={`/employer/hiring/${h.id}`} className="flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800">
+                  <Link href={`/employer/hiring/${h.id}`} className="flex items-center justify-between rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white hover:bg-navy-light">
                     <span>Hiring card · {h.stage}</span><span>Schedule, chat & track →</span>
                   </Link>
                 )}
                 {s.status === "Hired" && (
-                  <p className="rounded-xl bg-slate-900 p-3 text-sm text-white">Hired. {REPLACEMENT_DAYS}-day free replacement guarantee is active.</p>
+                  <p className="rounded-xl bg-navy p-3 text-sm text-white">Hired. {REPLACEMENT_DAYS}-day free replacement guarantee is active.</p>
                 )}
               </Card>
             );
@@ -91,16 +91,16 @@ export default function Shortlist() {
             <h2 className="font-semibold">{FREE_NOW ? "Free right now" : "How fees work"}</h2>
             {FREE_NOW ? <ul className="mt-3 space-y-2 text-sm text-slate-600">
               <li>No fee to post jobs, search profiles or open contacts.</li>
-              <li><b className="text-slate-900">Joining fee</b> ({joiningFeeLabel(db.joiningFee)}) only when someone joins you through {BRAND}, also if you hire them outside the site.</li>
+              <li><b className="text-navy">Joining fee</b> ({joiningFeeLabel(db.joiningFee)}) only when someone joins you through {BRAND}, also if you hire them outside the site.</li>
               <li>Each unlock shows the mobile number and email for {UNLOCK_DAYS} days. You can unlock again.</li>
-              <li><b className="text-slate-900">{REPLACEMENT_DAYS}-day replacement guarantee</b> on verified hires.</li>
+              <li><b className="text-navy">{REPLACEMENT_DAYS}-day replacement guarantee</b> on verified hires.</li>
             </ul> : <ul className="mt-3 space-y-2 text-sm text-slate-600">
-              <li><b className="text-slate-900">{inr(UNLOCK_FEE_VERIFIED)} per verified profile</b> or <b className="text-slate-900">{inr(UNLOCK_FEE_UNVERIFIED)} per unverified profile</b>. Shows mobile number and email for {UNLOCK_DAYS} days.</li>
-              <li><b className="text-slate-900">Joining fee</b> ({joiningFeeLabel(db.joiningFee)}) when someone joins you through {BRAND}.</li>
-              <li><b className="text-slate-900">{REPLACEMENT_DAYS}-day replacement guarantee</b> on verified hires.</li>
+              <li><b className="text-navy">{inr(UNLOCK_FEE_VERIFIED)} per verified profile</b> or <b className="text-navy">{inr(UNLOCK_FEE_UNVERIFIED)} per unverified profile</b>. Shows mobile number and email for {UNLOCK_DAYS} days.</li>
+              <li><b className="text-navy">Joining fee</b> ({joiningFeeLabel(db.joiningFee)}) when someone joins you through {BRAND}.</li>
+              <li><b className="text-navy">{REPLACEMENT_DAYS}-day replacement guarantee</b> on verified hires.</li>
               <li>Hiring an unlocked candidate outside {BRAND} still attracts the joining fee under the agreement.</li>
             </ul>}
-            <Link href="/employer/billing-and-unlocks" className="mt-4 block text-sm font-semibold text-amber-700 underline">{FREE_NOW ? "See all your unlocks →" : "See your plan and all unlocks →"}</Link>
+            <Link href="/employer/billing-and-unlocks" className="mt-4 block text-sm font-semibold text-navy underline">{FREE_NOW ? "See all your unlocks →" : "See your plan and all unlocks →"}</Link>
           </Card>
         </aside>
       </div>

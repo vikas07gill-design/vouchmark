@@ -87,7 +87,7 @@ export default function OwnerDashboard() {
     <div className="space-y-6">
       {tab === "Overview" ? (
         <HeroCard>
-          <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">Owner dashboard · {fmtDate(today)}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Owner dashboard · {fmtDate(today)}</p>
           <h1 className="mt-1 text-3xl font-extrabold">Today</h1>
           <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             <GlassStat n={inr(thisMonth)} l="Collected this month" />
@@ -103,7 +103,7 @@ export default function OwnerDashboard() {
       {section.tabs.length > 1 && (
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {section.tabs.map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={cx("min-h-11 shrink-0 md:min-h-9 rounded-full border px-4 text-sm font-semibold", tab === t ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700")}>
+            <button key={t} onClick={() => setTab(t)} className={cx("min-h-11 shrink-0 md:min-h-9 rounded-full border px-4 text-sm font-semibold", tab === t ? "border-navy bg-navy text-white" : "border-slate-300 bg-white text-slate-700")}>
               {t}
               {t === "Payments" && overdue.length > 0 && <span className="ml-1.5 rounded-full bg-rose-500 px-1.5 text-xs text-white">{overdue.length}</span>}
             </button>
@@ -123,12 +123,12 @@ export default function OwnerDashboard() {
           <Card className="space-y-3 lg:col-span-2">
             <h2 className="text-lg font-bold">Needs your attention</h2>
             {toCheck.map(({ c, m }) => (
-              <Todo key={m.id} tone="violet" text={<>Check <b>{c.contact.fullName}</b>&apos;s {DOC_LABELS[m.kind].toLowerCase()}{m.kind === "payslip" ? " (gives a Payslip verified tick)" : ""}</>}>
+              <Todo key={m.id} tone="plain" text={<>Check <b>{c.contact.fullName}</b>&apos;s {DOC_LABELS[m.kind].toLowerCase()}{m.kind === "payslip" ? " (gives a Payslip verified tick)" : ""}</>}>
                 <div className="flex items-center gap-2"><DocChip m={m} /><Button onClick={() => verifyDoc(c.id, m.id)}>Verified</Button></div>
               </Todo>
             ))}
             {awaiting.map((c) => (
-              <Todo key={c.id} tone="amber" text={<><b>{c.name}</b> signed up and is waiting for approval (GST {c.gst}){dupOf(c.id).length > 0 && <span className="text-rose-700"> · same GST or mobile as {dupOf(c.id).join(", ")}</span>}</>}>
+              <Todo key={c.id} tone="plain" text={<><b>{c.name}</b> signed up and is waiting for approval (GST {c.gst}){dupOf(c.id).length > 0 && <span className="text-rose-700"> · same GST or mobile as {dupOf(c.id).join(", ")}</span>}</>}>
                 <Button onClick={() => s.approveCompany(c.id)}>Approve</Button>
               </Todo>
             ))}
@@ -138,7 +138,7 @@ export default function OwnerDashboard() {
               </Todo>
             ))}
             {expiring.map(({ c, left }) => (
-              <Todo key={c.id} tone="sky" text={<><b>{c.name}</b>: {c.subscription!.plan} ends in {left} day{left === 1 ? "" : "s"} ({fmtDate(c.subscription!.end)}){c.subscription!.autoRenew ? "" : ", auto-renew off"}</>}>
+              <Todo key={c.id} tone="plain" text={<><b>{c.name}</b>: {c.subscription!.plan} ends in {left} day{left === 1 ? "" : "s"} ({fmtDate(c.subscription!.end)}){c.subscription!.autoRenew ? "" : ", auto-renew off"}</>}>
                 <a href={`tel:${c.phone}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Call</a>
               </Todo>
             ))}
@@ -153,42 +153,42 @@ export default function OwnerDashboard() {
               </Todo>
             ))}
             {expired.map(({ c, left }) => (
-              <Todo key={c.id} tone="amber" text={<><b>{c.name}</b>: {c.subscription!.plan} ended {-left} day{left === -1 ? "" : "s"} ago. Browsing is paused until renewal.</>}>
+              <Todo key={c.id} tone="plain" text={<><b>{c.name}</b>: {c.subscription!.plan} ended {-left} day{left === -1 ? "" : "s"} ago. Browsing is paused until renewal.</>}>
                 <a href={`tel:${c.phone}`} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Call</a>
               </Todo>
             ))}
             {backupStale && (
-              <Todo tone="amber" text={<>{lastBackup ? "Your last backup is more than a week old." : "No backup downloaded yet."} Download one and keep it safe.</>}>
-                <Link href="/admin?s=settings" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Back up</Link>
+              <Todo tone="plain" text={<>{lastBackup ? "Your last backup is more than a week old." : "No backup downloaded yet."} Download one and keep it safe.</>}>
+                <Link href="/admin?s=settings" className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Back up</Link>
               </Todo>
             )}
             {db.storage !== "mysql" && (
               <Todo tone="rose" text={<>Data is kept in a temporary file because the database is not connected. Check Settings & backups.</>}>
-                <Link href="/admin?s=settings" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Open</Link>
+                <Link href="/admin?s=settings" className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Open</Link>
               </Todo>
             )}
             {upiToCheck > 0 && (
-              <Todo tone="amber" text={<>{upiToCheck} UPI payment{upiToCheck > 1 ? "s" : ""} to check. Upload your bank statement to open them.</>}>
-                <button onClick={() => setTab("Payments")} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Check</button>
+              <Todo tone="plain" text={<>{upiToCheck} UPI payment{upiToCheck > 1 ? "s" : ""} to check. Upload your bank statement to open them.</>}>
+                <button onClick={() => setTab("Payments")} className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Check</button>
               </Todo>
             )}
             {toEvaluate.length > 0 && (
-              <Todo tone="violet" text={<>{toEvaluate.length} candidate interview{toEvaluate.length > 1 ? "s" : ""} waiting for evaluation</>}>
-                <Link href="/admin/evaluate" className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
+              <Todo tone="plain" text={<>{toEvaluate.length} candidate interview{toEvaluate.length > 1 ? "s" : ""} waiting for evaluation</>}>
+                <Link href="/admin/evaluate" className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Evaluate</Link>
               </Todo>
             )}
             {!awaiting.length && !overdue.length && !expiring.length && !toEvaluate.length && !upiToCheck && !stuck.length && !followUp.length && !expired.length && !toCheck.length && db.storage === "mysql" && !backupStale && <p className="text-sm text-slate-500">All clear.</p>}
           </Card>
           <Card>
             <h2 className="text-lg font-bold">Income by type</h2>
-            <p className="text-sm text-slate-500">All time: <b className="text-slate-900">{inr(allTime)}</b></p>
+            <p className="text-sm text-slate-500">All time: <b className="text-navy">{inr(allTime)}</b></p>
             <ul className="mt-4 space-y-3 text-sm">
               {(["Subscription", "Unlock", "Joining fee", "Placement fee", "Course fee", "Seminar fee"] as const).map((k) => {
                 const v = byKind(k);
                 return (
                   <li key={k}>
                     <div className="flex justify-between"><span>{k}</span><b>{inr(v)}</b></div>
-                    <div className="mt-1 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-amber-400" style={{ width: `${allTime ? (v / allTime) * 100 : 0}%` }} /></div>
+                    <div className="mt-1 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-navy" style={{ width: `${allTime ? (v / allTime) * 100 : 0}%` }} /></div>
                   </li>
                 );
               })}
@@ -226,7 +226,7 @@ export default function OwnerDashboard() {
                 return (
                   <tr key={p.id}>
                     <Td b>{coName(p.companyId, p.candidateId)}</Td><Td>{p.kind}</Td><Td>{p.note}</Td><Td b>{inr(p.amount)}</Td><Td>{fmtDate(p.dueDate)}</Td>
-                    <Td><span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", late > 0 ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")}>{late > 0 ? `${late} days overdue` : `due in ${-late} days`}</span></Td>
+                    <Td><span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", late > 0 ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-navy")}>{late > 0 ? `${late} days overdue` : `due in ${-late} days`}</span></Td>
                     <Td>{p.reminders}</Td>
                     <Td><div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => s.remind(p.id)}>Remind</Button>
                       <Button variant="secondary" onClick={async () => {
@@ -287,7 +287,7 @@ export default function OwnerDashboard() {
                   <Td>{sub ? fmtDate(sub.end) : "—"}</Td>
                   <Td>
                     {left !== null && (
-                      <span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", left < 0 ? "bg-rose-100 text-rose-700" : left <= 7 ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800")}>
+                      <span className={cx("rounded-full px-2 py-0.5 text-xs font-semibold", left < 0 ? "bg-rose-100 text-rose-700" : left <= 7 ? "bg-slate-100 text-navy" : "bg-emerald-100 text-emerald-800")}>
                         {left < 0 ? `Expired ${-left} days ago` : `${left} days`}
                       </span>
                     )}
@@ -305,7 +305,7 @@ export default function OwnerDashboard() {
         <Card className="overflow-x-auto">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold">Hiring completion</h2>
-            <Link href="/employer/hiring" className="text-sm font-semibold text-amber-700">Open board →</Link>
+            <Link href="/employer/hiring" className="text-sm font-semibold text-navy">Open board →</Link>
           </div>
           <Table head={["Candidate", "Company", "Role", "Stage", "Last update", "Joining fee", "Coupon", ""]}>
             {[...db.hirings].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((h) => {
@@ -396,8 +396,8 @@ function Funnel({ stages, counts }: { stages: HiringStage[]; counts: (s: HiringS
 function Mini({ n, l }: { n: number; l: string }) {
   return <div className="rounded-xl bg-slate-50 p-3"><p className="text-xl font-extrabold">{n}</p><p className="text-xs text-slate-500">{l}</p></div>;
 }
-function Todo({ tone, text, children }: { tone: "amber" | "rose" | "sky" | "violet"; text: React.ReactNode; children: React.ReactNode }) {
-  const bg = { amber: "bg-amber-50 ring-amber-200", rose: "bg-rose-50 ring-rose-200", sky: "bg-sky-50 ring-sky-200", violet: "bg-violet-50 ring-violet-200" }[tone];
+function Todo({ tone, text, children }: { tone: "plain" | "rose"; text: React.ReactNode; children: React.ReactNode }) {
+  const bg = { plain: "bg-slate-50 ring-slate-200", rose: "bg-rose-50 ring-rose-200" }[tone];
   return <div className={cx("flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-sm ring-1", bg)}><p>{text}</p>{children}</div>;
 }
 function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
@@ -409,7 +409,7 @@ function Table({ head, children }: { head: string[]; children: React.ReactNode }
   );
 }
 function Td({ children, b }: { children: React.ReactNode; b?: boolean }) {
-  return <td className={cx("px-2 py-2.5 align-middle", b && "font-semibold text-slate-900")}>{children}</td>;
+  return <td className={cx("px-2 py-2.5 align-middle", b && "font-semibold text-navy")}>{children}</td>;
 }
 
 // Platform switches: sample-data (demo) mode and where data is stored.
@@ -431,7 +431,7 @@ function PlatformPanel() {
       <span className={cx("rounded-full px-3 py-1 text-xs font-bold", db.storage === "mysql" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800")}>
         {db.storage === "mysql" ? "Data: MySQL database" : "Data: temporary file (database not connected)"}
       </span>
-      <span className={cx("rounded-full px-3 py-1 text-xs font-bold", db.demoMode ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800")}>
+      <span className={cx("rounded-full px-3 py-1 text-xs font-bold", db.demoMode ? "bg-slate-100 text-navy" : "bg-emerald-100 text-emerald-800")}>
         {db.demoMode ? "Demo mode: sample logins on" : "Live mode: real logins only"}
       </span>
       <button disabled={busy} onClick={toggle} className="rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-slate-300 hover:bg-slate-50">
@@ -468,7 +468,7 @@ function JoiningFeeSetting() {
         ? <input type="number" step={0.01} className="w-24 text-xs" value={f.pct} onChange={(e) => setF({ ...f, pct: Number(e.target.value) })} />
         : <input type="number" step={500} className="w-32 text-xs" value={f.fixed} onChange={(e) => setF({ ...f, fixed: Number(e.target.value) })} />}
       <span className="text-xs text-slate-500">{f.mode === "pct" ? "% (5% = 60% of one month's salary)" : "₹ per joining"}</span>
-      <button onClick={save} className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Save</button>
+      <button onClick={save} className="rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white">Save</button>
       <span className="text-xs text-slate-500">Each candidate gets a {inr(COUPON_VALUE)} movie or food coupon out of it once the fee is settled.</span>
       {msg && <span className="text-xs text-slate-600">{msg}</span>}
     </div>
@@ -499,10 +499,10 @@ function BackupPanel() {
   return (
     <div className="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 text-sm ring-1 ring-slate-200">
       <b>Backups</b>
-      <span className={cx("rounded-full px-3 py-1 text-xs font-bold", stale ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800")}>
+      <span className={cx("rounded-full px-3 py-1 text-xs font-bold", stale ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800")}>
         {ago === undefined ? "No backup downloaded yet" : ago === 0 ? "Last backup: today" : `Last backup: ${ago} day${ago === 1 ? "" : "s"} ago`}
       </span>
-      <a href="/api/admin/backup" download onClick={() => setTimeout(load, 4000)} className="rounded-full bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Download full backup</a>
+      <a href="/api/admin/backup" download onClick={() => setTimeout(load, 4000)} className="rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white">Download full backup</a>
       <label className={cx("cursor-pointer text-xs font-semibold text-slate-600 underline", busy && "pointer-events-none opacity-50")}>
         Restore from a backup
         <input type="file" accept=".ccbackup,application/x-ndjson" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) restore(f); }} />

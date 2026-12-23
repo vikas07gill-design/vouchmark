@@ -25,12 +25,12 @@ export default async function Home() {
 
   return (
     <div className="space-y-16 sm:space-y-20">
-      <section className="rounded-2xl bg-[#111827] px-5 py-10 text-white sm:px-12 sm:py-16">
+      <section className="rounded-2xl bg-navy px-5 py-10 text-white sm:px-12 sm:py-16">
         <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Accounts and finance jobs in {AREA}</h1>
         <p className="mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">Show employers what you can do, not just what your resume says. Take a live skill test, earn a badge and apply for free.</p>
         <div className="mt-8 max-w-3xl"><JobSearch /></div>
         <p className="mt-5 text-sm text-slate-300">
-          Hiring? <Link href="/login?as=hire" className="font-semibold text-amber-400 underline underline-offset-4">Post a job for free</Link>
+          Hiring? <Link href="/login?as=hire" className="font-semibold text-white underline underline-offset-4">Post a job for free</Link>
         </p>
       </section>
 
@@ -47,7 +47,7 @@ export default async function Home() {
               <p className="font-semibold">No open jobs right now</p>
               <p className="mt-1 text-sm text-slate-600">Create a free profile so employers can find you when they start hiring.</p>
             </div>
-            <Link href="/login" className="rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-700">Create free profile</Link>
+            <Link href="/login" className="rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-navy-light">Create free profile</Link>
           </div>
         )}
       </section>
@@ -69,7 +69,7 @@ export default async function Home() {
         <h2 className="text-2xl font-bold tracking-tight">What the skill test covers</h2>
         <p className="mt-2 max-w-2xl text-slate-600">An evaluator watches the person do the work on a video call and scores each area out of 5.</p>
         <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-          {Object.values(SCORE_LABELS).map((l) => <li key={l} className="border-l-2 border-amber-400 pl-3 text-sm font-medium">{l}</li>)}
+          {Object.values(SCORE_LABELS).map((l) => <li key={l} className="border-l-2 border-slate-300 pl-3 text-sm font-medium">{l}</li>)}
         </ul>
         <Link href="/about" className="mt-6 inline-block text-sm font-semibold underline underline-offset-4">How testing and pricing work</Link>
       </section>
@@ -84,12 +84,12 @@ function Steps({ title, steps, cta, href }: { title: string; steps: [string, str
       <ol className="mt-5 space-y-5">
         {steps.map(([t, d], i) => (
           <li key={t} className="flex gap-4">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-900 text-sm font-bold text-white">{i + 1}</span>
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-navy text-sm font-bold text-white">{i + 1}</span>
             <div><p className="font-semibold">{t}</p><p className="mt-0.5 text-sm text-slate-600">{d}</p></div>
           </li>
         ))}
       </ol>
-      <Link href={href} className="mt-6 inline-block rounded-full bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-700">{cta}</Link>
+      <Link href={href} className="mt-6 inline-block rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-navy-light">{cta}</Link>
     </div>
   );
 }

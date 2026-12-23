@@ -17,7 +17,7 @@ export function UnlockDialog({ c, onClose }: { c: Who; onClose: () => void }) {
   const fee = unlockFeeFor(c.status);
   const verified = c.status === "Tested";
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-navy/50 p-4" onClick={onClose}>
       <Card className="w-full max-w-md">
         <div onClick={(e) => e.stopPropagation()} className="space-y-4">
           <h2 className="text-lg font-semibold">Unlock {c.displayName}</h2>
@@ -33,7 +33,7 @@ export function UnlockDialog({ c, onClose }: { c: Who; onClose: () => void }) {
           </label>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>Cancel</Button>
-            <Button variant="gold" disabled={(!agree && !open) || (!FREE_NOW && !db.upiPay)} onClick={() => { unlock(c.id); onClose(); }}>{open ? "Payment pending · Enter UTR" : fee > 0 ? `Pay ${inr(fee)}` : "Unlock free"}</Button>
+            <Button variant="main" disabled={(!agree && !open) || (!FREE_NOW && !db.upiPay)} onClick={() => { unlock(c.id); onClose(); }}>{open ? "Payment pending · Enter UTR" : fee > 0 ? `Pay ${inr(fee)}` : "Unlock free"}</Button>
           </div>
           <p className="text-xs text-slate-500">{FREE_NOW ? "Unlocking is free right now." : db.upiPay ? "You pay by UPI. Contacts open as soon as we see the payment." : "Payments are not open yet, so unlocks can't be bought right now. Please write to support@careerchinta.com."} See all unlocks in <Link href="/employer/billing-and-unlocks" className="underline">Plan &amp; unlocks</Link>.</p>
         </div>
@@ -44,7 +44,7 @@ export function UnlockDialog({ c, onClose }: { c: Who; onClose: () => void }) {
 
 export function UnverifiedNote({ className = "" }: { className?: string }) {
   return (
-    <p className={`rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200 ${className}`}>
+    <p className={`rounded-xl bg-slate-50 p-3 text-xs text-navy ring-1 ring-slate-200 ${className}`}>
       <b>Unverified / Untested:</b> skills, experience and salary on this profile are self-declared. They have not been checked in a live observation interview yet.
     </p>
   );

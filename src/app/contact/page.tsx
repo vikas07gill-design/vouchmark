@@ -17,7 +17,7 @@ export default function Contact() {
         ].map(([t, v]) => (
           <div key={t as string} className="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t}</p>
-            <p className="mt-1 font-semibold text-slate-900">{v}</p>
+            <p className="mt-1 font-semibold text-navy">{v}</p>
           </div>
         ))}
       </div>

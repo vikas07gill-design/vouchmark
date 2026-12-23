@@ -70,7 +70,7 @@ export default function PostRequirement() {
                 <div className="flex flex-wrap gap-2">
                   {[...new Set([...skillsForRole(f.role), ...f.skills])].map((s) => (
                     <button key={s} type="button" onClick={() => set("skills", f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s])}
-                      className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>{s}</button>
+                      className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>{s}</button>
                   ))}
                 </div>
               </F>
@@ -80,7 +80,7 @@ export default function PostRequirement() {
               <F label="How soon?">
                 <div className="flex flex-wrap gap-2">
                   {(["Immediate", "Within 30 days", "Exploring"] as const).map((u) => (
-                    <button key={u} type="button" onClick={() => set("urgency", u)} className={cx("rounded-full px-3 py-1 text-sm ring-1", f.urgency === u ? "bg-amber-400 font-semibold ring-amber-500" : "bg-white ring-slate-300")}>{u}</button>
+                    <button key={u} type="button" onClick={() => set("urgency", u)} className={cx("rounded-full px-3 py-1 text-sm ring-1", f.urgency === u ? "bg-navy font-semibold text-white ring-navy" : "bg-white ring-slate-300")}>{u}</button>
                   ))}
                 </div>
               </F>
@@ -88,7 +88,7 @@ export default function PostRequirement() {
                 <F label="Your name"><input value={f.contactName} onChange={(e) => set("contactName", e.target.value)} /></F>
                 <F label="Mobile"><input placeholder="+91 98xxx xxxxx" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></F>
               </div>
-              <Button className="w-full" disabled={!valid || !companyAccess || companyAccess === "pending"} onClick={() => { addRequirement({ ...f, companyId: company?.id ?? "" }); setPosted(true); setF((cur) => ({ ...cur, details: "" })); }}>Publish job for free</Button>
+              <Button variant="main" className="w-full" disabled={!valid || !companyAccess || companyAccess === "pending"} onClick={() => { addRequirement({ ...f, companyId: company?.id ?? "" }); setPosted(true); setF((cur) => ({ ...cur, details: "" })); }}>Publish job for free</Button>
               <p className="text-center text-xs text-slate-500">{!FREE_NOW && companyAccess === "active" ? "Your post stays up while your plan runs." : `Your post stays up for ${JOB_LIVE_DAYS} days. ${FREE_NOW ? "Opening an applicant's contact is free too." : "You pay only when you unlock an applicant."}`}</p>
             </>
           )}
@@ -101,7 +101,7 @@ export default function PostRequirement() {
                   return (
                     <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2">
                       <span>{r.openings}× {r.role} · {r.city} · {SALARY_SLABS.find((s) => s.id === r.slabId)?.label} <PostedAgo date={r.createdAt} className="ml-1" /></span>
-                      <Link href="/employer/hiring" className="shrink-0 font-semibold text-slate-900 underline">{apps} applicant{apps === 1 ? "" : "s"}</Link>
+                      <Link href="/employer/hiring" className="shrink-0 font-semibold text-navy underline">{apps} applicant{apps === 1 ? "" : "s"}</Link>
                     </li>
                   );
                 })}
@@ -119,7 +119,7 @@ export default function PostRequirement() {
         ) : <section>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-bold">{matches.length} tested match{matches.length === 1 ? "" : "es"} right now</h2>
-            <Link href="/talent" className="text-sm font-semibold text-amber-700">Browse all →</Link>
+            <Link href="/talent" className="text-sm font-semibold text-navy">Browse all →</Link>
           </div>
           {matches.length === 0 ? (
             <Card className="border-dashed text-center text-sm text-slate-500">No exact matches yet. Submit the requirement and we&apos;ll prioritise testing candidates that fit.</Card>
@@ -161,14 +161,14 @@ function ImportBox({ onFill }: { onFill: (j: ImportedJob) => void }) {
     }
   };
   return (
-    <div className="space-y-2 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+    <div className="space-y-2 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
       <p className="text-sm font-semibold">Already posted this job on Naukri, LinkedIn or your website?</p>
       <p className="text-xs text-slate-600">Paste its link and we fill the form for you. Only use your own company&apos;s job.</p>
       <div className="flex gap-2">
         <input className="min-w-0 flex-1" inputMode="url" placeholder="https://www.naukri.com/job-listings-..." value={url} onChange={(e) => setUrl(e.target.value)} />
         <Button disabled={busy || url.trim().length < 8} onClick={() => run({ url })}>{busy && !open ? "Reading…" : "Fill"}</Button>
       </div>
-      {!open && <button type="button" className="text-xs font-semibold text-amber-800 underline" onClick={() => setOpen(true)}>Or paste the job text</button>}
+      {!open && <button type="button" className="text-xs font-semibold text-navy underline" onClick={() => setOpen(true)}>Or paste the job text</button>}
       {open && (
         <div className="space-y-2">
           <textarea rows={5} className="w-full" placeholder="Open your job, select all its text (title, location, salary, duties), copy and paste it here." value={text} onChange={(e) => setText(e.target.value)} />

@@ -44,13 +44,13 @@ export default function Evaluate() {
         sub="Score the candidate during the interview, assign a badge tier, set the market salary standard, prescribe modules and publish." />
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <aside className="space-y-3">
-          <Card className="bg-slate-900 text-white">
+          <Card className="!bg-navy text-white">
             <p className="text-xs uppercase text-slate-400">Today&apos;s interview capacity</p>
             <p className="text-2xl font-bold">{slotsUsed(today)} / {DAILY_INTERVIEW_CAP}</p>
           </Card>
           {queue.map((c) => (
             <button key={c.id} onClick={() => setSel(c.id)}
-              className={cx("w-full rounded-xl border p-3 text-left text-sm", sel === c.id ? "border-slate-900 bg-white ring-2 ring-slate-900" : "border-slate-200 bg-white hover:border-slate-400")}>
+              className={cx("w-full rounded-xl border p-3 text-left text-sm", sel === c.id ? "border-navy bg-white ring-2 ring-navy" : "border-slate-200 bg-white hover:border-slate-400")}>
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{c.contact.fullName}</span>
                 <StatusPill status={c.status} />
@@ -96,7 +96,7 @@ function JoiningsAndCoupons() {
                 <td className="py-2 pr-3">{j.status}</td>
                 <td className="py-2 pr-3">{fee ? `${inr(fee.amount)} · ${fee.paidAt ? "received" : "pending"}` : "—"}</td>
                 <td className="py-2 pr-3">{j.couponCode ? `${j.coupon} · ${j.couponCode}` : j.coupon ?? "—"}</td>
-                <td className="py-2">{fee && !fee.paidAt && <Button variant="gold" onClick={() => markPaid(fee.id)}>Fee received · issue coupon</Button>}</td>
+                <td className="py-2">{fee && !fee.paidAt && <Button variant="main" onClick={() => markPaid(fee.id)}>Fee received · issue coupon</Button>}</td>
               </tr>
             );
           })}
@@ -181,7 +181,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
               <div className="mt-1 flex gap-1">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} onClick={() => setScore(k, n)}
-                    className={cx("h-8 flex-1 rounded-md text-sm font-semibold", n <= scores[k] ? (scores[k] >= 4 ? "bg-emerald-500 text-white" : scores[k] >= 3 ? "bg-amber-400" : "bg-rose-400 text-white") : "bg-slate-100 text-slate-400")}>
+                    className={cx("h-8 flex-1 rounded-md text-sm font-semibold", n <= scores[k] ? (scores[k] >= 4 ? "bg-emerald-500 text-white" : scores[k] >= 3 ? "bg-navy text-white" : "bg-rose-400 text-white") : "bg-slate-100 text-slate-400")}>
                     {n}
                   </button>
                 ))}
@@ -197,7 +197,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
           <p className="text-xs text-slate-500">Suggested from scores: <b>{suggested}</b></p>
           <div className="flex flex-wrap gap-2">
             {BADGE_TIERS.map((t) => (
-              <button key={t} onClick={() => { setTier(t); setSlabId(tierSlab[t]); }} className={cx("rounded-full p-0.5", tier === t && "ring-2 ring-slate-900")}>
+              <button key={t} onClick={() => { setTier(t); setSlabId(tierSlab[t]); }} className={cx("rounded-full p-0.5", tier === t && "ring-2 ring-navy")}>
                 <TierBadge tier={t} />
               </button>
             ))}
@@ -228,7 +228,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
           <span>{notes.length} / {NOTE_LIMITS.notes}</span>
         </div>
         {hiddenBits.length > 0 && (
-          <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">
+          <p className="rounded-xl bg-slate-50 p-3 text-xs text-navy ring-1 ring-slate-200">
             Hidden from companies until they unlock: <b>{hiddenBits.join(", ")}</b>. Better to describe the work (&quot;a CA firm with 12 clients&quot;) than name the firm or the person.
           </p>
         )}

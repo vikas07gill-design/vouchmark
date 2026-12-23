@@ -101,11 +101,11 @@ export function OwnerProfiles() {
               const last = (r.c?.notices ?? r.co?.notices ?? []).at(-1);
               return (
                 <Fragment key={r.id}>
-                  <tr className={cx(open === r.id && "bg-amber-50/50")}>
+                  <tr className={cx(open === r.id && "bg-slate-50")}>
                     <td className="px-2 py-2.5"><input type="checkbox" aria-label={`Select ${r.name}`} checked={sel.has(r.id)} onChange={() => toggle(r.id)} /></td>
                     <td className="px-2 py-2.5">
                       <button onClick={() => setOpen(open === r.id ? undefined : r.id)} className="text-left">
-                        <span className="font-semibold text-slate-900 underline decoration-slate-300">{r.name}</span>
+                        <span className="font-semibold text-navy underline decoration-slate-300">{r.name}</span>
                         <span className="block text-xs text-slate-500">{r.sub}</span>
                       </button>
                     </td>
@@ -113,7 +113,7 @@ export function OwnerProfiles() {
                     <td className="px-2 py-2.5">
                       <div className="flex max-w-md flex-wrap gap-1">
                         {r.issues.length === 0 && <span className="text-xs text-emerald-700">All good</span>}
-                        {r.issues.map((i) => <span key={i.key} className={cx("rounded-full px-2 py-0.5 text-xs", i.ask ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-600")}>{i.label}</span>)}
+                        {r.issues.map((i) => <span key={i.key} className={cx("rounded-full px-2 py-0.5 text-xs", i.ask ? "bg-slate-100 text-navy" : "bg-slate-100 text-slate-600")}>{i.label}</span>)}
                       </div>
                     </td>
                     <td className="px-2 py-2.5 text-xs text-slate-500">{last ? fmtDate(last.at.slice(0, 10)) : "—"}</td>
@@ -149,7 +149,7 @@ function Composer({ targets, onClose, onSent }: { targets: Row[]; onClose: () =>
     if (n) { setMsg(`Sent to ${n} ${n === 1 ? "person" : "people"}: bell notification${noEmail ? `, and email to ${n - noEmail}` : " and email"}.`); onSent(); }
   };
   return (
-    <Card className="space-y-3 ring-2 ring-amber-300">
+    <Card className="space-y-3 ring-2 ring-navy">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-bold">Message {targets.length === 1 ? first?.name : `${targets.length} people`}</h3>
         <button onClick={onClose} className="text-sm text-slate-500 underline">Close</button>
@@ -190,7 +190,7 @@ function CandidateDetail({ c, issues }: { c: Candidate; issues: Issue[] }) {
     <div className="grid gap-4 lg:grid-cols-3">
       <Box title="Details">
         <Line k="ID" v={c.id.toUpperCase()} />
-        <Line k="Phone" v={c.contact.phone ? <><a href={`tel:${c.contact.phone}`} className="underline">{c.contact.phone}</a>{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</> : "—"} />
+        <Line k="Phone" v={c.contact.phone ? <><a href={`tel:${c.contact.phone}`} className="underline">{c.contact.phone}</a>{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-slate-100 px-1.5 text-[11px] font-semibold text-navy">mobile not verified</span>}</> : "—"} />
         <Line k="Email" v={c.contact.email ? <a href={`mailto:${c.contact.email}`} className="underline">{c.contact.email}</a> : "—"} />
         <Line k="Role" v={c.role || "—"} />
         <Line k="City" v={c.city || "—"} />
@@ -215,7 +215,7 @@ function CandidateDetail({ c, issues }: { c: Candidate; issues: Issue[] }) {
         <div className="mt-1 flex flex-wrap gap-2">{docs.map((m) => <DocChip key={m.id} m={m} />)}</div>
         {!docs.length && <p className="text-sm text-slate-400">None uploaded</p>}
         <p className="mt-1 text-xs text-slate-500">{docs.filter((m) => m.kind !== "photo").map((m) => DOC_LABELS[m.kind]).join(", ")}</p>
-        <Link href={`/talent/${c.id}`} className="mt-3 inline-block text-sm font-semibold text-amber-700">Open full profile →</Link>
+        <Link href={`/talent/${c.id}`} className="mt-3 inline-block text-sm font-semibold text-navy">Open full profile →</Link>
       </Box>
       <div className="space-y-4">
         <Issues issues={issues} />
@@ -244,7 +244,7 @@ function CompanyDetail({ co, issues }: { co: Company; issues: Issue[] }) {
       <Box title="Details">
         <Line k="ID" v={co.id.toUpperCase()} />
         <Line k="Contact person" v={co.contactName || "—"} />
-        <Line k="Phone" v={co.phone ? <><a href={`tel:${co.phone}`} className="underline">{co.phone}</a>{co.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</> : "—"} />
+        <Line k="Phone" v={co.phone ? <><a href={`tel:${co.phone}`} className="underline">{co.phone}</a>{co.phoneVerified === false && <span className="ml-1 rounded bg-slate-100 px-1.5 text-[11px] font-semibold text-navy">mobile not verified</span>}</> : "—"} />
         <Line k="Email" v={co.email ? <a href={`mailto:${co.email}`} className="underline">{co.email}</a> : "—"} />
         <Line k="GST" v={co.gst || "—"} />
         <Line k="City" v={co.city || "—"} />
@@ -297,16 +297,16 @@ function Line({ k, v }: { k: string; v: React.ReactNode }) {
   return <p className="flex justify-between gap-3 py-0.5 text-sm"><span className="text-slate-500">{k}</span><span className="text-right font-medium">{v}</span></p>;
 }
 function Stat({ n, l, warn }: { n: string; l: string; warn?: boolean }) {
-  return <div className={cx("rounded-xl p-3 ring-1", warn ? "bg-amber-50 ring-amber-200" : "bg-white ring-slate-200")}><p className="text-xl font-extrabold">{n}</p><p className="text-xs text-slate-500">{l}</p></div>;
+  return <div className={cx("rounded-xl p-3 ring-1", warn ? "bg-slate-50 ring-slate-200" : "bg-white ring-slate-200")}><p className="text-xl font-extrabold">{n}</p><p className="text-xs text-slate-500">{l}</p></div>;
 }
 function Meter({ v }: { v: number }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="h-2 w-16 rounded-full bg-slate-100"><div className={cx("h-2 rounded-full", v >= 80 ? "bg-emerald-500" : v >= 50 ? "bg-amber-400" : "bg-rose-400")} style={{ width: `${v}%` }} /></div>
+      <div className="h-2 w-16 rounded-full bg-slate-100"><div className={cx("h-2 rounded-full", v >= 80 ? "bg-emerald-500" : v >= 50 ? "bg-navy" : "bg-rose-400")} style={{ width: `${v}%` }} /></div>
       <span className="text-xs font-semibold">{v}%</span>
     </div>
   );
 }
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button onClick={onClick} className={cx("rounded-full px-3 py-1 text-xs font-semibold ring-1", on ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-700 ring-slate-200 hover:bg-slate-50")}>{children}</button>;
+  return <button onClick={onClick} className={cx("rounded-full px-3 py-1 text-xs font-semibold ring-1", on ? "bg-navy text-white ring-navy" : "bg-white text-slate-700 ring-slate-200 hover:bg-slate-50")}>{children}</button>;
 }

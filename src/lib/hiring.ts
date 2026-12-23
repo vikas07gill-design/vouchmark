@@ -35,13 +35,13 @@ export const to12 = (t: string) => {
 };
 
 export const STAGE_STYLE: Record<HiringStage, string> = {
-  Applied: "bg-teal-100 text-teal-800",
+  Applied: "bg-slate-100 text-slate-700",
   Unlocked: "bg-slate-100 text-slate-700",
-  "Interview proposed": "bg-sky-100 text-sky-800",
-  "Interview confirmed": "bg-indigo-100 text-indigo-800",
-  "Interview done": "bg-violet-100 text-violet-800",
-  "Offer sent": "bg-amber-100 text-amber-800",
-  "Offer accepted": "bg-orange-100 text-orange-800",
+  "Interview proposed": "bg-slate-200 text-navy",
+  "Interview confirmed": "bg-slate-200 text-navy",
+  "Interview done": "bg-slate-200 text-navy",
+  "Offer sent": "bg-navy text-white",
+  "Offer accepted": "bg-navy text-white",
   Joined: "bg-emerald-100 text-emerald-800",
   "Not selected": "bg-rose-100 text-rose-700",
   Withdrawn: "bg-rose-100 text-rose-700",

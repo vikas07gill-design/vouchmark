@@ -25,7 +25,7 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
             {tested && c.evaluation && <TierBadge tier={c.evaluation.tier} />}
             {salaryVerifiedOf(c) && <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">₹ Payslip verified</span>}
           </div>
-          <Link href={`/talent/${c.id}`} className="mt-2 block font-semibold text-slate-900 hover:underline">{c.role}</Link>
+          <Link href={`/talent/${c.id}`} className="mt-2 block font-semibold text-navy hover:underline">{c.role}</Link>
           <p className="text-sm text-slate-500">
             {c.experienceYears} yrs exp · {c.city} · ID {c.id.toUpperCase()}
           </p>
@@ -46,13 +46,13 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
       <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
         <Lock />
         {c.contact ? (
-          <span className="text-slate-800">{c.contact.fullName} · {c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</span>
+          <span className="text-slate-800">{c.contact.fullName} · {c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-slate-100 px-1.5 text-[11px] font-semibold text-navy">mobile not verified</span>}</span>
         ) : (
           <span>Mobile &amp; email hidden · unlock {FREE_NOW ? "free" : <>for {inr(unlockFeeFor(c.status))}</>} ({UNLOCK_DAYS} days)</span>
         )}
       </div>
       {!tested && (
-        <p className="-mt-2 text-[11px] leading-snug text-amber-800">Unverified / Untested: skills and claims are self-declared and not yet checked in a live interview.</p>
+        <p className="-mt-2 text-[11px] leading-snug text-navy">Unverified / Untested: skills and claims are self-declared and not yet checked in a live interview.</p>
       )}
 
       <div className="mt-auto flex gap-2">
@@ -62,9 +62,9 @@ export function CandidateCard({ c, shortlisted, onShortlist, onRequestVerificati
         </Button>
       </div>
       {c.status === "Pending Review" ? (
-        <p className="-mt-2 rounded-lg bg-orange-50 px-3 py-2 text-center text-xs font-medium text-orange-800">Interview scheduled. Badge coming soon.</p>
+        <p className="-mt-2 rounded-lg bg-slate-50 px-3 py-2 text-center text-xs font-medium text-navy">Interview scheduled. Badge coming soon.</p>
       ) : !tested && onRequestVerification ? (
-        <button className="-mt-2 text-xs font-semibold text-amber-700 underline disabled:no-underline disabled:opacity-60" onClick={onRequestVerification} disabled={requested}>
+        <button className="-mt-2 text-xs font-semibold text-navy underline disabled:no-underline disabled:opacity-60" onClick={onRequestVerification} disabled={requested}>
           {requested ? "✓ Verification requested" : "Ask us to test this profile"}
         </button>
       ) : null}

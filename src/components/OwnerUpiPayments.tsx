@@ -13,7 +13,7 @@ type Result = {
 
 const STATUS: Record<PayRequest["status"], [string, string]> = {
   awaiting: ["Not paid yet", "bg-slate-100 text-slate-700"],
-  submitted: ["Paid, to check", "bg-amber-100 text-amber-800"],
+  submitted: ["Paid, to check", "bg-slate-100 text-navy"],
   approved: ["Received", "bg-emerald-100 text-emerald-800"],
   rejected: ["Rejected", "bg-rose-100 text-rose-700"],
   failed: ["Needs a look", "bg-rose-100 text-rose-700"],
@@ -80,7 +80,7 @@ export function OwnerUpiPayments() {
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <span className={cx("rounded-full px-3 py-1 text-xs font-semibold", u.on ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600")}>{u.on ? "On" : "Off: nothing paid can be bought (only 100% codes)"}</span>
           {u.on ? <><Button variant="secondary" onClick={() => save(true)}>Save</Button><Button variant="ghost" onClick={() => save(false)}>Switch off</Button></>
-            : <><Button variant="secondary" onClick={() => save(false)}>Save</Button><Button variant="gold" onClick={() => save(true)}>Switch UPI payments on</Button></>}
+            : <><Button variant="secondary" onClick={() => save(false)}>Save</Button><Button variant="main" onClick={() => save(true)}>Switch UPI payments on</Button></>}
           {msg && <p className={cx("text-sm", msg.includes("on.") || msg === "Saved." ? "text-emerald-700" : "text-rose-600")}>{msg}</p>}
         </div>
         <p className="mt-2 text-xs text-slate-500">Tip: open your UPI app, tap your profile and copy the UPI ID exactly. Make one small test payment to yourself from another phone before switching on.</p>
@@ -93,14 +93,14 @@ export function OwnerUpiPayments() {
           <input type="file" accept=".pdf,.csv,.txt,application/pdf,text/csv,text/plain" onChange={(e) => { setFile(e.target.files?.[0]); setUpErr(""); }} className="text-sm" />
           <label className="block text-sm"><span className="font-semibold">PDF password (if any)</span>
             <input type="password" autoComplete="off" className="mt-1 w-44" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-          <Button variant="gold" disabled={!file || busy} onClick={upload}>{busy ? "Checking…" : "Check payments"}</Button>
+          <Button variant="main" disabled={!file || busy} onClick={upload}>{busy ? "Checking…" : "Check payments"}</Button>
         </div>
         {upErr && <p className="mt-3 text-sm text-rose-600">{upErr}</p>}
         {result && (
           <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
             <p><b className="text-emerald-700">{result.approved.length} payment{result.approved.length === 1 ? "" : "s"} found and opened.</b>{result.waiting > 0 && ` ${result.waiting} not in this statement yet.`}</p>
             {result.approved.map((a) => <p key={a.id}>✓ {a.who} · {inr(a.amount)} · UTR {a.utr}</p>)}
-            {result.needsLook.map((a) => <p key={a.id} className="text-amber-800">? {a.who} · {inr(a.amount)} · UTR {a.utr}: {a.why}. Check and approve below.</p>)}
+            {result.needsLook.map((a) => <p key={a.id} className="text-navy">? {a.who} · {inr(a.amount)} · UTR {a.utr}: {a.why}. Check and approve below.</p>)}
           </div>
         )}
       </Card>
@@ -109,8 +109,8 @@ export function OwnerUpiPayments() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">UPI payments to check ({toCheck.length})</h2>
           <div className="flex gap-2 text-sm">
-            <button className={cx("rounded-full px-3 py-1", show === "open" ? "bg-slate-900 text-white" : "ring-1 ring-slate-300")} onClick={() => setShow("open")}>Open</button>
-            <button className={cx("rounded-full px-3 py-1", show === "all" ? "bg-slate-900 text-white" : "ring-1 ring-slate-300")} onClick={() => setShow("all")}>All</button>
+            <button className={cx("rounded-full px-3 py-1", show === "open" ? "bg-navy text-white" : "ring-1 ring-slate-300")} onClick={() => setShow("open")}>Open</button>
+            <button className={cx("rounded-full px-3 py-1", show === "all" ? "bg-navy text-white" : "ring-1 ring-slate-300")} onClick={() => setShow("all")}>All</button>
           </div>
         </div>
         {list.length === 0 ? <p className="py-4 text-sm text-slate-500">Nothing here.</p> : (

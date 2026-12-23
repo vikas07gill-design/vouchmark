@@ -31,7 +31,7 @@ export default async function GovtJobPage({ params }: Props) {
       <Card className="mx-auto max-w-lg space-y-2 text-center">
         <h1 className="text-xl font-bold">Notice not found</h1>
         <p className="text-sm text-slate-600">This government job notice may have closed or been removed.</p>
-        <Link href="/govt-jobs" className="font-semibold text-amber-700 underline">See all government jobs</Link>
+        <Link href="/govt-jobs" className="font-semibold text-navy underline">See all government jobs</Link>
       </Card>
     );
   }
@@ -58,12 +58,12 @@ export default async function GovtJobPage({ params }: Props) {
       <Card className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <GovtStatusPill j={j} />
-          {j.featured && <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">★ Featured</span>}
+          {j.featured && <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-navy">★ Featured</span>}
         </div>
         <p className="text-sm font-semibold text-slate-500">{j.org}</p>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{j.title}</h1>
         <div className="flex flex-wrap gap-2 pt-1">
-          {st !== "closed" && <a href={j.applyUrl} target="_blank" rel="noopener nofollow" className="rounded-full bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white">Apply on official site ↗</a>}
+          {st !== "closed" && <a href={j.applyUrl} target="_blank" rel="noopener nofollow" className="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-navy hover:bg-brand-dark">Apply on official site ↗</a>}
           {j.notificationUrl && <a href={j.notificationUrl} target="_blank" rel="noopener nofollow" className="rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold">Official notification ↗</a>}
           <ShareGovtJob title={j.title} lastDate={fmtDate(j.lastDate)} />
         </div>

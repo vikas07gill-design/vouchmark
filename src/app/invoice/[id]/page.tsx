@@ -45,7 +45,7 @@ export default function Invoice() {
             <p>No. <b>{no}</b></p>
             <p>Date: {fmtDate(p.raisedAt)}</p>
             <p>Due: {fmtDate(p.dueDate)}</p>
-            <p className={p.paidAt ? "font-semibold text-emerald-700" : "font-semibold text-amber-700"}>{p.paidAt ? `Paid ${fmtDate(p.paidAt)}` : "Unpaid"}</p>
+            <p className={p.paidAt ? "font-semibold text-emerald-700" : "font-semibold text-navy"}>{p.paidAt ? `Paid ${fmtDate(p.paidAt)}` : "Unpaid"}</p>
           </div>
         </div>
         <div className="text-sm">

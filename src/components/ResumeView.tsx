@@ -51,26 +51,26 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
   return (
     <article className="overflow-hidden break-words rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
       {/* Header */}
-      <header className="flex flex-col gap-6 bg-slate-950 p-6 text-white sm:flex-row sm:items-center sm:p-8">
+      <header className="flex flex-col gap-6 bg-navy p-6 text-white sm:flex-row sm:items-center sm:p-8">
         <div className="h-32 w-24 shrink-0 overflow-hidden rounded-xl bg-white ring-4 ring-white/10">
           {photo ? <img src={photo} alt={`${c.contact.fullName} photo`} className="h-full w-full object-cover" /> : (
-            <span className="grid h-full w-full place-items-center bg-gradient-to-br from-amber-400 to-orange-500 text-3xl font-extrabold text-white">
+            <span className="grid h-full w-full place-items-center bg-white text-3xl font-extrabold text-navy">
               {c.contact.fullName.split(" ").map((x) => x[0]).slice(0, 2).join("")}
             </span>
           )}
         </div>
         <div className="flex-1">
           <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{c.contact.fullName}</h2>
-          <p className="mt-1 text-lg text-amber-300">{c.role}</p>
+          <p className="mt-1 text-lg text-slate-300">{c.role}</p>
           {r?.headline && <p className="mt-0.5 text-sm font-medium text-slate-200">{r.headline}</p>}
           <p className="text-sm text-slate-400">{c.city} · {c.experienceYears} years experience{r?.openToRelocate && " · Open to relocation"}</p>
           {showContact ? (
-            <p className="mt-2 text-sm text-slate-300">📞 {c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>} · ✉️ {c.contact.email}</p>
+            <p className="mt-2 text-sm text-slate-300">📞 {c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-slate-100 px-1.5 text-[11px] font-semibold text-navy">mobile not verified</span>} · ✉️ {c.contact.email}</p>
           ) : <p className="mt-2 text-sm text-slate-400">Contact via {BRAND}</p>}
           <div className="mt-3 flex flex-wrap gap-2 text-xs">
             {ev ? <TierBadge tier={ev.tier} /> : <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-semibold">Not yet tested</span>}
-            {slab && <span className="rounded-full bg-emerald-400/15 px-2.5 py-0.5 font-semibold text-emerald-300 ring-1 ring-emerald-400/30">Market standard {slab.label}</span>}
-            {verified > 0 && <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-slate-900">✓ {verified} documents verified</span>}
+            {slab && <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-semibold text-white ring-1 ring-white/20">Market standard {slab.label}</span>}
+            {verified > 0 && <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-navy">✓ {verified} documents verified</span>}
           </div>
         </div>
       </header>
@@ -100,7 +100,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
               )}
               {points.length > 0 && (
                 <Section n={2} title="Work performed">
-                  <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 marker:text-amber-500">
+                  <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700 marker:text-navy">
                     {points.map((p, i) => <li key={i}><Point text={p} /></li>)}
                   </ul>
                 </Section>
@@ -112,7 +112,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
         <Section n={3} title="Skills">
           {r?.competencies && r.competencies.length > 0 && (
             <div className="mb-3 flex flex-wrap gap-2">
-              {r.competencies.map((x) => <span key={x} className="rounded-full bg-slate-900 px-3 py-1 text-sm font-medium text-white">{x}</span>)}
+              {r.competencies.map((x) => <span key={x} className="rounded-full bg-navy px-3 py-1 text-sm font-medium text-white">{x}</span>)}
             </div>
           )}
           {!isFinanceRole(c.role) ? (
@@ -123,7 +123,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
               return (
                 <div key={g} className="rounded-2xl bg-slate-50 p-4">
                   <p className="text-xs font-semibold text-slate-500">{g}</p>
-                  <p className="mt-1 font-semibold text-slate-900">{has.length ? has.join(", ") : "—"}</p>
+                  <p className="mt-1 font-semibold text-navy">{has.length ? has.join(", ") : "—"}</p>
                 </div>
               );
             })}
@@ -147,10 +147,10 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
               {/* By joining date: the current ("Present") job on top, then each earlier one below it. */}
               {[...r.jobs].sort((a, b) => Number(!a.to) === Number(!b.to) ? (b.from || "").localeCompare(a.from || "") : a.to ? 1 : -1).map((j) => (
                 <li key={j.id} className="relative">
-                  <span className={cx("absolute -left-[33px] top-1 h-4 w-4 rounded-full ring-4 ring-white", j.to ? "bg-slate-300" : "bg-amber-500")} />
-                  <p className="text-lg font-extrabold leading-snug text-slate-900">{j.company}</p>
+                  <span className={cx("absolute -left-[33px] top-1 h-4 w-4 rounded-full ring-4 ring-white", j.to ? "bg-slate-300" : "bg-navy")} />
+                  <p className="text-lg font-extrabold leading-snug text-navy">{j.company}</p>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <p className="text-sm font-semibold text-amber-700">{j.title}</p>
+                    <p className="text-sm font-semibold text-navy">{j.title}</p>
                     <p className="text-xs font-medium text-slate-500">{ym(j.from)} – {ym(j.to)} · {duration(j.from, j.to)}</p>
                   </div>
                   {j.verifiedBy && <p className="mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">✓ Employment verified · {j.verifiedBy}</p>}
@@ -167,7 +167,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
             <div className="space-y-3 sm:hidden">
               {r.education.map((e) => (
                 <div key={e.id} className="rounded-2xl bg-slate-50 p-4 text-sm">
-                  <p className="font-semibold text-slate-900">{e.degree}</p>
+                  <p className="font-semibold text-navy">{e.degree}</p>
                   <p className="text-slate-600">{e.institute}</p>
                   <p className="mt-1 text-xs text-slate-500">{[e.year, e.score].filter(Boolean).join(" · ")}</p>
                   {e.certDocId && <div className="mt-2">{docLine(e.certDocId)}</div>}
@@ -198,7 +198,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
         {r && (r.certifications.length > 0 || r.languages.length > 0) && (
           <Section n={6} title="Certifications & languages">
             <div className="flex flex-wrap gap-2">
-              {r.certifications.map((x) => <span key={x} className="rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-900 ring-1 ring-amber-200">🎓 {x}</span>)}
+              {r.certifications.map((x) => <span key={x} className="rounded-full bg-slate-50 px-3 py-1 text-sm font-medium text-navy ring-1 ring-slate-200">🎓 {x}</span>)}
               {r.languages.map((x) => <span key={x} className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700">🗣 {x}</span>)}
             </div>
           </Section>
@@ -210,7 +210,7 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
           </Section>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 p-4 text-sm ring-1 ring-amber-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50 p-4 text-sm ring-1 ring-slate-200">
           <p><b>{BRAND} verified profile.</b> {docs.length > 0 ? `${verified} of ${docs.length} documents checked by our team.` : "Documents not yet uploaded."}</p>
           {c.shareCode && <p className="break-all text-xs text-slate-500">{DOMAIN}{sharePath(c)}</p>}
         </div>
@@ -222,8 +222,8 @@ export function ResumeView({ c, mode = "owner", onVerify }: { c: Candidate; mode
 function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-900">
-        <span className="h-4 w-1.5 rounded-full bg-amber-500" data-n={n} />{title}
+      <h3 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-navy">
+        <span className="h-4 w-1.5 rounded-full bg-navy" data-n={n} />{title}
       </h3>
       {children}
     </section>
@@ -233,7 +233,7 @@ function Fact({ k, v }: { k: string; v: string }) {
   return (
     <div className="rounded-2xl bg-slate-50 p-3">
       <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{k}</dt>
-      <dd className="mt-0.5 text-sm font-semibold text-slate-900">{v}</dd>
+      <dd className="mt-0.5 text-sm font-semibold text-navy">{v}</dd>
     </div>
   );
 }

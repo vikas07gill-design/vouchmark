@@ -43,7 +43,7 @@ export default function HiringBoard() {
   return (
     <div className="space-y-6">
       <HeroCard>
-        <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">{role === "owner" ? "All companies (owner view)" : company?.name}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">{role === "owner" ? "All companies (owner view)" : company?.name}</p>
         <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Hiring board</h1>
         <p className="mt-1 text-sm text-slate-400">Every unlocked candidate gets a card: slots, chat, emails and offer letter.</p>
         <div className="mt-5 grid grid-cols-4 gap-2 sm:gap-3">
@@ -70,7 +70,7 @@ export default function HiringBoard() {
           <ul className="space-y-2">
             {needsMe.map((h) => (
               <li key={h.id}>
-                <Link href={`/employer/hiring/${h.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3 text-sm">
+                <Link href={`/employer/hiring/${h.id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-slate-50 p-3 text-sm">
                   <span><b>{name(db, h)}</b> · {nextAction(h).company}</span><span className="text-slate-400">›</span>
                 </Link>
               </li>
@@ -95,7 +95,7 @@ export default function HiringBoard() {
                 <div className="space-y-2">
                   {items.map((h) => (
                     <Link key={h.id} href={`/employer/hiring/${h.id}`} className="block rounded-2xl bg-white p-3 shadow-[0_4px_0_#e2e8f0] ring-1 ring-slate-200">
-                      <p className="font-semibold text-slate-900">{name(db, h)}</p>
+                      <p className="font-semibold text-navy">{name(db, h)}</p>
                       <p className="text-xs text-slate-500">{h.role}{role === "owner" ? ` · ${h.company}` : ""}</p>
                       <div className="mt-2"><StagePill stage={h.stage} /></div>
                       {nextAction(h).company && <p className="mt-2 text-xs text-slate-600">→ {nextAction(h).company}</p>}

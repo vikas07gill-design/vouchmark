@@ -31,7 +31,7 @@ export function JoinSteps({ h }: { h: Hiring }) {
         {j.designation} · {inr(j.monthlySalary)} / month · joined {fmtDate(j.joiningDate)} · coupon: {j.coupon ?? "not chosen"}
       </p>
       {j.couponCode && (
-        <div className="rounded-xl bg-amber-400 p-4 text-slate-950">
+        <div className="rounded-xl bg-navy p-4 text-white">
           <p className="text-xs font-semibold uppercase tracking-wide">Your {j.coupon?.toLowerCase()} coupon · {inr(j.couponValue ?? COUPON_VALUE)}</p>
           <p className="mt-1 font-mono text-2xl font-extrabold tracking-wider">{j.couponCode}</p>
           <p className="text-xs">Issued {j.issuedAt && fmtDate(j.issuedAt)}. Congratulations on your new job!</p>
@@ -63,7 +63,7 @@ export function IJoinedForm({ h, onDone }: { h: Hiring; onDone?: () => void }) {
         {letter ? <DocChip m={letter} onRemove={() => setLetter(undefined)} /> : <DocUpload kind="joining" label="Upload joining letter" onUploaded={setLetter} />}
       </div>
       <CouponPick value={f.coupon} onChange={(coupon) => setF({ ...f, coupon })} />
-      <Button variant="gold" disabled={!f.joiningDate || !f.monthlySalary} onClick={() => {
+      <Button variant="main" disabled={!f.joiningDate || !f.monthlySalary} onClick={() => {
         if (letter && me) {
           // Keep the letter in My Documents, shared with this company for 30 days.
           const r = me.resume ?? { summary: "", education: [], jobs: [], certifications: [], languages: [], docs: {} };
@@ -85,7 +85,7 @@ export function CouponPick({ value, onChange }: { value?: "Movie" | "Food"; onCh
       <div className="flex gap-2">
         {COUPON_TYPES.map((t) => (
           <button key={t} type="button" onClick={() => onChange(t)}
-            className={cx("rounded-full px-4 py-2 text-sm font-semibold ring-1", value === t ? "bg-slate-900 text-white ring-slate-900" : "bg-white ring-slate-300")}>
+            className={cx("rounded-full px-4 py-2 text-sm font-semibold ring-1", value === t ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>
             {t === "Movie" ? "🎬 Movie coupon" : "🍔 Food coupon"}
           </button>
         ))}
@@ -109,7 +109,7 @@ export function IJoinedCard() {
     <details open={tracked.length > 0} className="group rounded-3xl bg-white shadow-[0_8px_24px_-16px_rgba(15,23,42,.35)] ring-1 ring-slate-200">
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
         <h2 className="flex-1 text-base font-bold sm:text-lg">I Joined</h2>
-        <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">{tracked.length ? "Coupon status" : `Get a ${inr(COUPON_VALUE)} coupon`}</span>
+        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-navy">{tracked.length ? "Coupon status" : `Get a ${inr(COUPON_VALUE)} coupon`}</span>
         <span className="shrink-0 text-slate-400 transition-transform group-open:rotate-180">▾</span>
       </summary>
       <div className="space-y-4 px-5 pb-5">

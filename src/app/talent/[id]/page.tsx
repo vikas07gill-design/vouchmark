@@ -26,7 +26,7 @@ export default function Profile() {
 
   return (
     <div className="space-y-6">
-      <Link href="/talent" className="text-sm text-slate-500 hover:text-slate-900">← All profiles</Link>
+      <Link href="/talent" className="text-sm text-slate-500 hover:text-navy">← All profiles</Link>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <Card>
@@ -74,7 +74,7 @@ export default function Profile() {
             {tested && slab && <p className="mt-1 text-sm text-slate-500">Market standard for this profile: <b className="text-slate-700">{slab.label}</b>. Shown for reference only.</p>}
             <div className="mt-5 space-y-2">
               {role === "company" && !c.contact && (
-                <Button className="w-full" variant="gold" disabled={!canUnlock(c.id)} onClick={() => setPaying(true)}>
+                <Button className="w-full" variant="main" disabled={!canUnlock(c.id)} onClick={() => setPaying(true)}>
                   {unlockUntil(c.id) ? "Unlock again" : "Unlock mobile & email"} · {priceTag(unlockFeeFor(c.status))}
                 </Button>
               )}
@@ -82,7 +82,7 @@ export default function Profile() {
               {c.status === "Untested" ? (
                 <Button className="w-full" variant="ghost" onClick={() => requestVerification(c.id)}>Ask us to test this profile ({c.verificationRequests} so far)</Button>
               ) : c.status === "Pending Review" ? (
-                <p className="rounded-xl bg-orange-50 p-3 text-center text-sm text-orange-800">Interview scheduled. Badge coming soon.</p>
+                <p className="rounded-xl bg-slate-50 p-3 text-center text-sm text-navy">Interview scheduled. Badge coming soon.</p>
               ) : null}
             </div>
           </Card>
@@ -90,7 +90,7 @@ export default function Profile() {
             <p className="flex items-center gap-2 text-sm font-semibold"><Lock /> Contact details</p>
             {c.contact ? (
               <div className="mt-2 space-y-1 text-sm">
-                <p>{c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">mobile not verified</span>}</p><p>{c.contact.email}</p><p className="text-slate-500">{c.contact.currentEmployer}</p>
+                <p>{c.contact.phone}{c.contact.phoneVerified === false && <span className="ml-1 rounded bg-slate-100 px-1.5 text-[11px] font-semibold text-navy">mobile not verified</span>}</p><p>{c.contact.email}</p><p className="text-slate-500">{c.contact.currentEmployer}</p>
                 {unlockUntil(c.id) && <p className="pt-1 text-xs text-slate-500">Open until {fmtDate(unlockUntil(c.id)!)}</p>}
               </div>
             ) : <p className="mt-2 text-sm text-slate-500">Mobile number and email are hidden. Unlock {FREE_NOW ? "free" : <>for {inr(unlockFeeFor(c.status))}</>} to see them for 30 days{unlockUntil(c.id) ? ` (your last unlock ended ${fmtDate(unlockUntil(c.id)!)})` : ""}.</p>}

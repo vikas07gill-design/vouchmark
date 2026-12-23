@@ -68,20 +68,20 @@ export default function Login() {
     <>
     <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 lg:grid-cols-[1fr_1.1fr]">
       {/* Brand panel */}
-      <div className="relative hidden overflow-hidden bg-[#111827] p-10 text-white lg:block">
+      <div className="relative hidden overflow-hidden bg-navy p-10 text-white lg:block">
         <div className="relative flex h-full flex-col">
           <p className="flex items-center gap-2 text-lg font-extrabold">
             <LogoMark />{BRAND}
           </p>
           <h1 className="mt-12 text-4xl font-extrabold leading-tight">
-            {side === "job" ? <>Get hired for<br />what you can <span className="text-amber-400">prove.</span></> : <>Hire people who&apos;ve<br />already <span className="text-amber-400">proved it.</span></>}
+            {side === "job" ? <>Get hired for<br />what you can prove.</> : <>Hire people who&apos;ve<br />already proved it.</>}
           </h1>
           <ul className="mt-8 space-y-4 text-sm text-slate-300">
             {(side === "job"
               ? ["Free profile and a resume link you can share anywhere", "Free live skill test and a badge employers can check", "Interviews, offers and joining tracked in one place"]
               : ["Skill-tested candidates with their expected in-hand salary", "Contacts stay private until you choose to unlock", "Interviews, offers and joining tracked in one place"]
             ).map((t) => (
-              <li key={t} className="flex gap-3"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-emerald-500/20 text-xs text-emerald-300">✓</span>{t}</li>
+              <li key={t} className="flex gap-3"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/10 text-xs text-white">✓</span>{t}</li>
             ))}
           </ul>
           <p className="mt-auto pt-10 text-xs text-slate-500">Accounts and finance jobs in Delhi NCR.</p>
@@ -96,7 +96,7 @@ export default function Login() {
         <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5">
           {([["job", "Find a job"], ["hire", "Hire people"]] as const).map(([k, label]) => (
             <button key={k} onClick={() => { setSide(k); setMsg(""); }}
-              className={cx("rounded-xl px-4 py-3 text-sm font-bold transition", side === k ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800")}>
+              className={cx("rounded-xl px-4 py-3 text-sm font-bold transition", side === k ? "bg-white text-navy shadow-sm" : "text-slate-500 hover:text-slate-800")}>
               {label}
             </button>
           ))}
@@ -114,13 +114,13 @@ export default function Login() {
               <input type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && valid && !busy && sendCode()} className="mt-1.5 w-full px-3 py-3 text-base" />
             ) : (
-            <div className="mt-1.5 flex overflow-hidden rounded-xl ring-1 ring-slate-300 focus-within:ring-2 focus-within:ring-slate-900">
+            <div className="mt-1.5 flex overflow-hidden rounded-xl ring-1 ring-slate-300 focus-within:ring-2 focus-within:ring-navy">
               <span className="grid place-items-center bg-slate-50 px-3 text-sm font-semibold text-slate-600">+91</span>
               <input inputMode="numeric" autoComplete="tel-national" placeholder="98xxx xxxxx" value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={(e) => e.key === "Enter" && valid && !busy && sendCode()}
                 className="min-w-0 flex-1 !rounded-none !border-0 px-3 py-3 text-base !ring-0 focus:outline-none" />
             </div>
             )}
-            <button disabled={!valid || busy} onClick={sendCode} className="mt-4 w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:bg-slate-300">
+            <button disabled={!valid || busy} onClick={sendCode} className="mt-4 w-full rounded-xl bg-brand py-3.5 text-sm font-bold text-navy transition hover:bg-brand-dark disabled:bg-slate-200 disabled:text-slate-500">
               {busy ? "Sending…" : "Send one-time code"}
             </button>
             <p className="mt-2 text-center text-xs text-slate-400">We&apos;ll send a 6-digit code to this {method === "email" ? "email" : "number"}. New here? The same step creates your account.</p>
@@ -133,8 +133,8 @@ export default function Login() {
               onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
               onPaste={(e) => { const d = e.clipboardData.getData("text").replace(/\D/g, ""); if (d) { e.preventDefault(); setCode(d.slice(0, 6)); } }}
               onKeyDown={(e) => e.key === "Enter" && code.length === 6 && !busy && checkCode()} className="mt-1.5 w-full text-center text-2xl tracking-[0.5em]" autoFocus />
-            {demoCode && <p className="mt-2 rounded-xl bg-sky-50 p-3 text-sm text-sky-900">Test mode ({method === "email" ? "email" : "SMS"} not connected yet): your code is <b className="tracking-widest">{demoCode}</b></p>}
-            <button disabled={code.length !== 6 || busy} onClick={checkCode} className="mt-4 w-full rounded-xl bg-slate-900 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800 disabled:bg-slate-300">
+            {demoCode && <p className="mt-2 rounded-xl bg-slate-50 p-3 text-sm text-navy">Test mode ({method === "email" ? "email" : "SMS"} not connected yet): your code is <b className="tracking-widest">{demoCode}</b></p>}
+            <button disabled={code.length !== 6 || busy} onClick={checkCode} className="mt-4 w-full rounded-xl bg-brand py-3.5 text-sm font-bold text-navy transition hover:bg-brand-dark disabled:bg-slate-200 disabled:text-slate-500">
               {busy ? "Checking…" : "Verify and continue"}
             </button>
             <div className="mt-2 flex justify-between text-xs text-slate-500">
@@ -143,7 +143,7 @@ export default function Login() {
             </div>
           </>
         )}
-        {msg && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{msg}</p>}
+        {msg && <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-navy">{msg}</p>}
 
         {db.demoMode && <>
         <div className="my-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -159,9 +159,9 @@ export default function Login() {
 
         <p className="mt-6 text-center text-sm text-slate-500">
           {side === "job" ? (
-            <>New here? Verify your email above and we&apos;ll create your free profile. <Link href="/about" className="font-semibold text-slate-900 underline">How it works</Link></>
+            <>New here? Verify your email above and we&apos;ll create your free profile. <Link href="/about" className="font-semibold text-navy underline">How it works</Link></>
           ) : (
-            <>New employer? Verify your email above to register, or <Link href="/about" className="font-semibold text-slate-900 underline">see how {BRAND} works</Link></>
+            <>New employer? Verify your email above to register, or <Link href="/about" className="font-semibold text-navy underline">see how {BRAND} works</Link></>
           )}
         </p>
       </div>
@@ -174,9 +174,9 @@ function Demo({ initials, title, sub, onClick }: { initials: string; title: stri
   const ini = initials.split(" ").filter((w) => /[A-Za-z]/.test(w[0] ?? "")).map((w) => w[0]).slice(0, 2).join("");
   return (
     <button onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left ring-1 ring-slate-200 transition hover:bg-slate-50 hover:ring-slate-300">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-100 to-orange-100 text-xs font-bold text-orange-800">{ini}</span>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-bold text-navy">{ini}</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-slate-900">{title}</span>
+        <span className="block truncate text-sm font-semibold text-navy">{title}</span>
         <span className="block truncate text-xs text-slate-500">{sub}</span>
       </span>
       <span className="text-slate-300">→</span>

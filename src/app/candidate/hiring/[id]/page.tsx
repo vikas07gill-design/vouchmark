@@ -24,7 +24,7 @@ export default function CandidateHiringCard({ params }: { params: Promise<{ id: 
   }
   return (
     <div className="space-y-4">
-      <Link href="/candidate/dashboard" className="text-sm font-semibold text-slate-600 hover:text-slate-900">← My dashboard</Link>
+      <Link href="/candidate/dashboard" className="text-sm font-semibold text-slate-600 hover:text-navy">← My dashboard</Link>
       <HiringRoom h={h} as="candidate" />
     </div>
   );

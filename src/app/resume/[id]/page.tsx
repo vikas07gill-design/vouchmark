@@ -17,7 +17,7 @@ export default function EmployerResume() {
         <p className="mx-auto w-fit text-slate-400"><Lock /></p>
         <h1 className="text-xl font-bold">Resume locked</h1>
         <p className="text-sm text-slate-600">Resumes and verified documents open after you shortlist and unlock a tested candidate.</p>
-        <Link href="/employer/shortlist" className="font-semibold text-amber-700 underline">Go to shortlist</Link>
+        <Link href="/employer/shortlist" className="font-semibold text-navy underline">Go to shortlist</Link>
       </Card>
     );
   }

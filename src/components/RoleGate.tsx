@@ -46,7 +46,7 @@ export function RoleGate({ children }: { children: React.ReactNode }) {
         <h1 className="text-xl font-bold">This page is for {rule.roles.map((r) => ROLE_LABEL[r]).join(" / ")} logins</h1>
         <p className="text-sm text-slate-600">You are logged in as {ROLE_LABEL[role]}. Each side of {BRAND} only sees its own pages.</p>
         <div className="flex justify-center gap-2">
-          <Link href={homeFor(role)} className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Go to my dashboard</Link>
+          <Link href={homeFor(role)} className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Go to my dashboard</Link>
           <button onClick={async () => { await logout(); router.push("/login"); }} className="rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-slate-300">Switch login</button>
         </div>
       </Card>
@@ -62,7 +62,7 @@ export function RoleGate({ children }: { children: React.ReactNode }) {
         </div>
       )}
       {role === "company" && companyAccess && companyAccess !== "active" && (
-        <div className="mb-6 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+        <div className="mb-6 rounded-2xl bg-slate-50 p-4 text-sm text-navy ring-1 ring-slate-200">
           {companyAccess === "pending" ? (
             <><b>Your company account is awaiting approval.</b> {FREE_NOW ? "You can post jobs, search profiles and open contacts for free" : "You can post jobs for free"} as soon as our team verifies your GST details.</>
           ) : companyAccess === "none" ? (

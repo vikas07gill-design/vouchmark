@@ -13,7 +13,7 @@ export default function Account() {
     <Screen>
       <H1>{co.name}</H1>
       <Muted>{`${co.city} · ${co.contactName}`}</Muted>
-      <Chip text={co.approved ? "Approved" : "Awaiting approval"} tone={co.approved ? "good" : "warn"} />
+      <Chip text={co.approved ? "Approved" : "Awaiting approval"} tone={co.approved ? "good" : "plain"} />
       <Card>
         <Muted>{`Email: ${co.email}`}</Muted>
         <Muted>{`Mobile: ${co.phone}`}</Muted>

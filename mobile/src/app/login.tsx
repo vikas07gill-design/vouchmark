@@ -39,19 +39,16 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.navy }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={[s.top, { paddingTop: insets.top + 32 }]}>
-        <View style={s.logo}><Text style={s.logoText}>Cc</Text></View>
+        <View style={s.logo}><Text style={s.logoText}>C<Text style={s.logoSmall}>c</Text></Text></View>
         <Text style={s.brand}>CareerChinta</Text>
         <Text style={s.tag}>Career ki chinta khatam</Text>
-        <Pressable accessibilityRole="button" onPress={() => router.push("/story")} hitSlop={8} style={s.storyBtn}>
-          <Text style={s.storyText}>▶  See your job journey</Text>
-        </Pressable>
       </View>
       <View style={s.sheet}>
         <Screen>
           <View style={s.tabs}>
             {(["job", "hire"] as const).map((k) => (
               <Pressable key={k} onPress={() => setSide(k)} style={[s.tab, side === k && s.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: side === k }}>
-                <Text style={[s.tabText, side === k && { color: "#fff" }]}>{k === "job" ? "Job seeker" : "Employer"}</Text>
+                <Text style={[s.tabText, side === k && { color: C.white }]}>{k === "job" ? "Job seeker" : "Employer"}</Text>
               </Pressable>
             ))}
           </View>
@@ -79,14 +76,13 @@ export default function Login() {
 
 const s = StyleSheet.create({
   top: { alignItems: "center", paddingBottom: 28, gap: 6 },
-  logo: { width: 64, height: 64, borderRadius: 16, backgroundColor: C.orange, alignItems: "center", justifyContent: "center" },
-  logoText: { color: "#fff", fontSize: 28, fontWeight: "900" },
-  brand: { color: "#fff", fontSize: 26, fontWeight: "800" },
-  tag: { color: C.amber, fontSize: 14 },
-  storyBtn: { marginTop: 8, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: "#475569" },
-  storyText: { color: "#e2e8f0", fontSize: 13, fontWeight: "700" },
-  sheet: { flex: 1, backgroundColor: C.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", paddingTop: 8 },
-  tabs: { flexDirection: "row", backgroundColor: "#e2e8f0", borderRadius: 12, padding: 4 },
+  logo: { width: 64, height: 64, borderRadius: 16, backgroundColor: C.navy, borderWidth: 1, borderColor: C.muted, alignItems: "center", justifyContent: "center" },
+  logoText: { color: C.white, fontSize: 30, fontWeight: "900", letterSpacing: -1 },
+  logoSmall: { color: C.orange, fontSize: 24 },
+  brand: { color: C.white, fontSize: 26, fontWeight: "800" },
+  tag: { color: C.onNavy, fontSize: 14 },
+  sheet: { flex: 1, backgroundColor: C.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", paddingTop: 8 },
+  tabs: { flexDirection: "row", backgroundColor: C.soft, borderRadius: 12, padding: 4 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: "center" },
   tabOn: { backgroundColor: C.navy },
   tabText: { fontWeight: "700", color: C.muted },
