@@ -78,6 +78,15 @@ export function govtSlug(j: Pick<GovtJob, "id" | "title">) {
   const words = j.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
   return words ? `${words}-${j.id}` : j.id;
 }
+/** Browser and Google title: the post name (cut at 70 letters), then the last date and brand only if they fit. */
+export function govtPageTitle(title: string, lastDate: string, brand: string) {
+  let t = title.length > 70 ? `${title.slice(0, 69).replace(/\s+\S*$/, "")}…` : title;
+  for (const part of [`Last date ${lastDate}`, brand]) {
+    if (`${t} · ${part}`.length > 70) break;
+    t += ` · ${part}`;
+  }
+  return t;
+}
 /** The id is the last part of the slug. */
 export const idFromSlug = (slug: string) => decodeURIComponent(slug).split("-").pop() ?? "";
 

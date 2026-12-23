@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { BRAND } from "@/lib/config";
 import { fmtDate } from "@/lib/format";
-import { KEEP_CLOSED_DAYS, daysLeft, govtStatus, idFromSlug } from "@/lib/govtJobs";
+import { KEEP_CLOSED_DAYS, daysLeft, govtPageTitle, govtStatus, idFromSlug } from "@/lib/govtJobs";
 import { Card } from "@/components/ui";
 import { GovtStatusPill } from "@/components/GovtJobs";
 import { ShareGovtJob } from "@/components/ShareGovtJob";
@@ -11,7 +12,7 @@ import { govtJob } from "@/server/govtJobs";
 type Props = { params: Promise<{ slug: string }> };
 
 async function load(slug: string) {
-  const j = await govtJob(idFromSlug(slug)).catch(() => undefined);
+  const j = await govtJob(idFromSlug(slug)); // a database error must stay an error, not look like a removed notice
   return j && !j.draft && daysLeft(j.lastDate) >= -KEEP_CLOSED_DAYS ? j : undefined;
 }
 
@@ -19,22 +20,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const j = await load((await params).slug);
   if (!j) return { title: `Government job not found · ${BRAND}` };
   return {
-    title: `${j.title}${j.posts ? ` – ${j.posts.toLocaleString("en-IN")} posts` : ""} · Last date ${fmtDate(j.lastDate)} · ${BRAND}`,
+    title: govtPageTitle(j.title, fmtDate(j.lastDate), BRAND),
     description: `${j.org}. ${j.qualification ? `Qualification: ${j.qualification}. ` : ""}Last date ${fmtDate(j.lastDate)}. Official apply link and notification.`.slice(0, 300),
   };
 }
 
 export default async function GovtJobPage({ params }: Props) {
   const j = await load((await params).slug);
-  if (!j) {
-    return (
-      <Card className="mx-auto max-w-lg space-y-2 text-center">
-        <h1 className="text-xl font-bold">Notice not found</h1>
-        <p className="text-sm text-slate-600">This government job notice may have closed or been removed.</p>
-        <Link href="/govt-jobs" className="font-semibold text-navy underline">See all government jobs</Link>
-      </Card>
-    );
-  }
+  if (!j) notFound();
   const st = govtStatus(j);
   const rows: [string, string][] = [
     ["Department", j.org],

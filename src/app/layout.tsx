@@ -5,7 +5,7 @@ import { StoreProvider } from "@/lib/store";
 import { BottomBar, Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { RoleGate } from "@/components/RoleGate";
-import { BRAND } from "@/lib/config";
+import { BRAND, DOMAIN } from "@/lib/config";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -16,6 +16,8 @@ const inter = Inter({ subsets: ["latin"] });
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(`https://${DOMAIN}`),
+  alternates: { canonical: "./" }, // each page names its own address, without www or ?filters
   title: `${BRAND} · Accounts and finance jobs in Delhi NCR`,
   description: "Find accounts and finance jobs in Delhi NCR, or hire accountants who have passed a live skill test.",
 };
