@@ -6,7 +6,7 @@ import { publicGovtJobs } from "@/server/govtJobs";
 import { refreshGovtFeeds } from "@/server/govtFeeds";
 
 export const metadata: Metadata = {
-  title: `Government Jobs (Sarkari Naukri) · Last dates, posts, eligibility · ${BRAND}`,
+  title: `Government Jobs (Sarkari Naukri) · Last dates · ${BRAND}`,
   description: "Latest government job notices: Banking, SSC, Railway, PSU, UPSC, State PSC, Defence, Teaching and more with last dates, eligibility and official apply links.",
 };
 
