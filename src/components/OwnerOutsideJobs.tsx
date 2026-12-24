@@ -5,7 +5,7 @@ import { Button, Card, cx } from "./ui";
 
 type OwnerData = { setting: OutsideSetting; cache: OutsideCache; clicks: Record<string, number> };
 
-// Owner: jobs from Adzuna / Jooble on the job seekers' Jobs page. Off until a free API key is added.
+// Owner: jobs on other websites. Picked company jobs always show; Adzuna / Jooble are off until a free API key is added.
 export function OwnerOutsideJobs() {
   const [data, setData] = useState<OwnerData | null>(null);
   const [f, setF] = useState<OutsideSetting>(DEFAULT_OUTSIDE);
@@ -40,11 +40,11 @@ export function OwnerOutsideJobs() {
     <div className="space-y-6">
       <Card className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold">Jobs from other sites</h2>
+          <h2 className="text-lg font-bold">Jobs from Adzuna and Jooble</h2>
           <span className={cx("rounded-full px-3 py-1 text-xs font-bold", data.setting.on ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600")}>{data.setting.on ? "ON" : "OFF"}</span>
         </div>
         <p className="text-sm text-slate-600">
-          Shows jobs from Adzuna and Jooble under &quot;More jobs from other sites&quot; on the Jobs page. Apply opens the job on their site. Both give a free key:
+          Jobs picked from company websites always show under &quot;Jobs on other websites&quot; on the Jobs page; remove any of them below. This switch adds jobs from Adzuna and Jooble too. Both give a free key:
           {" "}<a className="font-semibold underline" href="https://developer.adzuna.com/signup" target="_blank" rel="noopener">Adzuna sign-up</a> (App ID + App Key) and
           {" "}<a className="font-semibold underline" href="https://in.jooble.org/api/about" target="_blank" rel="noopener">Jooble API key</a>. One of the two is enough.
         </p>

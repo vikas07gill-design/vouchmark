@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { KEEP_CLOSED_DAYS, cleanGovtJob, daysLeft, sortGovt, todayIST, type GovtJob } from "@/lib/govtJobs";
-import { STARTER_GOVT_JOBS } from "@/lib/govtStarter";
+import { NIHFW_GOVT_JOB, STARTER_GOVT_JOBS } from "@/lib/govtStarter";
 import { delRecord, getRecord, listRecords, setRecord, withLock } from "./storage";
 
 const KIND = "govtjob";
@@ -22,8 +22,23 @@ async function seedOnce() {
   });
 }
 
+/** One more notice, added once. If the owner removes it, it stays removed. */
+async function seedNihfwOnce() {
+  if (await getRecord<boolean>("setting", "govt_seeded_nihfw")) return;
+  await withLock(async () => {
+    if (await getRecord<boolean>("setting", "govt_seeded_nihfw")) return;
+    await setRecord("setting", "govt_seeded_nihfw", true);
+    const known = (await listRecords<GovtJob>(KIND)).some((j) => /nihfw/i.test(`${j.title} ${j.applyUrl}`));
+    if (known || NIHFW_GOVT_JOB.lastDate < todayIST()) return;
+    const id = newGovtId();
+    const now = new Date().toISOString();
+    await setRecord(KIND, id, { ...NIHFW_GOVT_JOB, id, featured: false, createdAt: now, updatedAt: now } satisfies GovtJob);
+  });
+}
+
 export async function allGovtJobs(): Promise<GovtJob[]> {
   await seedOnce();
+  await seedNihfwOnce();
   const all = await listRecords<GovtJob>(KIND);
   // Notices waiting for review come first for the owner.
   return [...all.filter((j) => j.draft).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), ...sortGovt(all.filter((j) => !j.draft))];

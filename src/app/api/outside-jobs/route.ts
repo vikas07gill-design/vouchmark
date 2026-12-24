@@ -1,7 +1,9 @@
 import { currentSession, fail, json } from "@/server/api";
 import { getRecord, setRecord } from "@/server/storage";
 import { outsideCache, outsideSetting, publicOutsideJobs, refreshOutside } from "@/server/outsideJobs";
+import { todayIST } from "@/lib/govtJobs";
 import type { OutsideSetting } from "@/lib/outsideJobs";
+import { pickedJobs } from "@/lib/pickedJobs";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +16,7 @@ export async function GET() {
 
 async function ownerView() {
   const [setting, cache, clicks] = await Promise.all([outsideSetting(), outsideCache(), getRecord<Record<string, number>>("setting", "outside_clicks")]);
-  return { setting, cache, clicks: clicks ?? {} };
+  return { setting, cache: { ...cache, jobs: [...pickedJobs(todayIST()), ...cache.jobs] }, clicks: clicks ?? {} };
 }
 
 const txt = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");

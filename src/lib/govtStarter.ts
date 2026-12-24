@@ -56,3 +56,14 @@ export const STARTER_GOVT_JOBS: Starter[] = [
     applyUrl: "https://opportunities.rbi.org.in/",
   },
 ];
+
+/** Added once on 24 Dec 2026 (after the first set was already in place). */
+export const NIHFW_GOVT_JOB: Starter = {
+  ...base, title: "NIHFW Accounts Officer and Accountant Recruitment 2026 (Deputation)", org: "National Institute of Health and Family Welfare, New Delhi",
+  category: "Audit & Accounts", state: "Delhi", posts: 7,
+  qualification: "Only for people already in government or autonomous body service, with accounts training and experience as given in the notice", ageLimit: "Up to 56 years",
+  fee: "", salary: "", startDate: "2026-10-16", lastDate: "2027-01-18",
+  selection: "As per notification",
+  details: "Accounts Officer 2 posts, Accountant 5 posts, on deputation\nNot open to freshers or private-sector candidates\nApply on paper through your present office (proper channel); the form is in the detailed notice on the institute's site\nVacancy notice No. A-12037/3/2025-Admin-I; last date extended to 18 Jan 2027",
+  applyUrl: "https://nihfw.ac.in/", notificationUrl: "https://nihfw.ac.in/upload/recruitment/6b168b3b2894fNotice%2007.12.2026.pdf",
+};
