@@ -31,7 +31,7 @@ export default function PublicResume() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <ResumeView c={c} mode="public" />
-      <div className="flex flex-col items-center justify-between gap-4 rounded-3xl bg-navy p-6 text-white sm:flex-row">
+      <div className="flex flex-col items-center justify-between gap-4 rounded-3xl bg-royal p-6 text-white sm:flex-row">
         <div>
           <p className="font-bold">Want to contact {c.contact.fullName.split(" ")[0]}?</p>
           <p className="text-sm text-slate-400">Log in as an employer to shortlist and unlock phone, email and documents.</p>

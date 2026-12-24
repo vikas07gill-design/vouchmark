@@ -61,7 +61,7 @@ export function YouTubeLesson({ videoId, title, onWatched, onProgress, paid }: {
 
   return (
     <div className="space-y-2">
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-navy [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full" ref={box} aria-label={title} />
+      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-royal [&_iframe]:absolute [&_iframe]:inset-0 [&_iframe]:h-full [&_iframe]:w-full" ref={box} aria-label={title} />
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
         <span>Watched {pct}% · lesson is marked done at {Math.round(WATCH_SHARE * 100)}%</span>
         {!paid && <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener" className="font-semibold text-navy hover:underline">👍 Like &amp; subscribe on YouTube</a>}

@@ -48,7 +48,7 @@ export default function SalaryGuide() {
             <div className="flex flex-wrap gap-2">
               {chips.map((s) => (
                 <button key={s} onClick={() => setSkills(skills.includes(s) ? skills.filter((x) => x !== s) : [...skills, s])}
-                  className={cx("rounded-full px-3 py-1.5 text-sm ring-1", skills.includes(s) ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>{s}</button>
+                  className={cx("rounded-full px-3 py-1.5 text-sm ring-1", skills.includes(s) ? "bg-royal text-white ring-navy" : "bg-white ring-slate-300")}>{s}</button>
               ))}
             </div>
             <p className="mt-2 text-xs text-slate-500">{finance ? "GST + TDS + Book Closing together move a profile up one slab." : "4 or more of these skills move a profile up one slab."}</p>
@@ -56,14 +56,14 @@ export default function SalaryGuide() {
         </Card>
 
         <div className="space-y-6">
-          <div className="rounded-2xl bg-navy p-8 text-white">
-            <p className="text-sm text-slate-400">{role} · {e.label} · {metro ? "Metro" : "Tier 2/3"}</p>
+          <div className="rounded-2xl bg-royal p-8 text-white">
+            <p className="text-sm text-royal-soft">{role} · {e.label} · {metro ? "Metro" : "Tier 2/3"}</p>
             <p className="mt-2 text-4xl font-extrabold text-white">{slab.label.replace(" / month", "")}</p>
-            <p className="text-slate-400">per month · our estimate</p>
+            <p className="text-royal-soft">per month · our estimate</p>
             <div className="mt-6 flex gap-1.5">
               {SALARY_SLABS.map((s, i) => <div key={s.id} className={cx("h-2 flex-1 rounded-full", i === idx ? "bg-white" : "bg-white/15")} />)}
             </div>
-            <div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>₹20k</span><span>₹4L+</span></div>
+            <div className="mt-1 flex justify-between text-[11px] text-royal-soft"><span>₹20k</span><span>₹4L+</span></div>
             <p className="mt-6 text-sm text-slate-300">Annual CTC ≈ <b className="text-white">{isLast ? `₹${(slab.min * 12) / 100000}+ lakh` : `₹${((slab.min * 12) / 100000).toFixed(1)}–${((slab.max * 12) / 100000).toFixed(1)} lakh`}</b></p>
           </div>
           <Card>
@@ -82,7 +82,7 @@ function Choice({ label, opts, value, onChange }: { label: string; opts: string[
       <p className="mb-2 text-sm font-semibold text-slate-700">{label}</p>
       <div className="flex flex-wrap gap-2">
         {opts.map((o) => (
-          <button key={o} onClick={() => onChange(o)} className={cx("rounded-full px-3.5 py-1.5 text-sm ring-1", value === o ? "bg-navy font-semibold text-white ring-navy" : "bg-white ring-slate-300 hover:bg-slate-50")}>{o}</button>
+          <button key={o} onClick={() => onChange(o)} className={cx("rounded-full px-3.5 py-1.5 text-sm ring-1", value === o ? "bg-royal font-semibold text-white ring-navy" : "bg-white ring-slate-300 hover:bg-slate-50")}>{o}</button>
         ))}
       </div>
     </div>

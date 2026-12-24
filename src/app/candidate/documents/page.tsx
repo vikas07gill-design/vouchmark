@@ -138,9 +138,9 @@ function DocRow({ m, today, companies, job, lockPrivate, onPatch, onRemove }: Ro
       </div>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {lockPrivate ? (
-          <span className="rounded-full bg-navy px-3 py-1 font-semibold text-white">🔒 Always private</span>
+          <span className="rounded-full bg-royal px-3 py-1 font-semibold text-white">🔒 Always private</span>
         ) : (
-          <button onClick={() => onPatch({ private: !m.private })} className={cx("rounded-full px-3 py-1 font-semibold ring-1", m.private ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>
+          <button onClick={() => onPatch({ private: !m.private })} className={cx("rounded-full px-3 py-1 font-semibold ring-1", m.private ? "bg-royal text-white ring-navy" : "bg-white ring-slate-300")}>
             {m.private ? "🔒 Private" : "👁 Normal"}
           </button>
         )}
@@ -161,7 +161,7 @@ function DocRow({ m, today, companies, job, lockPrivate, onPatch, onRemove }: Ro
           <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="text-xs">
             {[3, 7, 15, 30].map((d) => <option key={d} value={d}>{d} days</option>)}
           </select>
-          <button className="rounded-full bg-navy px-3 py-1 font-semibold text-white disabled:bg-slate-300" disabled={!co || shareOpen(m, co, today)}
+          <button className="rounded-full bg-royal px-3 py-1 font-semibold text-white disabled:bg-slate-300" disabled={!co || shareOpen(m, co, today)}
             onClick={() => onPatch({ shares: [...(m.shares ?? []).filter((x) => x.companyId !== co), { companyId: co, company: companies.find(([id]) => id === co)![1], until: addDays(today, days - 1) }] })}>
             Share
           </button>

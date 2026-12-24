@@ -5,7 +5,7 @@ import { cx } from "./ui";
 
 /** The dark summary card at the top of a portal page. */
 export function HeroCard({ children }: { children: React.ReactNode }) {
-  return <section className="rounded-2xl bg-navy p-5 text-white sm:p-8">{children}</section>;
+  return <section className="rounded-2xl bg-royal p-5 text-white sm:p-8">{children}</section>;
 }
 
 /** Round progress ring for profile strength. */
@@ -13,7 +13,7 @@ export function Ring({ pct, label, sub = "profile" }: { pct: number; label?: str
   return (
     <div className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full"
       style={{ background: `conic-gradient(#ffffff 0% ${pct}%, rgba(255,255,255,.1) ${pct}% 100%)` }} title={sub}>
-      <div className="grid h-12 w-12 place-items-center rounded-full bg-navy text-center leading-none">
+      <div className="grid h-12 w-12 place-items-center rounded-full bg-royal text-center leading-none">
         <span className="text-sm font-extrabold">{label ?? `${pct}%`}<span className="block text-[9px] font-medium text-slate-400">{sub}</span></span>
       </div>
     </div>
@@ -40,7 +40,7 @@ export function Tile({ href, onClick, icon, n, label }: { href?: string; onClick
     <>
       <span className="relative">
         <svg viewBox="0 0 20 20" className="h-6 w-6 text-slate-700" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={TILE_ICONS[icon]} /></svg>
-        {n !== undefined && n > 0 && <span className="absolute -right-3 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-navy px-1 text-[10px] font-bold text-white">{n}</span>}
+        {n !== undefined && n > 0 && <span className="absolute -right-3 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-royal px-1 text-[10px] font-bold text-white">{n}</span>}
       </span>
       <span className="mt-2 text-center text-[11px] font-semibold leading-tight text-slate-700 sm:text-xs">{label}</span>
     </>

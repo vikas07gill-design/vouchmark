@@ -83,7 +83,7 @@ export function Bell() {
                   <Link href={n.href} onClick={() => { addSeen([n.id], allIds); setOpen(false); }}
                     className={cx("block rounded-xl px-2 py-2 text-sm hover:bg-slate-50", isRead ? "text-slate-500" : "bg-slate-50")}>
                     <span className="flex items-start gap-2">
-                      <span className={cx("mt-1.5 h-2 w-2 shrink-0 rounded-full", isRead ? "bg-slate-200" : n.urgent ? "bg-rose-500" : "bg-navy")} />
+                      <span className={cx("mt-1.5 h-2 w-2 shrink-0 rounded-full", isRead ? "bg-slate-200" : n.urgent ? "bg-rose-500" : "bg-royal")} />
                       <span>{n.text}</span>
                     </span>
                   </Link>

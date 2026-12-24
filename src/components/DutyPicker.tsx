@@ -28,7 +28,7 @@ export function DutyPicker({ title, value, onChange, max = 12 }: { title: string
           const n = g.points.filter(has).length;
           return (
             <button key={g.id} type="button" onClick={() => setOpen(g.id)}
-              className={cx("shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ring-1", g.id === group?.id ? "bg-navy text-white ring-navy" : "bg-white text-slate-700 ring-slate-200")}>
+              className={cx("shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ring-1", g.id === group?.id ? "bg-royal text-white ring-navy" : "bg-white text-slate-700 ring-slate-200")}>
               {g.icon} {g.label}{n > 0 && <span className="ml-1 rounded-full bg-slate-200 px-1.5 text-navy">{n}</span>}
             </button>
           );
@@ -45,7 +45,7 @@ export function DutyPicker({ title, value, onChange, max = 12 }: { title: string
               <li key={p}>
                 <button type="button" onClick={() => toggle(p)} disabled={!on && full}
                   className={cx("flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left text-sm ring-1 transition", on ? "bg-slate-100 text-navy ring-navy" : "bg-white text-slate-700 ring-slate-200 hover:ring-navy disabled:opacity-40")}>
-                  <span className={cx("mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold", on ? "bg-navy text-white" : "bg-slate-100 text-navy")}>{on ? "✓" : "+"}</span>
+                  <span className={cx("mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold", on ? "bg-royal text-white" : "bg-slate-100 text-navy")}>{on ? "✓" : "+"}</span>
                   <span>{p}</span>
                 </button>
               </li>

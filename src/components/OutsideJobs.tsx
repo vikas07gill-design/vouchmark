@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { SOURCE_NAME, type OutsideJob } from "@/lib/outsideJobs";
-import { Card, PostedAgo, cx } from "./ui";
+import { jobKind, type JobKind } from "@/lib/jobKind";
+import { KindBar } from "./PublicJobCard";
+import { Card, cx } from "./ui";
 
 type Job = Omit<OutsideJob, "url">;
 const PAGE = 20;
 
 /** Jobs on other websites: picked from company career pages, plus Adzuna / Jooble when the owner switches them on. Apply opens the job there. Hidden when there are none.
  *  Pass q when the page has its own search box; otherwise this list shows one. */
-export function OutsideJobs({ city, q: pageQ, initial = null }: { city: string; q?: string; initial?: Job[] | null }) {
+export function OutsideJobs({ city, kind, q: pageQ, initial = null }: { city: string; kind?: JobKind; q?: string; initial?: Job[] | null }) {
   const [jobs, setJobs] = useState<Job[] | null>(initial);
   const [ownQ, setQ] = useState("");
   const q = pageQ ?? ownQ;
@@ -22,13 +24,14 @@ export function OutsideJobs({ city, q: pageQ, initial = null }: { city: string; 
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     return (jobs ?? [])
       .filter((j) => !city || j.city.toLowerCase().includes(city.toLowerCase()))
+      .filter((j) => !kind || jobKind(j.title).id === kind)
       .filter((j) => words.every((w) => `${j.title} ${j.company} ${j.city} ${j.snippet}`.toLowerCase().includes(w)));
-  }, [jobs, city, q]);
+  }, [jobs, city, kind, q]);
   if (!jobs?.length) return null;
   const sources = [...new Set(jobs.map((j) => j.source))];
 
   return (
-    <section className="space-y-4 border-t border-slate-200 pt-6">
+    <section className="space-y-4 pt-2">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">Jobs on other websites</h2>
@@ -38,11 +41,11 @@ export function OutsideJobs({ city, q: pageQ, initial = null }: { city: string; 
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {list.slice(0, shown).map((j) => (
-          <Card key={j.id} className="flex flex-col gap-2">
-            <p className="text-sm font-semibold text-slate-500">{j.company || "Company not named"}</p>
+          <Card key={j.id} className="flex flex-col gap-2 overflow-hidden">
+            <KindBar title={j.title} date={j.postedAt} />
+            <p className="text-sm font-semibold text-slate-600">{j.company || "Company not named"}</p>
             <h3 className="text-lg font-bold leading-snug">{j.title}</h3>
             <p className="text-sm text-slate-500">{j.city || "India"}</p>
-            {j.postedAt && <PostedAgo date={j.postedAt} className="self-start" />}
             {j.salary && <p className="font-semibold">{j.salary}</p>}
             {j.snippet && <p className="line-clamp-3 text-sm text-slate-600">{j.snippet}</p>}
             <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-3">

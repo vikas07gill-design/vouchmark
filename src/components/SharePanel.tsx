@@ -19,7 +19,7 @@ export function SharePanel({ c, dark = false }: { c: Candidate; dark?: boolean }
       </div>
       <div className="flex items-center gap-2 rounded-full bg-slate-100 p-1 pl-4">
         <span className="flex-1 truncate text-sm text-slate-700">{url.replace(/^https?:\/\//, "")}</span>
-        <button className={`${btn} bg-navy text-white hover:bg-navy-light`} onClick={() => { navigator.clipboard?.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+        <button className={`${btn} bg-royal text-white hover:bg-royal-dark`} onClick={() => { navigator.clipboard?.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
           {copied ? "✓ Copied" : "Copy link"}
         </button>
       </div>

@@ -133,7 +133,7 @@ export function OwnerCoupons() {
   const can = allowed(f.type);
   const picked = f.appliesTo.filter((x) => can.some((y) => y.id === x));
   const flip = (id: CouponFor) => setF({ ...f, appliesTo: f.appliesTo.includes(id) ? f.appliesTo.filter((x) => x !== id) : [...f.appliesTo, id] });
-  const chip = (on: boolean) => cx("rounded-full px-3 py-1.5 text-sm font-semibold ring-1", on ? "bg-navy text-white ring-navy" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50");
+  const chip = (on: boolean) => cx("rounded-full px-3 py-1.5 text-sm font-semibold ring-1", on ? "bg-royal text-white ring-navy" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50");
   const madeC = list.find((c) => c.code === made);
   return (
     <div className="space-y-6">

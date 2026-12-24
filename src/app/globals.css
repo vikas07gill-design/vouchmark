@@ -1,20 +1,32 @@
 @import "tailwindcss";
 
 /*
- * Three colours only: white (about 70%), navy (about 20%), orange (about 10%).
+ * Blue leads: royal for big areas and normal buttons, navy for text and the footer.
  * Orange (brand) is only for the main button on a page, such as Apply or Post job.
- * Greys are light shades for lines and small text. Green and red are only for status.
+ * Green, rose, sky and yellow each stand for one kind of job (see lib/jobKind.ts).
  */
 @theme {
-  --color-navy: #111827;
-  --color-navy-light: #1f2937;
+  --color-navy: #131c4b;
+  --color-navy-light: #26326f;
   --color-brand: #f97316;
   --color-brand-dark: #fb8b3c;
+  --color-brand-soft: #ffe3cc;
+  --color-royal: #2142c7;
+  --color-royal-dark: #18339f;
+  --color-royal-soft: #dfe7ff;
+  --color-sky-kind: #8fc7ff;
+  --color-leaf: #0b7a53;
+  --color-leaf-soft: #d3f3e4;
+  --color-rose-kind: #c42a5f;
+  --color-sun: #ffc93c;
 }
 
 input, select, textarea {
   @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/10;
 }
+body { overflow-x: clip; }
+/* A colour band that runs to both screen edges from inside the page column. */
+.full-bleed { margin-inline: calc(50% - 50vw); }
 label { @apply text-sm font-medium text-slate-700; }
 
 @media print {

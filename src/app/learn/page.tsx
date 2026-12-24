@@ -56,13 +56,13 @@ export default function Learn() {
       {!seeker && (
         <Card className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 ring-1 ring-slate-200">
           <p className="text-sm text-navy">{role ? "You can watch the free courses. Progress and certificates are for job seeker logins." : "Free courses are open to everyone. Log in as a job seeker to save your progress and get the certificate on your resume."}</p>
-          {!role && <Link href="/login?next=/learn" className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Log in</Link>}
+          {!role && <Link href="/login?next=/learn" className="rounded-full bg-royal px-4 py-2 text-sm font-semibold text-white">Log in</Link>}
         </Card>
       )}
 
       <div className="flex flex-wrap gap-2">
         {([seeker && ["mine", `My Courses${mine.length ? ` (${mine.length})` : ""}`], ["all", "All courses"], ["live", "Live sessions"]].filter(Boolean) as [Tab, string][]).map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={cx("rounded-full px-4 py-2 text-sm font-semibold", current === k ? "bg-navy text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200")}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} className={cx("rounded-full px-4 py-2 text-sm font-semibold", current === k ? "bg-royal text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200")}>{l}</button>
         ))}
       </div>
 
@@ -125,7 +125,7 @@ function MyCourseCard({ e, c, hasVideos, onOpen }: { e: Enrollment; c: Course; h
         <span className={cx("rounded-full px-2.5 py-0.5 text-xs font-semibold", c.price ? "bg-slate-100 text-slate-700" : "bg-emerald-50 text-emerald-700")}>{c.price ? inr(c.price) : "Free"}</span>
       </div>
       <div className="flex items-center justify-between text-sm text-slate-600"><span>{done.length} of {c.lessons.length} lessons done</span><b>{pct}%</b></div>
-      <div className="h-2 rounded-full bg-slate-100"><div className={cx("h-2 rounded-full", e.completedAt ? "bg-emerald-500" : "bg-navy")} style={{ width: `${pct}%` }} /></div>
+      <div className="h-2 rounded-full bg-slate-100"><div className={cx("h-2 rounded-full", e.completedAt ? "bg-emerald-500" : "bg-royal")} style={{ width: `${pct}%` }} /></div>
       {e.completedAt ? (
         <p className="text-sm font-semibold text-emerald-700">Completed {fmtDate(e.completedAt)} · certificate added to your resume</p>
       ) : (
@@ -153,7 +153,7 @@ function CoursePlayer({ c, videos, en, sessions, start, seeker, onClose, onWatch
         </div>
         <button onClick={onClose} className="rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-slate-300">Close</button>
       </div>
-      {seeker && <div className="h-2 rounded-full bg-slate-100"><div className={cx("h-2 rounded-full", en?.completedAt ? "bg-emerald-500" : "bg-navy")} style={{ width: `${pct}%` }} /></div>}
+      {seeker && <div className="h-2 rounded-full bg-slate-100"><div className={cx("h-2 rounded-full", en?.completedAt ? "bg-emerald-500" : "bg-royal")} style={{ width: `${pct}%` }} /></div>}
       {en?.completedAt && <p className="text-sm font-semibold text-emerald-700">Completed {fmtDate(en.completedAt)} · certificate added to your resume</p>}
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <div>
@@ -173,7 +173,7 @@ function CoursePlayer({ c, videos, en, sessions, start, seeker, onClose, onWatch
             return (
               <li key={i}>
                 <button onClick={() => setAt(i)} className={cx("flex w-full items-center gap-2 rounded-xl p-2.5 text-left text-sm", i === at ? "bg-slate-50 ring-1 ring-slate-300" : "bg-slate-50 hover:bg-slate-100")}>
-                  <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold", ok ? "bg-emerald-500 text-white" : i === at ? "bg-navy text-white" : "ring-2 ring-slate-300")}>{ok ? "✓" : i + 1}</span>
+                  <span className={cx("grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-bold", ok ? "bg-emerald-500 text-white" : i === at ? "bg-royal text-white" : "ring-2 ring-slate-300")}>{ok ? "✓" : i + 1}</span>
                   <span className={cx("min-w-0 flex-1", i === at && "font-semibold")}>{l}</span>
                   {videos[i] ? <span className="text-[11px] font-bold text-rose-600">▶</span> : ls ? <span className="text-[11px] font-bold text-rose-700">● LIVE {fmtDate(ls.date)}</span> : <span className="text-[11px] text-slate-400">soon</span>}
                 </button>
@@ -192,7 +192,7 @@ function CourseCard({ c, enrolled, seeker, lessonsWithVideo, onEnroll, onOpen, h
   return (
     <Card className={cx("flex flex-col gap-3", highlight && "ring-2 ring-navy")}>
       <div className="flex items-center justify-between">
-        <span className={cx("rounded-full px-2.5 py-0.5 text-xs font-semibold", c.format === "Live batch" ? "bg-navy text-white" : "bg-slate-100 text-navy")}>{c.format === "Live batch" ? "● Live batch" : "Self-paced"}</span>
+        <span className={cx("rounded-full px-2.5 py-0.5 text-xs font-semibold", c.format === "Live batch" ? "bg-royal text-white" : "bg-slate-100 text-navy")}>{c.format === "Live batch" ? "● Live batch" : "Self-paced"}</span>
         <span className="text-sm font-bold">{c.price ? inr(c.price) : "Free"}</span>
       </div>
       <h3 className="text-lg font-bold leading-snug">{c.title}</h3>
@@ -204,7 +204,7 @@ function CourseCard({ c, enrolled, seeker, lessonsWithVideo, onEnroll, onOpen, h
         ) : seeker ? (
           <Button className="w-full" variant={highlight ? "main" : "primary"} onClick={onEnroll}>{pending ? "Payment pending · Enter UTR" : `Enrol · ${inr(c.price)}`}</Button>
         ) : (
-          <Link href="/login?next=/learn" className="block rounded-full bg-navy px-4 py-2 text-center text-sm font-semibold text-white">Log in to enrol · {inr(c.price)}</Link>
+          <Link href="/login?next=/learn" className="block rounded-full bg-royal px-4 py-2 text-center text-sm font-semibold text-white">Log in to enrol · {inr(c.price)}</Link>
         )}
       </div>
     </Card>
@@ -243,7 +243,7 @@ function SeminarCard({ s, now, seeker, loggedIn, meId, onToggle, onJoin, onRecor
       {!ended && (
         <div className="flex flex-wrap items-center gap-2">
           {!loggedIn ? (
-            <Link href="/login?next=/learn" className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Log in to register</Link>
+            <Link href="/login?next=/learn" className="rounded-full bg-royal px-4 py-2 text-sm font-semibold text-white">Log in to register</Link>
           ) : !seeker ? null : joinable && s.link && (isIn || s.price === 0) ? (
             <Button variant="main" onClick={onJoin}>Join live class</Button>
           ) : isIn ? (
@@ -267,7 +267,7 @@ function SeminarCard({ s, now, seeker, loggedIn, meId, onToggle, onJoin, onRecor
 function DateBox({ d }: { d: string }) {
   const dt = new Date(d);
   return (
-    <div className="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-navy text-white">
+    <div className="flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-royal text-white">
       <span className="text-[10px] font-semibold uppercase text-slate-300">{dt.toLocaleDateString("en-IN", { month: "short" })}</span>
       <span className="text-xl font-extrabold leading-none">{dt.getDate()}</span>
     </div>

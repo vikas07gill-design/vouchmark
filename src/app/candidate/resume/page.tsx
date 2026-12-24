@@ -92,7 +92,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
             <li key={s.title} className="shrink-0">
               <button type="button" onClick={() => go(i)} aria-current={i === step ? "step" : undefined}
                 className={cx("flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ring-1",
-                  i === step ? "bg-navy text-white ring-navy" : "bg-white text-slate-600 ring-slate-200")}>
+                  i === step ? "bg-royal text-white ring-navy" : "bg-white text-slate-600 ring-slate-200")}>
                 <span className={cx("flex h-5 w-5 items-center justify-center rounded-full text-xs", i === step ? "bg-white text-navy" : i < step ? "bg-emerald-100 text-emerald-700" : "bg-slate-100")}>{i < step ? "✓" : i + 1}</span>
                 <span className="sm:hidden">{s.short}</span><span className="hidden sm:inline">{s.title}</span>
               </button>
@@ -105,7 +105,7 @@ function Builder({ c, save, update }: { c: Candidate; save: (r: Resume) => void;
             <p className="text-xs text-slate-500">{strength.items.filter((i) => i.done).length}/{strength.items.length} done</p>
           </div>
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
-            <div className={cx("h-full rounded-full transition-all", strength.score >= 70 ? "bg-emerald-500" : "bg-navy")} style={{ width: `${strength.score}%` }} />
+            <div className={cx("h-full rounded-full transition-all", strength.score >= 70 ? "bg-emerald-500" : "bg-royal")} style={{ width: `${strength.score}%` }} />
           </div>
           {nextTodo ? (
             <button type="button" onClick={() => go(nextTodo.step)} className="mt-2 text-left text-sm text-slate-700">
@@ -350,7 +350,7 @@ function ChipList({ value, onChange, placeholder, suggestions }: { value: string
       {value.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {value.map((v) => (
-            <span key={v} className="inline-flex items-center gap-1 rounded-full bg-navy py-1 pl-3 pr-1 text-sm text-white">
+            <span key={v} className="inline-flex items-center gap-1 rounded-full bg-royal py-1 pl-3 pr-1 text-sm text-white">
               {v}<button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(value.filter((x) => x !== v))} className="rounded-full px-1.5 text-slate-300 hover:text-white">×</button>
             </span>
           ))}

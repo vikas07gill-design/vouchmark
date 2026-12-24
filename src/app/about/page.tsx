@@ -23,7 +23,7 @@ export default function ForEmployers() {
   return (
     <div className="space-y-24">
       {/* Hero */}
-      <section className="rounded-2xl bg-navy px-6 py-12 text-white sm:px-12 sm:py-20">
+      <section className="rounded-2xl bg-royal px-6 py-12 text-white sm:px-12 sm:py-20">
         <div className="relative grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Hire accountants who have passed a live test</h1>
@@ -95,7 +95,7 @@ export default function ForEmployers() {
           <h3 className="mt-4 text-xl font-bold">Self-declared profile</h3>
           <p className="mt-2 text-sm text-slate-600">Role, years, city, claimed skills and expected salary. Not checked in a live interview yet. Unlock mobile and email {FREE_NOW ? "free" : <>for {inr(UNLOCK_FEE_UNVERIFIED)}</>}, open {UNLOCK_DAYS} days.</p>
         </div>
-        <div className="rounded-2xl bg-navy p-8 text-white">
+        <div className="rounded-2xl bg-royal p-8 text-white">
           <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">✓ Tested &amp; Verified</span>
           <h3 className="mt-4 text-xl font-bold">Badge, scores and market salary standard</h3>
           <p className="mt-2 text-sm text-slate-300">Scored on 8 areas by a live evaluator, with notes on what they can do on their own. Unlock mobile and email {FREE_NOW ? "free" : <>for {inr(UNLOCK_FEE_VERIFIED)}</>}, open {UNLOCK_DAYS} days.</p>
@@ -164,7 +164,7 @@ export default function ForEmployers() {
       </section>
 
       {/* Roadmap + CTA */}
-      <section className="rounded-2xl bg-navy px-6 py-12 text-center sm:px-12">
+      <section className="rounded-2xl bg-royal px-6 py-12 text-center sm:px-12">
         <h2 className="text-3xl font-extrabold text-white">Need to hire this month?</h2>
         <p className="mx-auto mt-3 max-w-xl text-slate-300">Tell us the role and budget. We&apos;ll match tested candidates or prioritise testing the right ones.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">

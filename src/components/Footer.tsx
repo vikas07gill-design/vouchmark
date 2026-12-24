@@ -20,22 +20,22 @@ export function Footer() {
     );
   }
   return (
-    <footer className="mt-24 border-t border-slate-200 bg-white">
+    <footer className="mt-20 bg-navy text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-3">
-          <Logo />
-          <p className="text-sm text-slate-500">Career ki chinta khatam. Accounts and finance jobs in Delhi NCR, with skill-tested candidates.</p>
+          <Logo light />
+          <p className="text-sm text-royal-soft">Career ki chinta khatam. Accounts and finance jobs in Delhi NCR, with skill-tested candidates.</p>
         </div>
         <FooterCol title="Employers" links={[["/login?as=hire", "Employer login"], ["/about", "How it works"], ["/salary", "Salary Guide"]]} />
         <FooterCol title="Job seekers" links={[["/jobs", "Find jobs"], ["/login", "Job seeker login"], ["/candidate/onboarding", "Create free profile"], ["/govt-jobs", "Government jobs"], ["/salary", "Salary Guide"]]} />
         <FooterCol title="Company" links={[["/contact", "Contact us"], ["/privacy", "Privacy Policy"], ["/terms", "Terms of Use"], ["/refund-policy", "Refund & Cancellation"]]} />
       </div>
-      <div className="border-t border-slate-100">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-slate-500">
+      <div className="border-t border-white/15">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-royal-soft">
           <p>© 2026 {DOMAIN}</p>
           <p className="flex items-center gap-3">
             {db.demoMode && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-navy">Demo · sample data</span>}
-            {role === "owner" && db.demoMode && <button className="underline hover:text-slate-800" onClick={() => { if (window.confirm("Reset all demo data to the starting sample?")) reset(); }}>Reset demo data</button>}
+            {role === "owner" && db.demoMode && <button className="underline hover:text-white" onClick={() => { if (window.confirm("Reset all demo data to the starting sample?")) reset(); }}>Reset demo data</button>}
           </p>
         </div>
       </div>
@@ -46,9 +46,9 @@ export function Footer() {
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <p className="mb-3 text-sm font-semibold text-navy">{title}</p>
-      <ul className="space-y-2 text-sm text-slate-500">
-        {links.map(([h, l]) => <li key={h + l}><Link href={h} className="hover:text-navy">{l}</Link></li>)}
+      <p className="mb-3 text-sm font-semibold text-sun">{title}</p>
+      <ul className="space-y-2 text-sm text-royal-soft">
+        {links.map(([h, l]) => <li key={h + l}><Link href={h} className="hover:text-white">{l}</Link></li>)}
       </ul>
     </div>
   );

@@ -8,7 +8,7 @@ export function cx(...c: (string | false | null | undefined)[]) {
 const tierStyle: Record<BadgeTier, string> = {
   Starting: "bg-white text-navy ring-slate-300",
   Mid: "bg-slate-200 text-navy ring-slate-300",
-  Top: "bg-navy text-white ring-slate-600",
+  Top: "bg-royal text-white ring-slate-600",
 };
 export function TierBadge({ tier, size = "sm" }: { tier: BadgeTier; size?: "sm" | "lg" }) {
   return (
@@ -40,7 +40,7 @@ export function Button({
   children, variant = "primary", className, ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "main" }) {
   const v = {
-    primary: "bg-navy text-white hover:bg-navy-light disabled:bg-slate-300",
+    primary: "bg-royal text-white hover:bg-royal-dark disabled:bg-slate-300",
     secondary: "bg-white text-navy ring-1 ring-slate-300 hover:bg-slate-50 disabled:text-slate-400",
     ghost: "text-slate-700 hover:bg-slate-100",
     /** Orange: the one main action on a page (Apply, Post job, Pay). Everything else is navy or white. */
@@ -65,7 +65,7 @@ export function ScoreBar({ label, value }: { label: string; value: number }) {
         <span className="font-semibold text-navy">{value}/5</span>
       </div>
       <div className="mt-1 h-2 rounded-full bg-slate-100">
-        <div className={cx("h-2 rounded-full", value >= 4 ? "bg-emerald-500" : value >= 3 ? "bg-navy" : "bg-rose-400")} style={{ width: `${value * 20}%` }} />
+        <div className={cx("h-2 rounded-full", value >= 4 ? "bg-emerald-500" : value >= 3 ? "bg-royal" : "bg-rose-400")} style={{ width: `${value * 20}%` }} />
       </div>
     </div>
   );

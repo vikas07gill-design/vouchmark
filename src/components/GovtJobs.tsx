@@ -84,4 +84,4 @@ export function GovtJobsList({ jobs }: { jobs: GovtJob[] }) {
   );
 }
 
-const chip = (on: boolean) => cx("min-h-11 shrink-0 md:min-h-9 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-navy !bg-navy text-white" : "border-slate-300 bg-white text-slate-700");
+const chip = (on: boolean) => cx("min-h-11 shrink-0 md:min-h-9 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-navy !bg-royal text-white" : "border-slate-300 bg-white text-slate-700");
