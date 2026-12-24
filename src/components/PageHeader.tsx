@@ -10,7 +10,7 @@ export function PageHeader({ eyebrow, title, sub }: { eyebrow?: string; title: s
   const long = (sub?.length ?? 0) > 70;
   return (
     <div className="mb-5 sm:mb-8">
-      {eyebrow && <p className="hidden text-xs font-semibold uppercase tracking-wider text-navy sm:block">{eyebrow}</p>}
+      {eyebrow && <p className="hidden text-xs font-semibold uppercase tracking-wider text-amber-700 sm:block">{eyebrow}</p>}
       <h1 className="text-2xl font-bold tracking-tight text-navy sm:mt-1 sm:text-3xl">{title}</h1>
       {sub && (
         <>

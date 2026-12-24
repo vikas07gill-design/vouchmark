@@ -28,7 +28,7 @@ export function OutsideJobs({ city, q: pageQ, initial = null }: { city: string; 
   const sources = [...new Set(jobs.map((j) => j.source))];
 
   return (
-    <section className="space-y-4 border-t border-slate-200 pt-6">
+    <section className="space-y-4 pt-2">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">Jobs on other websites</h2>

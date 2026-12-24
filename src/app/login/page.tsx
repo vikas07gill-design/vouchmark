@@ -7,7 +7,7 @@ import type { Role } from "@/lib/types";
 import { BRAND } from "@/lib/config";
 import { homeFor } from "@/components/RoleGate";
 import { LogoMark } from "@/components/Nav";
-import { cx } from "@/components/ui";
+import { Glow, GoldText, cx } from "@/components/ui";
 
 type Side = "job" | "hire";
 const digits = (s: string) => s.replace(/\D/g, "").slice(-10);
@@ -68,13 +68,14 @@ export default function Login() {
     <>
     <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 lg:grid-cols-[1fr_1.1fr]">
       {/* Brand panel */}
-      <div className="relative hidden overflow-hidden bg-navy p-10 text-white lg:block">
+      <div className="relative hidden overflow-hidden bg-slate-950 p-10 text-white lg:block">
+        <Glow />
         <div className="relative flex h-full flex-col">
           <p className="flex items-center gap-2 text-lg font-extrabold">
             <LogoMark />{BRAND}
           </p>
           <h1 className="mt-12 text-4xl font-extrabold leading-tight">
-            {side === "job" ? <>Get hired for<br />what you can prove.</> : <>Hire people who&apos;ve<br />already proved it.</>}
+            {side === "job" ? <>Get hired for<br />what you can <GoldText>prove.</GoldText></> : <>Hire people who&apos;ve<br />already <GoldText>proved it.</GoldText></>}
           </h1>
           <ul className="mt-8 space-y-4 text-sm text-slate-300">
             {(side === "job"
@@ -84,12 +85,12 @@ export default function Login() {
               <li key={t} className="flex gap-3"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/10 text-xs text-white">✓</span>{t}</li>
             ))}
           </ul>
-          <p className="mt-auto pt-10 text-xs text-slate-500">Accounts and finance jobs in Delhi NCR.</p>
+          <p className="mt-auto pt-10 text-xs text-slate-400">Accounts and finance jobs in Delhi NCR.</p>
         </div>
       </div>
 
       {/* Form */}
-      <div className="p-8 sm:p-10">
+      <div className="min-w-0 p-8 sm:p-10">
         <h2 className="text-2xl font-extrabold tracking-tight">Welcome to {BRAND}</h2>
         <p className="mt-1 text-sm text-slate-500">Log in or create an account in seconds.</p>
 

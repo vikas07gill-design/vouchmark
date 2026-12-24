@@ -1,15 +1,14 @@
 @import "tailwindcss";
 
 /*
- * Three colours only: white (about 70%), navy (about 20%), orange (about 10%).
- * Orange (brand) is only for the main button on a page, such as Apply or Post job.
- * Greys are light shades for lines and small text. Green and red are only for status.
+ * The colours the site started with (December 2026): dark navy, gold (amber to orange), green, on light grey.
+ * Gold (brand) is for the main button on a page, such as Apply or Post job. Green means tested or new.
  */
 @theme {
-  --color-navy: #111827;
-  --color-navy-light: #1f2937;
-  --color-brand: #f97316;
-  --color-brand-dark: #fb8b3c;
+  --color-navy: #0f172a;
+  --color-navy-light: #1e293b;
+  --color-brand: #fe9a00;
+  --color-brand-dark: #ffb900;
 }
 
 input, select, textarea {

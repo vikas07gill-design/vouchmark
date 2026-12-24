@@ -4,13 +4,13 @@ import type { PublicJob } from "@/server/publicJobs";
 import Link from "next/link";
 import { OutsideJobs } from "./OutsideJobs";
 import { PublicJobCard } from "./PublicJobCard";
-import { Card, PageHeader } from "./ui";
+import { Card, GlowPanel, GoldText } from "./ui";
 
 /** Search box shared by the homepage and the jobs page. Works without JavaScript. */
 export function JobSearch({ q = "", city = "" }: { q?: string; city?: string }) {
   return (
     <form action="/jobs" className="flex flex-col gap-2 rounded-xl bg-white p-2 ring-1 ring-slate-300 sm:flex-row">
-      <input name="q" defaultValue={q} aria-label="Job title or skill" placeholder="Job title or skill, e.g. Accountant, GST" className="min-w-0 flex-1 !border-0 !py-3 !text-base text-navy" />
+      <input name="q" defaultValue={q} aria-label="Job title or skill" placeholder="Job title or skill, e.g. GST" className="min-w-0 flex-1 !border-0 !py-3 !text-base text-navy" />
       <select name="city" defaultValue={city} aria-label="City" className="!border-0 !py-3 !text-base text-navy sm:w-44">
         <option value="">All {AREA}</option>
         {NCR_CITIES.map((c) => <option key={c}>{c}</option>)}
@@ -29,8 +29,11 @@ export function GuestJobs({ jobs, outside, q, city }: { jobs: PublicJob[]; outsi
   const list = jobs.filter((j) => inCity(j.city) && words.every((w) => `${j.role} ${j.company} ${j.city} ${j.skills.join(" ")}`.toLowerCase().includes(w)));
   return (
     <div className="space-y-6">
-      <PageHeader title={`Accounts and finance jobs in ${AREA}`} sub="Free for job seekers. Log in to apply with your resume." />
-      <JobSearch q={q} city={city} />
+      <GlowPanel className="py-8 sm:py-12">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">Accounts and finance jobs in <GoldText>{AREA}</GoldText></h1>
+        <p className="mt-2 text-sm text-slate-300 sm:text-base">Free for job seekers. Log in to apply with your resume.</p>
+        <div className="mt-6"><JobSearch q={q} city={city} /></div>
+      </GlowPanel>
       {(list.length > 0 || !outside.length) && <p className="text-sm text-slate-500">{list.length} job{list.length === 1 ? "" : "s"}</p>}
       {list.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2">{list.map((j) => <PublicJobCard key={j.id} j={j} />)}</div>

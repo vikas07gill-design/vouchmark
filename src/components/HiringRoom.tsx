@@ -9,7 +9,7 @@ import { IJoinedForm, JoinSteps } from "./JoinTracker";
 import { DocChip } from "./Docs";
 import { fmtDateTime, fmtSlot, nextAction, STAGE_STYLE } from "@/lib/hiring";
 import { inr, todayISO } from "@/lib/format";
-import { Button, Card, cx } from "./ui";
+import { Button, Card, Glow, cx } from "./ui";
 
 type Side = "company" | "candidate";
 
@@ -28,7 +28,8 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-navy p-7 text-white sm:p-9">
+      <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-7 text-white sm:p-9">
+        <Glow />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Hiring card · {as === "company" ? "Company view" : "Your application"}</p>

@@ -1,18 +1,18 @@
 "use client";
 // Shared page pieces: dark summary card, shortcut tiles, foldable cards, number tiles.
 import Link from "next/link";
-import { cx } from "./ui";
+import { GlowPanel, cx } from "./ui";
 
 /** The dark summary card at the top of a portal page. */
 export function HeroCard({ children }: { children: React.ReactNode }) {
-  return <section className="rounded-2xl bg-navy p-5 text-white sm:p-8">{children}</section>;
+  return <GlowPanel className="py-6 sm:!px-8 sm:py-8">{children}</GlowPanel>;
 }
 
 /** Round progress ring for profile strength. */
 export function Ring({ pct, label, sub = "profile" }: { pct: number; label?: string; sub?: string }) {
   return (
     <div className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full"
-      style={{ background: `conic-gradient(#ffffff 0% ${pct}%, rgba(255,255,255,.1) ${pct}% 100%)` }} title={sub}>
+      style={{ background: `conic-gradient(#fe9a00 0% ${pct}%, rgba(255,255,255,.1) ${pct}% 100%)` }} title={sub}>
       <div className="grid h-12 w-12 place-items-center rounded-full bg-navy text-center leading-none">
         <span className="text-sm font-extrabold">{label ?? `${pct}%`}<span className="block text-[9px] font-medium text-slate-400">{sub}</span></span>
       </div>

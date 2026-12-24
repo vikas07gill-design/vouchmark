@@ -102,7 +102,7 @@ export function LogoMark({ className }: { className?: string }) {
     <span aria-hidden className={cx("grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-navy shadow-sm ring-1 ring-white/10", className)}>
       <span className="flex items-baseline text-[17px] font-black leading-none tracking-tighter">
         <span className="text-white">{BRAND[0]}</span>
-        <span className="text-[13px] text-brand">{BRAND[0].toLowerCase()}</span>
+        <span className="text-[13px] text-[#f97316]">{BRAND[0].toLowerCase()}</span>
       </span>
     </span>
   );
