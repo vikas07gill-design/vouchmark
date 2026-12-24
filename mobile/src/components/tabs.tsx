@@ -7,13 +7,13 @@ export function AppTabs({ tabs }: { tabs: { name: string; title: string; icon: s
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: C.navy },
+        headerStyle: { backgroundColor: C.night },
         headerTintColor: C.white,
         headerTitleStyle: { fontWeight: "700" },
-        tabBarActiveTintColor: C.navy,
-        tabBarStyle: { backgroundColor: C.white, borderTopColor: C.line },
+        tabBarActiveTintColor: C.goldLight,
+        tabBarStyle: { backgroundColor: C.night, borderTopColor: C.navy },
         tabBarLabelStyle: { fontWeight: "600" },
-        tabBarInactiveTintColor: C.muted,
+        tabBarInactiveTintColor: C.onNavy,
       }}
     >
       {tabs.map((t) => (

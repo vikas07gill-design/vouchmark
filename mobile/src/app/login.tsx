@@ -37,7 +37,7 @@ export default function Login() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.navy }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.night }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={[s.top, { paddingTop: insets.top + 32 }]}>
         <View style={s.logo}><Text style={s.logoText}>C<Text style={s.logoSmall}>c</Text></Text></View>
         <Text style={s.brand}>CareerChinta</Text>
@@ -76,12 +76,12 @@ export default function Login() {
 
 const s = StyleSheet.create({
   top: { alignItems: "center", paddingBottom: 28, gap: 6 },
-  logo: { width: 64, height: 64, borderRadius: 16, backgroundColor: C.navy, borderWidth: 1, borderColor: C.muted, alignItems: "center", justifyContent: "center" },
+  logo: { width: 64, height: 64, borderRadius: 16, backgroundColor: C.logoBack, borderWidth: 1, borderColor: C.muted, alignItems: "center", justifyContent: "center" },
   logoText: { color: C.white, fontSize: 30, fontWeight: "900", letterSpacing: -1 },
-  logoSmall: { color: C.orange, fontSize: 24 },
+  logoSmall: { color: C.logoOrange, fontSize: 24 },
   brand: { color: C.white, fontSize: 26, fontWeight: "800" },
-  tag: { color: C.onNavy, fontSize: 14 },
-  sheet: { flex: 1, backgroundColor: C.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", paddingTop: 8 },
+  tag: { color: C.goldLight, fontSize: 14 },
+  sheet: { flex: 1, backgroundColor: C.page, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", paddingTop: 8 },
   tabs: { flexDirection: "row", backgroundColor: C.soft, borderRadius: 12, padding: 4 },
   tab: { flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: "center" },
   tabOn: { backgroundColor: C.navy },

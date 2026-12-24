@@ -5,7 +5,7 @@ import { C } from "../lib/theme";
 export function Screen({ children, refreshing, onRefresh }: { children: ReactNode; refreshing?: boolean; onRefresh?: () => void }) {
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: C.white }}
+      style={{ flex: 1, backgroundColor: C.page }}
       contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={C.navy} /> : undefined}
@@ -20,7 +20,7 @@ export function Card({ children, onPress }: { children: ReactNode; onPress?: () 
   return onPress ? <Pressable onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.7 }}>{body}</Pressable> : body;
 }
 
-/** "primary" is orange: use it once per screen, for the main action. Everything else is "ghost". */
+/** "primary" is gold: use it once per screen, for the main action. Everything else is "ghost". */
 export function Button({ title, onPress, busy, kind = "primary", disabled }: { title: string; onPress: () => void; busy?: boolean; kind?: "primary" | "ghost"; disabled?: boolean }) {
   const off = busy || disabled;
   return (
@@ -50,19 +50,19 @@ export const Muted = ({ children }: { children: ReactNode }) => <Text style={s.m
 export const Err = ({ msg }: { msg?: string }) => (msg ? <Text style={s.err}>{msg}</Text> : null);
 
 export function Chip({ text, tone = "plain" }: { text: string; tone?: "plain" | "good" | "strong" }) {
-  const bg = tone === "good" ? C.greenSoft : tone === "strong" ? C.navy : C.soft;
-  const fg = tone === "good" ? C.green : tone === "strong" ? C.white : C.muted;
+  const bg = tone === "good" ? C.greenSoft : tone === "strong" ? C.goldSoft : C.soft;
+  const fg = tone === "good" ? C.green : tone === "strong" ? C.goldText : C.muted;
   return <Text style={[s.chip, { backgroundColor: bg, color: fg }]}>{text}</Text>;
 }
 
 export const Empty = ({ text }: { text: string }) => <Text style={[s.muted, { textAlign: "center", marginTop: 40 }]}>{text}</Text>;
 
-export const Loading = () => <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.white }}><ActivityIndicator color={C.navy} size="large" /></View>;
+export const Loading = () => <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.page }}><ActivityIndicator color={C.navy} size="large" /></View>;
 
 const s = StyleSheet.create({
-  card: { backgroundColor: C.white, borderRadius: 14, padding: 14, gap: 6, borderWidth: 1, borderColor: C.line },
-  btn: { backgroundColor: C.orange, borderRadius: 12, paddingVertical: 14, alignItems: "center", minHeight: 48, justifyContent: "center" },
-  ghost: { backgroundColor: "transparent", borderWidth: 1, borderColor: C.onNavy },
+  card: { backgroundColor: C.white, borderRadius: 18, padding: 16, gap: 6, borderWidth: 1, borderColor: C.line },
+  btn: { backgroundColor: C.gold, borderRadius: 12, paddingVertical: 14, alignItems: "center", minHeight: 48, justifyContent: "center" },
+  ghost: { backgroundColor: C.white, borderWidth: 1, borderColor: C.onNavy },
   btnText: { color: C.navy, fontWeight: "700", fontSize: 16 },
   label: { fontSize: 13, color: C.muted, fontWeight: "600" },
   input: { backgroundColor: C.white, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 12, fontSize: 16, color: C.navy },
