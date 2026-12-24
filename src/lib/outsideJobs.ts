@@ -2,7 +2,8 @@
 // the job on the source site. Nothing here is scraped: both sites give these jobs through
 // their official free APIs, which allow showing them with a link back.
 
-export type OutsideSource = "adzuna" | "jooble";
+/** "company" = picked by hand from the company's own career page (pickedJobs.ts). */
+export type OutsideSource = "adzuna" | "jooble" | "company";
 
 export type OutsideJob = {
   /** Our id: "<source>-<their id>". */
@@ -41,7 +42,7 @@ export const DEFAULT_OUTSIDE: OutsideSetting = {
 
 export type OutsideCache = { fetchedAt: string; jobs: OutsideJob[]; errors: string[] };
 
-export const SOURCE_NAME: Record<OutsideSource, string> = { adzuna: "Adzuna", jooble: "Jooble" };
+export const SOURCE_NAME: Record<OutsideSource, string> = { adzuna: "Adzuna", jooble: "Jooble", company: "company website" };
 
 const clean = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim().slice(0, max) : "";

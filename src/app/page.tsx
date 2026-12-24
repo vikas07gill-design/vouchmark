@@ -8,6 +8,7 @@ import { AREA } from "@/lib/focus";
 import { inr } from "@/lib/format";
 import { SCORE_LABELS } from "@/lib/types";
 import { currentSession } from "@/server/auth";
+import { openPickedJobs } from "@/server/outsideJobs";
 import { publicJobs } from "@/server/publicJobs";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default async function Home() {
   const role = (await currentSession())?.role;
   if (role) redirect(HOME[role]);
   const jobs = (await publicJobs().catch(() => [])).slice(0, 6);
+  const picked = jobs.length ? 0 : (await openPickedJobs().catch(() => [])).length;
 
   return (
     <div className="space-y-16 sm:space-y-20">
@@ -41,6 +43,14 @@ export default async function Home() {
         </div>
         {jobs.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2">{jobs.map((j) => <PublicJobCard key={j.id} j={j} />)}</div>
+        ) : picked > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6">
+            <div>
+              <p className="font-semibold">{picked} open accounts job{picked === 1 ? "" : "s"} on company websites</p>
+              <p className="mt-1 text-sm text-slate-600">In Noida, Gurugram and Delhi. Apply opens the company&apos;s own page.</p>
+            </div>
+            <Link href="/jobs" className="rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-navy-light">See jobs</Link>
+          </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6">
             <div>

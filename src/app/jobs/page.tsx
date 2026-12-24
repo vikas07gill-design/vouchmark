@@ -4,6 +4,7 @@ import { JobsBrowser } from "@/components/JobsBrowser";
 import { BRAND } from "@/lib/config";
 import { AREA } from "@/lib/focus";
 import { currentSession } from "@/server/auth";
+import { openPickedJobs } from "@/server/outsideJobs";
 import { publicJobs } from "@/server/publicJobs";
 
 export const metadata: Metadata = {
@@ -15,5 +16,8 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const p = await searchParams;
   const one = (v?: string | string[]) => (typeof v === "string" ? v.trim().slice(0, 60) : "");
   if ((await currentSession())?.role) return <JobsBrowser />;
-  return <GuestJobs jobs={await publicJobs().catch(() => [])} q={one(p.q)} city={one(p.city)} />;
+  const [jobs, picked] = await Promise.all([publicJobs().catch(() => []), openPickedJobs().catch(() => [])]);
+  // The link stays on the server; Apply goes through /api/outside-jobs/go/<id>.
+  const outside = picked.map((j) => ({ ...j, url: undefined }));
+  return <GuestJobs jobs={jobs} outside={outside} q={one(p.q)} city={one(p.city)} />;
 }
