@@ -81,12 +81,21 @@ export function Lock() {
   );
 }
 
+/** The soft gold light behind a dark panel. The panel needs "relative overflow-hidden". */
+export function Glow() {
+  return (
+    <>
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full sm:h-96 sm:w-96 bg-amber-500/30 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-32 left-10 h-56 w-56 rounded-full sm:h-80 sm:w-80 bg-orange-600/20 blur-3xl" />
+    </>
+  );
+}
+
 /** Dark panel with a soft gold glow, for the top of a page. */
 export function GlowPanel({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <section className={cx("relative overflow-hidden rounded-3xl bg-slate-950 px-5 text-white sm:rounded-[2rem] sm:px-12", className)}>
-      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full sm:h-96 sm:w-96 bg-amber-500/30 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-32 left-10 h-56 w-56 rounded-full sm:h-80 sm:w-80 bg-orange-600/20 blur-3xl" />
+      <Glow />
       <div className="relative">{children}</div>
     </section>
   );

@@ -144,7 +144,7 @@ export default function ForEmployers() {
       </section>
 
       {/* Roadmap + CTA */}
-      <section className="rounded-2xl bg-navy px-6 py-12 text-center sm:px-12">
+      <GlowPanel className="py-12 text-center">
         <h2 className="text-3xl font-extrabold text-white">Need to hire this month?</h2>
         <p className="mx-auto mt-3 max-w-xl text-slate-300">Tell us the role and budget. We&apos;ll match tested candidates or prioritise testing the right ones.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -156,7 +156,7 @@ export default function ForEmployers() {
             <span key={r} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white">{r}</span>
           ))}
         </div>
-      </section>
+      </GlowPanel>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { SALARY_SLABS } from "@/lib/config";
 import { isFinanceRole, roleLevel, skillsForRole } from "@/lib/roles";
 import type { Skill } from "@/lib/types";
-import { Card, PageHeader, cx } from "@/components/ui";
+import { Card, GlowPanel, PageHeader, cx } from "@/components/ui";
 
 const EXP = [
   { id: "0-2", label: "0–2 yrs", min: 0, max: 2, base: 0 },
@@ -56,16 +56,16 @@ export default function SalaryGuide() {
         </Card>
 
         <div className="space-y-6">
-          <div className="rounded-2xl bg-navy p-8 text-white">
+          <GlowPanel className="py-8 sm:!px-8">
             <p className="text-sm text-slate-400">{role} · {e.label} · {metro ? "Metro" : "Tier 2/3"}</p>
             <p className="mt-2 text-4xl font-extrabold text-white">{slab.label.replace(" / month", "")}</p>
             <p className="text-slate-400">per month · our estimate</p>
             <div className="mt-6 flex gap-1.5">
-              {SALARY_SLABS.map((s, i) => <div key={s.id} className={cx("h-2 flex-1 rounded-full", i === idx ? "bg-white" : "bg-white/15")} />)}
+              {SALARY_SLABS.map((s, i) => <div key={s.id} className={cx("h-2 flex-1 rounded-full", i === idx ? "bg-brand" : "bg-white/15")} />)}
             </div>
-            <div className="mt-1 flex justify-between text-[11px] text-slate-500"><span>₹20k</span><span>₹4L+</span></div>
+            <div className="mt-1 flex justify-between text-[11px] text-slate-400"><span>₹20k</span><span>₹4L+</span></div>
             <p className="mt-6 text-sm text-slate-300">Annual CTC ≈ <b className="text-white">{isLast ? `₹${(slab.min * 12) / 100000}+ lakh` : `₹${((slab.min * 12) / 100000).toFixed(1)}–${((slab.max * 12) / 100000).toFixed(1)} lakh`}</b></p>
-          </div>
+          </GlowPanel>
           <Card>
             <h2 className="font-bold">How we get this number</h2>
             <p className="mt-2 text-sm text-slate-600">We start from years of experience, then move the range up or down for the seniority of the role, the type of city and hands-on skills. Your own expected salary is always yours to set.</p>
