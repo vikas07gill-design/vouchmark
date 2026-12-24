@@ -61,7 +61,7 @@ export default function Dashboard() {
   if (!me) {
     return (
       <div className="mx-auto max-w-2xl space-y-6">
-        <div className="rounded-[2rem] bg-royal p-10 text-center text-white">
+        <div className="rounded-[2rem] bg-navy p-10 text-center text-white">
           <h1 className="text-3xl font-extrabold">Your job seeker dashboard</h1>
           <p className="mt-2 text-slate-300">Track your badge, market salary standard, interview and job matches in one place.</p>
           <Link href="/candidate/onboarding" className="mt-6 inline-flex rounded-full bg-brand px-6 py-3 font-semibold text-navy">Create my free profile</Link>
@@ -287,7 +287,7 @@ export default function Dashboard() {
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-slate-500">{g.mode === "enrolled" ? "Enrolled" : "Self-studying"}</span>
                       {g.mode === "enrolled"
-                        ? <Link href="/learn" className="rounded-full bg-royal px-4 py-2 text-sm font-semibold text-white">Continue course</Link>
+                        ? <Link href="/learn" className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Continue course</Link>
                         : <Button onClick={() => setGapMode(me.id, g.courseId, "completed")}>Mark complete</Button>}
                     </div>
                   )}
@@ -310,7 +310,7 @@ export default function Dashboard() {
 
       {/* Profile strength */}
       <Fold title="Profile strength" note={`${pct}%`}>
-        <div className="h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-royal" style={{ width: `${pct}%` }} /></div>
+        <div className="h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-navy" style={{ width: `${pct}%` }} /></div>
         <ul className="mt-4 grid gap-1.5 text-sm sm:grid-cols-2">
           {checks.map(([l, ok]) => <li key={l} className={ok ? "text-slate-700" : "text-slate-400"}>{ok ? "✓" : "○"} {l}</li>)}
         </ul>
@@ -321,7 +321,7 @@ export default function Dashboard() {
         <p className="text-xs text-slate-500">Market standards are for reference. Your expected in-hand salary is your own figure.</p>
         <div className="mt-3 space-y-2">
           {SALARY_SLABS.map((s, i) => (
-            <div key={s.id} className={cx("flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm", i === mySlabIdx ? "bg-royal font-semibold text-white" : me.expectedSalary >= s.min && me.expectedSalary < s.max ? "bg-slate-50 font-semibold text-navy ring-1 ring-slate-200" : "text-slate-500")}>
+            <div key={s.id} className={cx("flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm", i === mySlabIdx ? "bg-navy font-semibold text-white" : me.expectedSalary >= s.min && me.expectedSalary < s.max ? "bg-slate-50 font-semibold text-navy ring-1 ring-slate-200" : "text-slate-500")}>
               <span>{s.label.replace(" / month", "")}</span>
               <span className="text-right">{[i === mySlabIdx && "Market standard for you", me.expectedSalary >= s.min && me.expectedSalary < s.max && "Your ask"].filter(Boolean).join(" · ")}</span>
             </div>
@@ -351,7 +351,7 @@ function ResumeCard({ c }: { c: Candidate }) {
         <div className="rounded-xl bg-slate-50 p-2"><p className="text-lg font-extrabold">{docs.length}</p><p className="text-[11px] text-slate-500">documents</p></div>
         <div className="rounded-xl bg-emerald-50 p-2"><p className="text-lg font-extrabold text-emerald-700">{verified}</p><p className="text-[11px] text-slate-500">verified</p></div>
       </div>
-      <Link href="/candidate/resume" className="mt-4 block rounded-full bg-royal px-4 py-2 text-center text-sm font-semibold text-white hover:bg-royal-dark">{c.resume ? "Edit resume & documents" : "Build my resume"}</Link>
+      <Link href="/candidate/resume" className="mt-4 block rounded-full bg-navy px-4 py-2 text-center text-sm font-semibold text-white hover:bg-navy-light">{c.resume ? "Edit resume & documents" : "Build my resume"}</Link>
       {c.resume && <Link href={sharePath(c)} className="mt-2 block text-center text-sm font-semibold text-navy">View my shareable link →</Link>}
     </div>
   );
@@ -384,7 +384,7 @@ function EditProfile({ c, onSave }: { c: Candidate; onSave: (p: Partial<Candidat
         <div className="flex flex-wrap gap-2">
           {[...new Set([...skillsForRole(f.role), ...f.skills])].map((s: Skill) => (
             <button key={s} type="button" disabled={c.status === "Tested"} onClick={() => setF({ ...f, skills: f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s] })}
-              className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-royal text-white ring-navy" : "bg-white ring-slate-300")}>{s}</button>
+              className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>{s}</button>
           ))}
         </div>
       </L>

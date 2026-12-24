@@ -34,7 +34,7 @@ export function PointsInput({ value, onChange, placeholder = "Write one point", 
       <p className="text-xs font-semibold text-slate-500">Key work, one point per line</p>
       {lines.map((l, i) => (
         <div key={i} className="flex items-start gap-2">
-          <span className="mt-4 h-1.5 w-1.5 shrink-0 rounded-full bg-royal" />
+          <span className="mt-4 h-1.5 w-1.5 shrink-0 rounded-full bg-navy" />
           <textarea
             rows={1}
             ref={(el) => { refs.current[i] = el; fit(el); }}

@@ -88,7 +88,7 @@ export function UpiPayDialog({ request: r, upi, resumed, onClose, onUtr }: {
                   <div className="flex flex-col items-center gap-2 rounded-xl bg-slate-50 p-4">
                     {qr ? <img src={qr} alt="UPI QR code" width={200} height={200} className="rounded-lg bg-white p-2" /> : <div className="h-[200px] w-[200px] animate-pulse rounded-lg bg-slate-200" />}
                     <p className="text-xs text-slate-500">Scan with any UPI app: Google Pay, PhonePe, Paytm, BHIM or your bank app</p>
-                    <a href={link} className="rounded-full bg-royal px-4 py-2 text-sm font-semibold text-white sm:hidden">Open UPI app</a>
+                    <a href={link} className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white sm:hidden">Open UPI app</a>
                   </div>
                   <ul className="space-y-1 text-sm">
                     <li className="flex justify-between gap-2"><span className="text-slate-500">UPI ID</span><button className="font-semibold underline decoration-dotted" onClick={() => copy(upi.upiId, "id")}>{upi.upiId} {copied === "id" ? "✓" : "⧉"}</button></li>

@@ -31,7 +31,7 @@ export function JoinSteps({ h }: { h: Hiring }) {
         {j.designation} · {inr(j.monthlySalary)} / month · joined {fmtDate(j.joiningDate)} · coupon: {j.coupon ?? "not chosen"}
       </p>
       {j.couponCode && (
-        <div className="rounded-xl bg-royal p-4 text-white">
+        <div className="rounded-xl bg-navy p-4 text-white">
           <p className="text-xs font-semibold uppercase tracking-wide">Your {j.coupon?.toLowerCase()} coupon · {inr(j.couponValue ?? COUPON_VALUE)}</p>
           <p className="mt-1 font-mono text-2xl font-extrabold tracking-wider">{j.couponCode}</p>
           <p className="text-xs">Issued {j.issuedAt && fmtDate(j.issuedAt)}. Congratulations on your new job!</p>
@@ -85,7 +85,7 @@ export function CouponPick({ value, onChange }: { value?: "Movie" | "Food"; onCh
       <div className="flex gap-2">
         {COUPON_TYPES.map((t) => (
           <button key={t} type="button" onClick={() => onChange(t)}
-            className={cx("rounded-full px-4 py-2 text-sm font-semibold ring-1", value === t ? "bg-royal text-white ring-navy" : "bg-white ring-slate-300")}>
+            className={cx("rounded-full px-4 py-2 text-sm font-semibold ring-1", value === t ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>
             {t === "Movie" ? "🎬 Movie coupon" : "🍔 Food coupon"}
           </button>
         ))}

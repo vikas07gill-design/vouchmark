@@ -28,7 +28,7 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="relative overflow-hidden rounded-[2rem] bg-royal p-7 text-white sm:p-9">
+      <section className="relative overflow-hidden rounded-[2rem] bg-navy p-7 text-white sm:p-9">
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Hiring card · {as === "company" ? "Company view" : "Your application"}</p>
@@ -93,7 +93,7 @@ export function HiringRoom({ h, as }: { h: Hiring; as: Side }) {
                 </p>
               )}
               {h.stage === "Joined" && (
-                <p className="mt-3 rounded-xl bg-royal p-3 text-sm text-white">Joined · Appointment ref {h.appointmentRef} · {REPLACEMENT_DAYS}-day replacement guarantee active.</p>
+                <p className="mt-3 rounded-xl bg-navy p-3 text-sm text-white">Joined · Appointment ref {h.appointmentRef} · {REPLACEMENT_DAYS}-day replacement guarantee active.</p>
               )}
             </Card>
           )}
@@ -381,7 +381,7 @@ function Timeline({ h }: { h: Hiring }) {
       <ol className="mt-4 space-y-3 border-l-2 border-slate-100 pl-4">
         {[...h.events].reverse().map((e, i) => (
           <li key={i} className="relative text-sm">
-            <span className={cx("absolute -left-[1.4rem] top-1 h-2.5 w-2.5 rounded-full", e.by === "company" ? "bg-royal" : e.by === "candidate" ? "bg-slate-500" : "bg-slate-300")} />
+            <span className={cx("absolute -left-[1.4rem] top-1 h-2.5 w-2.5 rounded-full", e.by === "company" ? "bg-navy" : e.by === "candidate" ? "bg-slate-500" : "bg-slate-300")} />
             <p className="text-navy">{e.text}</p>
             <p className="text-xs text-slate-500">{fmtDateTime(e.at)} · {e.by === "company" ? "Company" : e.by === "candidate" ? "Candidate" : "System"}</p>
           </li>
@@ -403,7 +403,7 @@ function Chat({ h, as }: { h: Hiring; as: Side }) {
         {h.messages.length === 0 && <p className="py-6 text-center text-sm text-slate-400">No messages yet.</p>}
         {h.messages.map((m) => (
           <div key={m.id} className={cx("flex", m.from === as ? "justify-end" : "justify-start")}>
-            <div className={cx("max-w-[85%] rounded-2xl px-3 py-2 text-sm", m.from === as ? "bg-royal text-white" : "bg-slate-100 text-navy")}>
+            <div className={cx("max-w-[85%] rounded-2xl px-3 py-2 text-sm", m.from === as ? "bg-navy text-white" : "bg-slate-100 text-navy")}>
               <p>{m.text}</p>
               <p className={cx("mt-1 text-[10px]", m.from === as ? "text-slate-400" : "text-slate-500")}>{m.from === "company" ? "Company" : "Candidate"} · {fmtDateTime(m.at)}</p>
             </div>

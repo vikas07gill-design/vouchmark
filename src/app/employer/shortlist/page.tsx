@@ -74,12 +74,12 @@ export default function Shortlist() {
                   </p>
                 )}
                 {s.status !== "Shortlisted" && h && (
-                  <Link href={`/employer/hiring/${h.id}`} className="flex items-center justify-between rounded-xl bg-royal px-4 py-3 text-sm font-semibold text-white hover:bg-royal-dark">
+                  <Link href={`/employer/hiring/${h.id}`} className="flex items-center justify-between rounded-xl bg-navy px-4 py-3 text-sm font-semibold text-white hover:bg-navy-light">
                     <span>Hiring card · {h.stage}</span><span>Schedule, chat & track →</span>
                   </Link>
                 )}
                 {s.status === "Hired" && (
-                  <p className="rounded-xl bg-royal p-3 text-sm text-white">Hired. {REPLACEMENT_DAYS}-day free replacement guarantee is active.</p>
+                  <p className="rounded-xl bg-navy p-3 text-sm text-white">Hired. {REPLACEMENT_DAYS}-day free replacement guarantee is active.</p>
                 )}
               </Card>
             );

@@ -62,13 +62,13 @@ export default function TalentPage() {
               ? <>Your company is awaiting approval. Once approved, {FREE_NOW ? "you can see all profiles for free." : <>start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all profiles.</>}</>
               : <>Start the <b>{inr(BROWSE_FEE)}/month browsing plan</b> to see all verified and unverified profiles. Below are only people already in your shortlist or hiring board.</>}
           </p>
-          {companyAccess !== "pending" && <Link href="/employer/billing-and-unlocks" className="rounded-full bg-royal px-4 py-2 text-sm font-semibold text-white">Start plan</Link>}
+          {companyAccess !== "pending" && <Link href="/employer/billing-and-unlocks" className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">Start plan</Link>}
         </Card>
       )}
       {/* Phone: one row with Verified/All and a Filters button that opens the filter list */}
       <div className="-mx-4 mb-4 flex items-center gap-2 overflow-x-auto px-4 lg:hidden">
         {(["tested", "all"] as const).map((v) => (
-          <button key={v} onClick={() => setView(v)} className={cx("min-h-11 shrink-0 md:min-h-9 rounded-full border px-4 text-sm font-semibold", view === v ? "border-navy bg-royal text-white" : "border-slate-300 bg-white text-slate-700")}>
+          <button key={v} onClick={() => setView(v)} className={cx("min-h-11 shrink-0 md:min-h-9 rounded-full border px-4 text-sm font-semibold", view === v ? "border-navy bg-navy text-white" : "border-slate-300 bg-white text-slate-700")}>
             {v === "tested" ? `Verified (${testedCount})` : `All (${db.candidates.length})`}
           </button>
         ))}
@@ -138,7 +138,7 @@ function Filter({ title, children }: { title: string; children: React.ReactNode 
 }
 function Check({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
   return (
-    <button onClick={onClick} className={cx("min-h-9 rounded-full px-3 py-1 text-sm ring-1", on ? "bg-royal text-white ring-navy" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50")}>
+    <button onClick={onClick} className={cx("min-h-9 rounded-full px-3 py-1 text-sm ring-1", on ? "bg-navy text-white ring-navy" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50")}>
       {label}
     </button>
   );

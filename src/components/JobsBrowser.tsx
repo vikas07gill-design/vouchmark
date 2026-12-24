@@ -78,7 +78,7 @@ export function JobsBrowser() {
         })}
       </div>
       {jobs.length === 0 && <Card className="text-center text-slate-500">No jobs match these filters yet.</Card>}
-      <Link href="/govt-jobs" className="flex items-center justify-between gap-3 rounded-3xl bg-royal p-5 text-white">
+      <Link href="/govt-jobs" className="flex items-center justify-between gap-3 rounded-3xl bg-navy p-5 text-white">
         <span><b className="block text-lg">Government jobs</b><span className="text-sm text-slate-300">Sarkari naukri notices with last dates and official apply links</span></span>
         <span className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-semibold text-navy">See all →</span>
       </Link>
@@ -88,4 +88,4 @@ export function JobsBrowser() {
 }
 
 /** A filter chip (select or button). Dark when a filter is on. */
-const chip = (on: boolean) => cx("min-h-11 shrink-0 md:min-h-9 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-navy !bg-royal text-white" : "border-slate-300 bg-white text-slate-700");
+const chip = (on: boolean) => cx("min-h-11 shrink-0 md:min-h-9 !rounded-full border !px-4 text-sm font-semibold", on ? "!border-navy !bg-navy text-white" : "border-slate-300 bg-white text-slate-700");

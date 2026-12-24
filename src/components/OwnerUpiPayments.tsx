@@ -109,8 +109,8 @@ export function OwnerUpiPayments() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-bold">UPI payments to check ({toCheck.length})</h2>
           <div className="flex gap-2 text-sm">
-            <button className={cx("rounded-full px-3 py-1", show === "open" ? "bg-royal text-white" : "ring-1 ring-slate-300")} onClick={() => setShow("open")}>Open</button>
-            <button className={cx("rounded-full px-3 py-1", show === "all" ? "bg-royal text-white" : "ring-1 ring-slate-300")} onClick={() => setShow("all")}>All</button>
+            <button className={cx("rounded-full px-3 py-1", show === "open" ? "bg-navy text-white" : "ring-1 ring-slate-300")} onClick={() => setShow("open")}>Open</button>
+            <button className={cx("rounded-full px-3 py-1", show === "all" ? "bg-navy text-white" : "ring-1 ring-slate-300")} onClick={() => setShow("all")}>All</button>
           </div>
         </div>
         {list.length === 0 ? <p className="py-4 text-sm text-slate-500">Nothing here.</p> : (

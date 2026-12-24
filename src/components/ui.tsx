@@ -6,9 +6,9 @@ export function cx(...c: (string | false | null | undefined)[]) {
 }
 
 const tierStyle: Record<BadgeTier, string> = {
-  Starting: "bg-white text-navy ring-slate-300",
-  Mid: "bg-slate-200 text-navy ring-slate-300",
-  Top: "bg-royal text-white ring-slate-600",
+  Starting: "bg-sky-50 text-sky-800 ring-sky-200",
+  Mid: "bg-violet-50 text-violet-800 ring-violet-200",
+  Top: "bg-amber-50 text-amber-800 ring-amber-300",
 };
 export function TierBadge({ tier, size = "sm" }: { tier: BadgeTier; size?: "sm" | "lg" }) {
   return (
@@ -26,24 +26,24 @@ export function StatusPill({ status }: { status: ProfileStatus }) {
     status === "Tested"
       ? "bg-emerald-50 text-emerald-800 ring-emerald-200"
       : status === "Pending Review"
-        ? "bg-slate-50 text-navy ring-slate-200"
+        ? "bg-orange-50 text-orange-800 ring-orange-200"
         : "bg-slate-100 text-slate-600 ring-slate-300";
   const label = status === "Tested" ? "✓ Tested & Verified" : status === "Pending Review" ? "Interview booked" : "Unverified / Untested";
   return <span className={cx("inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1", style)}>{label}</span>;
 }
 
 export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cx("rounded-2xl border border-slate-200 bg-white p-5 sm:p-6", className)}>{children}</div>;
+  return <div className={cx("rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6", className)}>{children}</div>;
 }
 
 export function Button({
   children, variant = "primary", className, ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "main" }) {
   const v = {
-    primary: "bg-royal text-white hover:bg-royal-dark disabled:bg-slate-300",
+    primary: "bg-navy text-white hover:bg-navy-light disabled:bg-slate-300",
     secondary: "bg-white text-navy ring-1 ring-slate-300 hover:bg-slate-50 disabled:text-slate-400",
     ghost: "text-slate-700 hover:bg-slate-100",
-    /** Orange: the one main action on a page (Apply, Post job, Pay). Everything else is navy or white. */
+    /** Gold: the one main action on a page (Apply, Post job, Pay). Everything else is navy or white. */
     main: "bg-brand text-navy hover:bg-brand-dark disabled:bg-slate-200 disabled:text-slate-500",
   }[variant];
   return (
@@ -65,7 +65,7 @@ export function ScoreBar({ label, value }: { label: string; value: number }) {
         <span className="font-semibold text-navy">{value}/5</span>
       </div>
       <div className="mt-1 h-2 rounded-full bg-slate-100">
-        <div className={cx("h-2 rounded-full", value >= 4 ? "bg-emerald-500" : value >= 3 ? "bg-royal" : "bg-rose-400")} style={{ width: `${value * 20}%` }} />
+        <div className={cx("h-2 rounded-full", value >= 4 ? "bg-emerald-500" : value >= 3 ? "bg-amber-400" : "bg-rose-400")} style={{ width: `${value * 20}%` }} />
       </div>
     </div>
   );
@@ -81,11 +81,27 @@ export function Lock() {
   );
 }
 
+/** Dark panel with a soft gold glow, for the top of a page. */
+export function GlowPanel({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <section className={cx("relative overflow-hidden rounded-3xl bg-slate-950 px-5 text-white sm:rounded-[2rem] sm:px-12", className)}>
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full sm:h-96 sm:w-96 bg-amber-500/30 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-32 left-10 h-56 w-56 rounded-full sm:h-80 sm:w-80 bg-orange-600/20 blur-3xl" />
+      <div className="relative">{children}</div>
+    </section>
+  );
+}
+
+/** The gold part of a heading on a dark panel. */
+export function GoldText({ children }: { children: React.ReactNode }) {
+  return <span className="bg-gradient-to-r from-amber-300 to-orange-400 bg-clip-text text-transparent">{children}</span>;
+}
+
 /** Small pill that says how old a job post is; hover shows the exact date. */
 export function PostedAgo({ date, className }: { date: string; className?: string }) {
   const d = daysSince(date);
   return (
-    <span title={`Posted on ${fmtDate(date)}`} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", d <= 3 ? "bg-slate-100 text-navy" : "bg-slate-100 text-slate-500", className)}>
+    <span title={`Posted on ${fmtDate(date)}`} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", d <= 3 ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500", className)}>
       {postedAgo(date)}
     </span>
   );

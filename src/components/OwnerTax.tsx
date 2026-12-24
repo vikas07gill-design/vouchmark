@@ -20,7 +20,7 @@ export function OwnerTax() {
     if (err) setMsg(err); else { setF(next); setMsg(done); }
   };
   const gstinOk = !f.gstin || GSTIN_RE.test(f.gstin);
-  const chip = (on: boolean) => cx("px-3 py-1.5 text-sm font-semibold", on ? "bg-royal text-white" : "bg-white text-slate-700 hover:bg-slate-50");
+  const chip = (on: boolean) => cx("px-3 py-1.5 text-sm font-semibold", on ? "bg-navy text-white" : "bg-white text-slate-700 hover:bg-slate-50");
   const mode = (k: "company" | "candidate") => (
     <div className="flex w-fit overflow-hidden rounded-full ring-1 ring-slate-300">
       <button className={chip(f[k] === "exclusive")} onClick={() => setF({ ...f, [k]: "exclusive" })}>Exclusive (GST on top)</button>

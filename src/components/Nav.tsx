@@ -99,18 +99,18 @@ function useActive() {
 /** The "Cc" mark: white C + orange c on dark navy, same look as the Instagram logo. */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <span aria-hidden className={cx("grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#111827] shadow-sm ring-1 ring-white/10", className)}>
+    <span aria-hidden className={cx("grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-navy shadow-sm ring-1 ring-white/10", className)}>
       <span className="flex items-baseline text-[17px] font-black leading-none tracking-tighter">
         <span className="text-white">{BRAND[0]}</span>
-        <span className="text-[13px] text-brand">{BRAND[0].toLowerCase()}</span>
+        <span className="text-[13px] text-orange-500">{BRAND[0].toLowerCase()}</span>
       </span>
     </span>
   );
 }
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo() {
   return (
-    <Link href="/" className={cx("flex items-center gap-2 text-lg font-extrabold tracking-tight", light ? "text-white" : "text-navy")}>
+    <Link href="/" className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-navy">
       <LogoMark />
       {BRAND}
     </Link>
@@ -128,7 +128,7 @@ export function Nav() {
   const who = r === "candidate" ? me?.contact.fullName : r === "company" ? company?.name : r === "owner" ? "Owner" : undefined;
   const badge = r ? ROLE_LABEL[r] : "";
   const linkCls = (on: boolean) =>
-    cx("whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition lg:px-3.5 lg:py-2", on ? "bg-royal text-white" : "text-slate-600 hover:bg-slate-100 hover:text-navy");
+    cx("whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition lg:px-3.5 lg:py-2", on ? "bg-navy text-white" : "text-slate-600 hover:bg-slate-100 hover:text-navy");
   // A shared resume link (/r/...) shows only the resume: no menu, no bell, no login details.
   if (path.startsWith("/r/")) {
     return (
@@ -187,7 +187,7 @@ export function Nav() {
               <button onClick={out} className="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ring-slate-300 hover:bg-slate-50 lg:px-4 lg:py-2">Log out</button>
             </>
           ) : (
-            <Link href="/login" className="rounded-full bg-royal px-5 py-2 text-sm font-semibold text-white hover:bg-royal-dark">Log in</Link>
+            <Link href="/login" className="rounded-full bg-navy px-5 py-2 text-sm font-semibold text-white hover:bg-navy-light">Log in</Link>
           )}
         </div>
         {/* Phone: logged-in users get the bottom bar, so the top only needs the bell. */}
@@ -225,7 +225,7 @@ export function BottomBar() {
     await logout();
     router.push(role === "owner" ? "/owner" : "/login");
   };
-  const tab = (on: boolean) => cx("flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-white" : "text-royal-soft/80");
+  const tab = (on: boolean) => cx("flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-white" : "text-slate-400");
 
   return (
     <>
@@ -242,7 +242,7 @@ export function BottomBar() {
           </div>
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-royal-dark bg-royal px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-navy-light bg-navy px-1 pb-[env(safe-area-inset-bottom)] md:hidden">
         {MAIN[role].map((l) => (
           <Link key={l.href} href={l.href} className={cx(tab(active(l.href)), "relative")}>
             <Icon name={l.icon} />

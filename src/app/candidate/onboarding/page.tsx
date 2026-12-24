@@ -41,7 +41,7 @@ export default function Onboarding() {
         sub="List yourself for free as an Untested profile, then book a live interview to earn a badge." />
       <ol className="mb-6 flex gap-2 text-sm">
         {["Your details", "Book interview", "Done"].map((s, i) => (
-          <li key={s} className={cx("flex-1 rounded-lg px-3 py-2 font-medium", step === i + 1 ? "bg-royal text-white" : step > i + 1 ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-500")}>
+          <li key={s} className={cx("flex-1 rounded-lg px-3 py-2 font-medium", step === i + 1 ? "bg-navy text-white" : step > i + 1 ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-500")}>
             {i + 1}. {s}
           </li>
         ))}
@@ -91,7 +91,7 @@ export default function Onboarding() {
               <div className="flex flex-wrap gap-2">
                 {[...new Set([...skillsForRole(f.role || "Accountant"), ...f.skills])].map((s) => (
                   <button type="button" key={s} onClick={() => set("skills", f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s])}
-                    className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-royal text-white ring-navy" : "bg-white ring-slate-300")}>
+                    className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>
                     {s}
                   </button>
                 ))}

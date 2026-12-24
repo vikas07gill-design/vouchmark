@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN">
-      <body className={`${inter.className} min-h-screen bg-white text-navy antialiased`}>
+      <body className={`${inter.className} min-h-screen bg-slate-50 text-navy antialiased`}>
         <StoreProvider>
           <Nav />
           <main className="mx-auto max-w-6xl px-4 py-6 sm:py-10"><RoleGate>{children}</RoleGate></main>

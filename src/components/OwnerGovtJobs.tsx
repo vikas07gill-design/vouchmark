@@ -163,7 +163,7 @@ export function OwnerGovtJobs() {
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {j.draft ? <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-navy">Needs check</span> : <GovtStatusPill j={j} />}
-                <button disabled={busy} className={cx("rounded-full border px-3 py-1 text-xs font-semibold", j.draft ? "border-navy bg-royal text-white" : "border-slate-300")} onClick={() => edit(j)}>{j.draft ? "Check & publish" : "Edit"}</button>
+                <button disabled={busy} className={cx("rounded-full border px-3 py-1 text-xs font-semibold", j.draft ? "border-navy bg-navy text-white" : "border-slate-300")} onClick={() => edit(j)}>{j.draft ? "Check & publish" : "Edit"}</button>
                 <button disabled={busy} className="rounded-full border border-rose-300 px-3 py-1 text-xs font-semibold text-rose-700" onClick={() => { if (window.confirm(`Remove "${j.title}"?`)) send({ remove: j.id }, "Removed."); }}>Remove</button>
               </div>
             </li>

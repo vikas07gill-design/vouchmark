@@ -48,7 +48,7 @@ export function DocChip({ m, onRemove, onVerify }: { m: DocMeta; onRemove?: () =
       <button type="button" className="max-w-[10rem] truncate font-medium hover:underline" title={m.name} onClick={() => openDoc(m)}>{DOC_LABELS[m.kind]}</button>
       <span className="text-slate-400">{m.sample ? "sample" : kb(m.storedBytes)}{saved > 0 && ` · ${saved}% smaller`}</span>
       {m.verified ? <span className="font-semibold text-emerald-700">✓ Verified</span> : <span className="text-navy">Pending check</span>}
-      {onVerify && <button type="button" className="rounded-full bg-royal px-2 py-0.5 text-white" onClick={() => onVerify(!m.verified)}>{m.verified ? "Undo" : "Verify"}</button>}
+      {onVerify && <button type="button" className="rounded-full bg-navy px-2 py-0.5 text-white" onClick={() => onVerify(!m.verified)}>{m.verified ? "Undo" : "Verify"}</button>}
       {onRemove && <button type="button" className="text-slate-400 hover:text-rose-600" onClick={() => { if (!m.sample) deleteFile(m.id); onRemove(); }}>✕</button>}
     </span>
   );

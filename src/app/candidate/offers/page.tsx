@@ -36,7 +36,7 @@ export default function Offers() {
             {o.live ? (
               <>
                 <a href={`/api/offer/${o.id}`} target="_blank" rel="noopener noreferrer sponsored"
-                  className="inline-flex items-center justify-center rounded-full bg-royal px-4 py-2 text-sm font-semibold text-white hover:bg-royal-dark">
+                  className="inline-flex items-center justify-center rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-navy-light">
                   Apply on {o.partner}&apos;s site ↗
                 </a>
                 <p className="text-xs text-slate-500">You apply directly with {o.partner}, who decides approval. {BRAND} may earn a commission. We never share your documents or salary.</p>

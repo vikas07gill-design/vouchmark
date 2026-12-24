@@ -70,7 +70,7 @@ export default function PostRequirement() {
                 <div className="flex flex-wrap gap-2">
                   {[...new Set([...skillsForRole(f.role), ...f.skills])].map((s) => (
                     <button key={s} type="button" onClick={() => set("skills", f.skills.includes(s) ? f.skills.filter((x) => x !== s) : [...f.skills, s])}
-                      className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-royal text-white ring-navy" : "bg-white ring-slate-300")}>{s}</button>
+                      className={cx("rounded-full px-3 py-1 text-sm ring-1", f.skills.includes(s) ? "bg-navy text-white ring-navy" : "bg-white ring-slate-300")}>{s}</button>
                   ))}
                 </div>
               </F>
@@ -80,7 +80,7 @@ export default function PostRequirement() {
               <F label="How soon?">
                 <div className="flex flex-wrap gap-2">
                   {(["Immediate", "Within 30 days", "Exploring"] as const).map((u) => (
-                    <button key={u} type="button" onClick={() => set("urgency", u)} className={cx("rounded-full px-3 py-1 text-sm ring-1", f.urgency === u ? "bg-royal font-semibold text-white ring-navy" : "bg-white ring-slate-300")}>{u}</button>
+                    <button key={u} type="button" onClick={() => set("urgency", u)} className={cx("rounded-full px-3 py-1 text-sm ring-1", f.urgency === u ? "bg-navy font-semibold text-white ring-navy" : "bg-white ring-slate-300")}>{u}</button>
                   ))}
                 </div>
               </F>

@@ -68,7 +68,7 @@ export default function Login() {
     <>
     <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 lg:grid-cols-[1fr_1.1fr]">
       {/* Brand panel */}
-      <div className="relative hidden overflow-hidden bg-royal p-10 text-white lg:block">
+      <div className="relative hidden overflow-hidden bg-navy p-10 text-white lg:block">
         <div className="relative flex h-full flex-col">
           <p className="flex items-center gap-2 text-lg font-extrabold">
             <LogoMark />{BRAND}
@@ -84,7 +84,7 @@ export default function Login() {
               <li key={t} className="flex gap-3"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/10 text-xs text-white">✓</span>{t}</li>
             ))}
           </ul>
-          <p className="mt-auto pt-10 text-xs text-royal-soft">Accounts and finance jobs in Delhi NCR.</p>
+          <p className="mt-auto pt-10 text-xs text-slate-500">Accounts and finance jobs in Delhi NCR.</p>
         </div>
       </div>
 

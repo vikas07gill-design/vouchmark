@@ -302,11 +302,11 @@ function Stat({ n, l, warn }: { n: string; l: string; warn?: boolean }) {
 function Meter({ v }: { v: number }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="h-2 w-16 rounded-full bg-slate-100"><div className={cx("h-2 rounded-full", v >= 80 ? "bg-emerald-500" : v >= 50 ? "bg-royal" : "bg-rose-400")} style={{ width: `${v}%` }} /></div>
+      <div className="h-2 w-16 rounded-full bg-slate-100"><div className={cx("h-2 rounded-full", v >= 80 ? "bg-emerald-500" : v >= 50 ? "bg-navy" : "bg-rose-400")} style={{ width: `${v}%` }} /></div>
       <span className="text-xs font-semibold">{v}%</span>
     </div>
   );
 }
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button onClick={onClick} className={cx("rounded-full px-3 py-1 text-xs font-semibold ring-1", on ? "bg-royal text-white ring-navy" : "bg-white text-slate-700 ring-slate-200 hover:bg-slate-50")}>{children}</button>;
+  return <button onClick={onClick} className={cx("rounded-full px-3 py-1 text-xs font-semibold ring-1", on ? "bg-navy text-white ring-navy" : "bg-white text-slate-700 ring-slate-200 hover:bg-slate-50")}>{children}</button>;
 }

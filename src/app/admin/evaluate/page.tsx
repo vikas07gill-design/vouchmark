@@ -44,7 +44,7 @@ export default function Evaluate() {
         sub="Score the candidate during the interview, assign a badge tier, set the market salary standard, prescribe modules and publish." />
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <aside className="space-y-3">
-          <Card className="!bg-royal text-white">
+          <Card className="!bg-navy text-white">
             <p className="text-xs uppercase text-slate-400">Today&apos;s interview capacity</p>
             <p className="text-2xl font-bold">{slotsUsed(today)} / {DAILY_INTERVIEW_CAP}</p>
           </Card>
@@ -181,7 +181,7 @@ function Scorecard({ c, onDone }: { c: Candidate; onDone: () => void }) {
               <div className="mt-1 flex gap-1">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button key={n} onClick={() => setScore(k, n)}
-                    className={cx("h-8 flex-1 rounded-md text-sm font-semibold", n <= scores[k] ? (scores[k] >= 4 ? "bg-emerald-500 text-white" : scores[k] >= 3 ? "bg-royal text-white" : "bg-rose-400 text-white") : "bg-slate-100 text-slate-400")}>
+                    className={cx("h-8 flex-1 rounded-md text-sm font-semibold", n <= scores[k] ? (scores[k] >= 4 ? "bg-emerald-500 text-white" : scores[k] >= 3 ? "bg-navy text-white" : "bg-rose-400 text-white") : "bg-slate-100 text-slate-400")}>
                     {n}
                   </button>
                 ))}
