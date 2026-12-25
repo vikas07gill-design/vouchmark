@@ -29,6 +29,8 @@ export type View = DbState & {
   /** Owner only: reminder emails of the last weeks, and whether SMTP is set up. */
   emailLog?: { at: string; to: string; subject: string; sent: boolean }[];
   emailReady?: boolean;
+  /** Owner only: where alerts about new jobs, sign-ups and payments are emailed. */
+  alertEmails?: string[];
   /** Owner only: discount codes for the company browsing plan. */
   planCoupons?: PlanCoupon[];
   /** GST as it applies to new purchases (everyone); the full setting goes to the owner only. */

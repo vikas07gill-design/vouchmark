@@ -1,16 +1,30 @@
 import { currentSession, fail, json, viewFor } from "@/server/api";
 import { JOINING_FEE_KEY, courseMedia, moneyOffers as savedOffers, setRecord } from "@/server/storage";
 import { youtubeId } from "@/lib/engine";
-import { COUPON_FOR, COURSES, DEFAULT_TAX, GSTIN_RE, MONEY_OFFER_IDS, normCode, type CouponFor, type MoneyOffer, type PlanCoupon, type TaxSetting } from "@/lib/config";
+import { BRAND, COUPON_FOR, COURSES, DEFAULT_TAX, GSTIN_RE, MONEY_OFFER_IDS, normCode, type CouponFor, type MoneyOffer, type PlanCoupon, type TaxSetting } from "@/lib/config";
 import { todayISO } from "@/lib/format";
 import { passcodeSet } from "@/lib/ownerAuth";
-import { emailReady, smsReady } from "@/server/auth";
+import { emailReady, sendMail, smsReady } from "@/server/auth";
+import { ALERT_EMAILS_KEY } from "@/server/eventMail";
 import type { UpiSetting } from "@/lib/types";
 
 export async function POST(req: Request) {
   const s = await currentSession();
   if (s?.role !== "owner") return fail("Owner only.", 403);
-  const { demoMode, joiningFee, moneyOffers, planCoupons, upiPay, courseVideos, tax } = (await req.json().catch(() => ({}))) as { tax?: Partial<TaxSetting>; courseVideos?: { courseId?: string; links?: unknown[] }; upiPay?: Partial<UpiSetting>; demoMode?: boolean; joiningFee?: { mode?: string; pct?: number; fixed?: number }; moneyOffers?: Partial<MoneyOffer>[]; planCoupons?: Partial<PlanCoupon>[] };
+  const { demoMode, joiningFee, moneyOffers, planCoupons, upiPay, courseVideos, tax, alertEmails } = (await req.json().catch(() => ({}))) as { alertEmails?: string; tax?: Partial<TaxSetting>; courseVideos?: { courseId?: string; links?: unknown[] }; upiPay?: Partial<UpiSetting>; demoMode?: boolean; joiningFee?: { mode?: string; pct?: number; fixed?: number }; moneyOffers?: Partial<MoneyOffer>[]; planCoupons?: Partial<PlanCoupon>[] };
+  if (typeof alertEmails === "string") {
+    const list = [...new Set(alertEmails.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))];
+    if (!list.length) return fail("Enter at least one email address.");
+    if (list.length > 3) return fail("You can add up to 3 email addresses.");
+    const bad = list.find((e) => e.length > 120 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(e));
+    if (bad) return fail(`${bad} is not a valid email address.`);
+    await setRecord("setting", ALERT_EMAILS_KEY, list);
+    // A test email right away, so a typing mistake or a spam folder shows up now and not when an alert is missed.
+    const sent = await Promise.all(list.map((e) => sendMail(e, "Alerts are on", `You will now get an email here when a company posts a job, or when a job seeker or company signs up.`, BRAND)));
+    const failed = list.filter((_, i) => !sent[i]);
+    if (failed.length) return json({ ok: false, error: `Saved, but the test email to ${failed.join(", ")} could not be sent.`, view: await viewFor(s) }, 502);
+    return json({ ok: true, view: await viewFor(s) });
+  }
   if (courseVideos) {
     const course = COURSES.find((c) => c.id === courseVideos.courseId);
     if (!course || !Array.isArray(courseVideos.links)) return fail("Bad request.");

@@ -6,6 +6,7 @@ import { demoAccountsOf, marketOf, scopeFor, type View } from "@/lib/view";
 import { todayISO } from "@/lib/format";
 import { currentSession, emailReady, smsReady, type SessionRec } from "./auth";
 import { emailLog } from "./reminders";
+import { alertEmails } from "./eventMail";
 import { allRequests, upiSetting } from "./payments";
 import { courseMedia, demoMode, joiningFeeRule, loadState, moneyOffers, offerClicks, planCoupons, storageName, taxSetting } from "./storage";
 
@@ -30,6 +31,7 @@ export async function viewFor(s: SessionRec | undefined, d?: DbState): Promise<V
     moneyOffers: (await moneyOffers()).map((o) => (s?.role === "owner" ? o : { ...o, link: "" })),
     offerClicks: s?.role === "owner" ? await offerClicks() : undefined,
     emailLog: s?.role === "owner" ? await emailLog() : undefined,
+    alertEmails: s?.role === "owner" ? await alertEmails() : undefined,
     planCoupons: s?.role === "owner" ? await planCoupons() : undefined,
     ...(await taxView(s)),
     courseMedia: mediaFor(media, db, s),

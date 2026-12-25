@@ -80,7 +80,8 @@ export function notificationsFor(v: View, today: string): Note[] {
 
   if (role === "owner") {
     for (const c of v.companies.filter((x) => !x.approved)) out.push({ id: `signup-co-${c.id}`, at: c.joinedAt, text: `${c.name} signed up and needs approval.`, href: "/admin", urgent: true });
-    for (const c of v.candidates.filter((x) => recent(x.createdAt, today, 3))) out.push({ id: `signup-${c.id}`, at: c.createdAt, text: `New job seeker: ${c.contact.fullName} (${c.city}).`, href: "/admin" });
+    for (const c of v.candidates.filter((x) => recent(x.createdAt, today, 7))) out.push({ id: `signup-${c.id}`, at: c.createdAt, text: `New job seeker: ${c.contact.fullName} (${c.city}).`, href: "/admin?s=people" });
+    for (const r of v.requirements.filter((x) => recent(x.createdAt, today, 7))) out.push({ id: `job-${r.id}`, at: r.createdAt, text: `New job post: ${r.role} at ${r.company} (${r.city}).`, href: "/admin?s=hiring&t=jobs" });
     for (const p of v.payments.filter((x) => x.paidAt && recent(x.paidAt, today, 3) && x.companyId)) out.push({ id: `paid-${p.id}`, at: p.paidAt!, text: `Received ₹${p.amount.toLocaleString("en-IN")}: ${p.kind}.`, href: "/admin" });
     const overdue = v.payments.filter((x) => !x.paidAt && x.dueDate < today);
     if (overdue.length) out.push({ id: `overdue-${tag(overdue.map((p) => p.id))}`, at: today, text: `${overdue.length} invoice${overdue.length > 1 ? "s are" : " is"} overdue (₹${overdue.reduce((a, p) => a + p.amount, 0).toLocaleString("en-IN")}).`, href: "/admin", urgent: true });
