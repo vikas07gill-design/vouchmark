@@ -80,6 +80,8 @@ type Store = {
   reportJoined: (hid: string, info: Actions["reportJoined"][1]) => void;
   rejectJoinClaim: (hid: string, note: string) => void;
   setJoiningFee: (f: JoiningFee) => Promise<string | undefined>;
+  /** Owner: where alerts are emailed (comma separated). Saving also sends a test email. */
+  setAlertEmails: (list: string) => Promise<string | undefined>;
   setMoneyOffers: (offers: MoneyOffer[]) => Promise<string | undefined>;
   /** Last day the unlock for this candidate stays open, if unlocked. */
   unlockUntil: (id: string) => string | undefined;
@@ -266,6 +268,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       rejectJoinClaim: (hid, note) => { run("rejectJoinClaim", hid, note); },
       setMoneyOffers: async (offers) => { const r = await withView(post("/api/admin/settings", { moneyOffers: offers })); return r.ok ? undefined : r.error; },
       setJoiningFee: async (f) => { const r = await withView(post("/api/admin/settings", { joiningFee: f })); return r.ok ? undefined : r.error; },
+      setAlertEmails: async (list) => { const r = await withView(post("/api/admin/settings", { alertEmails: list })); return r.ok ? undefined : r.error; },
       unlockUntil: (id) => { const e = entry(id); return e && e.status === "Unlocked" ? unlockEnd(e) : undefined; },
       markHired: (id) => { run("markHired", id); },
       isUnlocked: (id) => {

@@ -3,7 +3,7 @@ import { BRAND } from "@/lib/config";
 import type { DbState, PayRequest, Payment, UpiSetting } from "@/lib/types";
 import { sendMail, type SessionRec } from "./auth";
 import { ctxFor } from "./api";
-import { deliver, eventMails, ownerEmail } from "./eventMail";
+import { deliver, eventMails, OWNER } from "./eventMail";
 import { getRecord, listRecords, loadState, mutate, setRecord, withLock } from "./storage";
 
 // Payments go straight to the owner's own UPI ID (no gateway, no fee).
@@ -131,8 +131,8 @@ export async function submitUtr(s: SessionRec, id: string, raw: unknown): Promis
     return { r, next };
   });
   if (next === r) return r;
-  void sendMail(ownerEmail(), `UPI payment to check: ₹${r.amount} from ${r.who}`,
-    `${r.who} says they paid ₹${r.amount} by UPI for: ${r.description}\nUTR: ${utr}  ·  Note code: ${r.ref}\n\nUpload your bank statement on the owner dashboard (Payments tab) and it opens automatically, or press Approve once you see the money.`, BRAND).catch(() => undefined);
+  void deliver([{ to: OWNER, subject: `UPI payment to check: ₹${r.amount} from ${r.who}`,
+    text: `${r.who} says they paid ₹${r.amount} by UPI for: ${r.description}\nUTR: ${utr}  ·  Note code: ${r.ref}\n\nUpload your bank statement on the owner dashboard (Payments tab) and it opens automatically, or press Approve once you see the money.` }]).catch(() => undefined);
   return next;
 }
 

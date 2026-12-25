@@ -17,15 +17,16 @@ import { OwnerTax } from "@/components/OwnerTax";
 import { OwnerOutsideJobs } from "@/components/OwnerOutsideJobs";
 import { OwnerGovtJobs } from "@/components/OwnerGovtJobs";
 import { COUPON_VALUE, type JoiningFee, FREE_NOW } from "@/lib/config";
-import { sameBuyer } from "@/lib/engine";
+import { jobLive, sameBuyer } from "@/lib/engine";
+import { jobOpen } from "@/lib/focus";
 
-type Tab = "Overview" | "Profiles" | "Payments" | "Subscriptions" | "Coupons" | "Hiring" | "Companies" | "Job seekers" | "Settings" | "Outside jobs" | "Govt jobs";
+type Tab = "Overview" | "Profiles" | "Payments" | "Subscriptions" | "Coupons" | "Hiring" | "Job posts" | "Companies" | "Job seekers" | "Settings" | "Outside jobs" | "Govt jobs";
 /** Owner sections (bottom bar on phones, ?s= in the address). Money and People have small sub-tabs. */
 const SECTIONS: Record<string, { title: string; tabs: Tab[] }> = {
   "": { title: "Today", tabs: ["Overview"] },
   money: { title: "Money", tabs: ["Payments", "Subscriptions", "Coupons"] },
   people: { title: "People", tabs: ["Profiles", "Companies", "Job seekers"] },
-  hiring: { title: "Hiring", tabs: ["Hiring", "Outside jobs", "Govt jobs"] },
+  hiring: { title: "Hiring", tabs: ["Hiring", "Job posts", "Outside jobs", "Govt jobs"] },
   settings: { title: "Settings & backups", tabs: ["Settings"] },
 };
 
@@ -35,10 +36,13 @@ export default function OwnerDashboard() {
   const s = useStore();
   const { ready, db } = s;
   const router = useRouter();
-  const sKey = useSearchParams().get("s") ?? "";
+  const params = useSearchParams();
+  const sKey = params.get("s") ?? "";
+  const jobPostsLink = sKey === "hiring" && params.get("t") === "jobs"; // from a "New job post" alert
   const section = SECTIONS[sKey] ?? SECTIONS[""];
   const [picked, setPicked] = useState<Record<string, Tab>>({});
   const tab: Tab = picked[sKey] ?? section.tabs[0];
+  useEffect(() => { if (jobPostsLink) setPicked((p) => ({ ...p, hiring: "Job posts" })); }, [jobPostsLink]);
   const setTab = (t: Tab) => {
     const key = Object.keys(SECTIONS).find((k) => SECTIONS[k].tabs.includes(t)) ?? "";
     setPicked({ ...picked, [key]: t });
@@ -113,6 +117,7 @@ export default function OwnerDashboard() {
 
       {tab === "Settings" && (
         <div className="space-y-6">
+          <AlertEmailPanel />
           <PlatformPanel />
           <BackupPanel />
         </div>
@@ -324,6 +329,24 @@ export default function OwnerDashboard() {
         </Card>
       )}
 
+      {tab === "Job posts" && (
+        <Card className="overflow-x-auto">
+          <h2 className="text-lg font-bold">Job posts by companies</h2>
+          {db.requirements.length === 0 ? <p className="py-4 text-sm text-slate-500">No job posts yet.</p> : (
+            <Table head={["Posted on", "Company", "Job", "City", "Openings", "Contact", "Phone", "Applications", "Status"]}>
+              {[...db.requirements].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map((r) => (
+                <tr key={r.id}>
+                  <Td>{fmtDate(r.createdAt)}</Td><Td b>{r.company}</Td><Td>{r.role}</Td><Td>{r.city}</Td><Td>{r.openings}</Td><Td>{r.contactName || "—"}</Td>
+                  <Td>{r.phone ? <a href={`tel:${r.phone}`} className="underline">{r.phone}</a> : "—"}</Td>
+                  <Td>{db.hirings.filter((h) => h.requirementId === r.id).length}</Td>
+                  <Td>{!jobLive(r, db.companies.find((c) => c.id === r.companyId), today) ? "Closed" : jobOpen(r) ? <span className="text-emerald-700">Live</span> : "Hidden (field or city not covered)"}</Td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Card>
+      )}
+
       {tab === "Companies" && (
         <Card className="overflow-x-auto">
           <h2 className="text-lg font-bold">Companies · contact details</h2>
@@ -410,6 +433,32 @@ function Table({ head, children }: { head: string[]; children: React.ReactNode }
 }
 function Td({ children, b }: { children: React.ReactNode; b?: boolean }) {
   return <td className={cx("px-2 py-2.5 align-middle", b && "font-semibold text-navy")}>{children}</td>;
+}
+
+// Where the owner gets an email when a job is posted or someone signs up.
+function AlertEmailPanel() {
+  const { db, setAlertEmails } = useStore();
+  const [v, setV] = useState((db.alertEmails ?? []).join(", "));
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <Card>
+      <h2 className="text-lg font-bold">Email alerts to you</h2>
+      <p className="text-sm text-slate-500">You get an email when a company posts a job, when a job seeker or company signs up, and for interviews, joinings and payments.</p>
+      <form className="mt-3 flex flex-wrap items-center gap-2" onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true); setMsg("");
+        const err = await setAlertEmails(v);
+        setBusy(false);
+        setMsg(err ?? "Saved. We sent a test email, so check your inbox and spam folder.");
+      }}>
+        <input aria-label="Email for alerts" className="min-w-0 flex-1 basis-64" value={v} onChange={(e) => setV(e.target.value)} placeholder="you@gmail.com" autoCapitalize="none" inputMode="email" />
+        <Button type="submit" disabled={busy}>{busy ? "Saving…" : "Save and send test"}</Button>
+      </form>
+      <p className="mt-2 text-xs text-slate-500">Up to 3 addresses, separated by commas.</p>
+      {msg && <p role="status" className="mt-2 text-sm text-slate-700">{msg}</p>}
+    </Card>
+  );
 }
 
 // Platform switches: sample-data (demo) mode and where data is stored.

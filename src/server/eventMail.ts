@@ -5,15 +5,22 @@ import type { DbState, Hiring } from "@/lib/types";
 import type { ActionName } from "@/lib/engine";
 import { BRAND, COUPON_VALUE, DOMAIN, LEGAL, FREE_NOW } from "@/lib/config";
 import { DOC_LABELS } from "@/lib/types";
+import { jobOpen } from "@/lib/focus";
 import { sendMail } from "./auth";
-import { backend } from "./storage";
+import { backend, getRecord } from "./storage";
 import type { EmailLogEntry } from "./reminders";
 
 type Mail = { to: string; subject: string; text: string };
 const site = `https://${DOMAIN}`;
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-/** Where owner alerts go: OWNER_EMAIL in Hostinger, else the support inbox. */
-export const ownerEmail = () => process.env.OWNER_EMAIL || LEGAL.email;
+/** Stands for the owner in a mail's "to"; deliver() swaps in the owner's alert addresses. */
+export const OWNER = "owner";
+export const ALERT_EMAILS_KEY = "alert_emails";
+/** Where owner alerts go: the addresses saved in Settings, else OWNER_EMAIL in Hostinger, else the support inbox. */
+export async function alertEmails(): Promise<string[]> {
+  const saved = (await getRecord<string[]>("setting", ALERT_EMAILS_KEY)) ?? [];
+  return saved.length ? saved : [process.env.OWNER_EMAIL || LEGAL.email];
+}
 
 export function eventMails(prev: DbState, next: DbState, name: ActionName, args: unknown[], value: unknown): Mail[] {
   const out: Mail[] = [];
@@ -41,13 +48,19 @@ export function eventMails(prev: DbState, next: DbState, name: ActionName, args:
     case "createCandidate": {
       const c = cand(String(value));
       if (c?.contact.email) out.push({ to: c.contact.email, subject: `Welcome to ${BRAND}`, text: `${hi(c.contact.fullName)}Your profile is ready. Next step: book your free skill interview to earn a badge, so companies see you as verified.\n\n${site}/candidate/dashboard${sig}` });
-      if (c) out.push({ to: ownerEmail(), subject: `New job seeker: ${c.contact.fullName}`, text: `${c.contact.fullName}, ${c.role}, ${c.city}, ${c.experienceYears} yrs.\n\n${site}/admin` });
+      if (c) out.push({ to: OWNER, subject: `New job seeker: ${c.contact.fullName}`, text: `${c.contact.fullName}, ${c.role}, ${c.city}, ${c.experienceYears} yrs. Phone: ${c.contact.phone}, email: ${c.contact.email || "not given"}.\n\n${site}/admin?s=people` });
       break;
     }
     case "createCompany": {
       const co = comp(String(value));
       if (co?.email) out.push({ to: co.email, subject: `Welcome to ${BRAND}: account under review`, text: `${hi(co.contactName || co.name)}Thanks for signing up ${co.name}. We check every company before it can browse profiles. You'll get an email as soon as it's approved, usually within one working day.${sig}` });
-      if (co) out.push({ to: ownerEmail(), subject: `Company waiting for approval: ${co.name}`, text: `${co.name}, ${co.city}. Contact: ${co.contactName}, ${co.phone}, ${co.email}. GST: ${co.gst || "not given"}.\n\nApprove it on ${site}/admin` });
+      if (co) out.push({ to: OWNER, subject: `Company waiting for approval: ${co.name}`, text: `${co.name}, ${co.city}. Contact: ${co.contactName}, ${co.phone}, ${co.email}. GST: ${co.gst || "not given"}.\n\nApprove it on ${site}/admin` });
+      break;
+    }
+    case "addRequirement": {
+      const had = new Set(prev.requirements.map((r) => r.id));
+      for (const r of next.requirements.filter((x) => !had.has(x.id)))
+        out.push({ to: OWNER, subject: `New job post: ${r.role} at ${r.company}`, text: `${r.company} posted a job: ${r.role}, ${r.city}, ${r.openings} opening${r.openings > 1 ? "s" : ""}, ${r.urgency.toLowerCase()}. Contact: ${r.contactName || "not given"}, ${r.phone || "no phone"}.${jobOpen(r) ? "" : "\n\nJob seekers can't see this post, because it is outside the fields or area the site covers now."}\n\n${site}/admin?s=hiring&t=jobs` });
       break;
     }
     case "approveCompany": {
@@ -61,7 +74,7 @@ export function eventMails(prev: DbState, next: DbState, name: ActionName, args:
       const was = prev.candidates.find((x) => x.id === a[0]);
       if (c?.slot && c.status === "Pending Review" && (was?.slot?.date !== c.slot.date || was?.slot?.time !== c.slot.time)) {
         if (c.contact.email) out.push({ to: c.contact.email, subject: `Skill interview booked: ${c.slot.date} at ${c.slot.time}`, text: `${hi(c.contact.fullName)}Your live skill interview is booked for ${c.slot.date} at ${c.slot.time}. Keep the tools you use for your job and a stable internet connection ready. We'll remind you a day before.\n\n${site}/candidate/dashboard${sig}` });
-        out.push({ to: ownerEmail(), subject: `Interview booked: ${c.contact.fullName}, ${c.slot.date} ${c.slot.time}`, text: `${c.contact.fullName} (${c.role}, ${c.city}) booked a skill interview.\n\n${site}/admin/evaluate` });
+        out.push({ to: OWNER, subject: `Interview booked: ${c.contact.fullName}, ${c.slot.date} ${c.slot.time}`, text: `${c.contact.fullName} (${c.role}, ${c.city}) booked a skill interview.\n\n${site}/admin/evaluate` });
       }
       break;
     }
@@ -100,7 +113,7 @@ export function eventMails(prev: DbState, next: DbState, name: ActionName, args:
       if (!h?.joinClaim || was?.joinClaim?.status === h.joinClaim.status) break;
       const c = cand(h.candidateId), co = comp(h.companyId);
       if (h.joinClaim.status === "Submitted" && co?.email) out.push({ to: co.email, subject: `Please confirm: ${c?.contact.fullName} says they joined`, text: `${hi(co.contactName || co.name)}${c?.contact.fullName} reported joining as ${h.joinClaim.designation} on ${h.joinClaim.joiningDate}. Please confirm or reject on the hiring card.\n\n${site}/employer/hiring/${h.id}${sig}` });
-      out.push({ to: ownerEmail(), subject: `"I Joined": ${c?.contact.fullName} at ${h.company}`, text: `Status: ${h.joinClaim.status}. ${site}/admin` });
+      out.push({ to: OWNER, subject: `"I Joined": ${c?.contact.fullName} at ${h.company}`, text: `Status: ${h.joinClaim.status}. ${site}/admin` });
       break;
     }
     case "rejectJoinClaim": {
@@ -114,7 +127,7 @@ export function eventMails(prev: DbState, next: DbState, name: ActionName, args:
       const p = h?.joinClaim?.feePaymentId && next.payments.find((x) => x.id === h.joinClaim!.feePaymentId && !prev.payments.some((y) => y.id === x.id));
       const co = h && comp(h.companyId);
       if (h && p && co?.email) out.push({ to: co.email, subject: `Invoice: joining fee ${inr(p.amount)}, due ${p.dueDate}`, text: `${hi(co.contactName || co.name)}${p.note}.\nAmount: ${inr(p.amount)}\nDue: ${p.dueDate}\n\nInvoice: ${site}/invoice/${p.id}${sig}` });
-      if (h) out.push({ to: ownerEmail(), subject: `Joining confirmed: ${cand(h.candidateId)?.contact.fullName} at ${h.company}`, text: `Joining fee raised. Mark it paid when received to release the coupon. ${site}/admin` });
+      if (h) out.push({ to: OWNER, subject: `Joining confirmed: ${cand(h.candidateId)?.contact.fullName} at ${h.company}`, text: `Joining fee raised. Mark it paid when received to release the coupon. ${site}/admin` });
       break;
     }
     case "markPaid": {
@@ -165,7 +178,8 @@ export async function deliver(mails: Mail[]) {
   const b = await backend();
   const stamp = new Date().toISOString();
   let i = 0;
-  for (const m of mails) {
+  const owner = mails.some((m) => m.to === OWNER) ? await alertEmails() : [];
+  for (const m of mails.flatMap((x) => (x.to === OWNER ? owner.map((to) => ({ ...x, to })) : [x]))) {
     const sent = await sendMail(m.to, m.subject, m.text, BRAND);
     const e: EmailLogEntry = { at: new Date().toISOString(), to: m.to, subject: m.subject, sent };
     await b.put([{ kind: "emaillog", id: `${stamp.slice(0, 10)}-e${stamp.slice(11, 23).replace(/\D/g, "")}${String(i++).padStart(3, "0")}`, data: JSON.stringify(e) }]).catch(() => {});
