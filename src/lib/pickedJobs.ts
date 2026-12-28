@@ -3,7 +3,7 @@ import type { OutsideJob } from "./outsideJobs";
 // Open accounts jobs picked by hand from companies' own career pages. Apply opens the company's page.
 // Each link was opened and found open on CHECKED. A job drops off after its last date, or
 // SHOW_DAYS after CHECKED when the company gives none. After checking the links again, update CHECKED.
-const CHECKED = "2026-12-24";
+const CHECKED = "2026-12-28";
 const SHOW_DAYS = 30;
 
 type Picked = Omit<OutsideJob, "source"> & { lastDate: string };
@@ -37,6 +37,18 @@ const PICKED: Picked[] = [
     url: "https://oxanepartners.zohorecruit.in/jobs/Careers/4750000021484350/Senior-Associate---Accounts-Payable-Treasury-Banking" },
   { id: "company-oxane-679", title: "Associate / Senior Associate, Tax and Compliance", company: "Oxane Partners", city: "Gurugram", salary: "", snippet: "Direct and indirect tax work for India, UK and US companies.", postedAt: "2026-09-07", lastDate: "",
     url: "https://oxanepartners.zohorecruit.in/jobs/Careers/4750000021484320/Associate-Senior-Associate---Tax-Compliance" },
+  { id: "company-exl-19943", title: "Senior Executive, Accounts Receivable", company: "EXL", city: "Noida", salary: "", snippet: "3 to 8 years' experience. Payment matching, reconciliation and overdue follow-up.", postedAt: "2026-12-18", lastDate: "",
+    url: "https://fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/job/19943/" },
+  { id: "company-exl-23793", title: "Senior Executive, Accounts Payable", company: "EXL", city: "Noida", salary: "", snippet: "B.Com. Invoice matching, vendor queries and account reconciliation.", postedAt: "2026-12-18", lastDate: "",
+    url: "https://fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/job/23793/" },
+  { id: "company-exl-20424", title: "Senior Executive, Vendor Payments", company: "EXL", city: "Noida", salary: "", snippet: "Vendor payments, ledger reconciliation and payable reports.", postedAt: "2026-12-11", lastDate: "",
+    url: "https://fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/job/20424/" },
+  { id: "company-exl-20475", title: "Executive, Accounts Payable", company: "EXL", city: "Noida", salary: "", snippet: "Commerce graduate with at least 18 months in accounts payable. Good Excel.", postedAt: "2026-09-22", lastDate: "",
+    url: "https://fa-ewjt-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2/job/20475/" },
+  { id: "company-genpact-JR10042412", title: "Associate, Billing and Invoicing (Sector 135)", company: "Genpact", city: "Noida", salary: "", snippet: "Billing, invoice corrections and email queries.", postedAt: "2026-12-22", lastDate: "2027-02-02",
+    url: "https://genpact.wd108.myworkdayjobs.com/en-US/external_careers/job/1401-G-India-ITES-SEZ-Building-No-7-Sector-135-Noida/Associate---F-A---I2C-5A_JR10042412" },
+  { id: "company-genpact-JR10040027", title: "Specialist, Financial Planning and Analysis", company: "Genpact", city: "Gurugram", salary: "", snippet: "Financial statement analysis, reconciliations and month-end reports.", postedAt: "2026-12-09", lastDate: "2027-01-19",
+    url: "https://genpact.wd108.myworkdayjobs.com/en-US/external_careers/job/1401-G-IndiaTower-ATRIL-Commercial-CenterSec-72-Gurugram/Specialist---F-A---FP-A-4A_JR10040027" },
 ];
 
 const noDateEnd = new Date(Date.parse(CHECKED) + SHOW_DAYS * 86400000).toISOString().slice(0, 10);
