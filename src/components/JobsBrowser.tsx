@@ -1,19 +1,25 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { SALARY_SLABS, BRAND } from "@/lib/config";
-import { Button, Card, PageHeader, PostedAgo, SkillTag, cx } from "@/components/ui";
+import { Card, PageHeader, SkillTag, actionClass, cx } from "@/components/ui";
+import { JobCard } from "@/components/JobCard";
 import { StagePill } from "@/components/HiringRoom";
 import { OutsideJobs } from "@/components/OutsideJobs";
 
 export function JobsBrowser() {
-  const { ready, db, me, applyToJob } = useStore();
-  const router = useRouter();
+  const { ready, db, me, sendApplication } = useStore();
   const [city, setCity] = useState("");
   const [slab, setSlab] = useState("");
   const [onlyMatch, setOnlyMatch] = useState(false);
+  const [sending, setSending] = useState("");
+  const [justApplied, setJustApplied] = useState<string[]>([]);
+  const apply = async (id: string) => {
+    setSending(id);
+    if (await sendApplication(id)) setJustApplied((x) => [...x, id]);
+    setSending("");
+  };
 
   const jobs = useMemo(() => {
     if (!me) return [];
@@ -34,53 +40,47 @@ export function JobsBrowser() {
   const cities = [...new Set(db.requirements.map((r) => r.city))].sort();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader eyebrow="For job seekers" title="Jobs for you" sub={`Accounts and finance jobs in Delhi NCR from verified companies. Apply with your ${BRAND} resume in one tap; your phone and email stay private until the company accepts.`} />
       {/* Filters: one swipeable row of chips */}
       <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         <select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)} className={chip(!!city)}><option value="">All cities</option>{cities.map((c) => <option key={c}>{c}</option>)}</select>
         <select aria-label="Salary" value={slab} onChange={(e) => setSlab(e.target.value)} className={cx(chip(!!slab), "max-w-44")}><option value="">Any salary</option>{SALARY_SLABS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
         <button onClick={() => setOnlyMatch(!onlyMatch)} className={chip(onlyMatch)} aria-pressed={onlyMatch}>{onlyMatch ? "✓ " : ""}Strong matches</button>
-        <p className="ml-auto shrink-0 pl-2 text-sm text-slate-500">{jobs.length} job{jobs.length === 1 ? "" : "s"}</p>
+        <p className="t-small ml-auto shrink-0 pl-2 text-slate-600">{jobs.length} job{jobs.length === 1 ? "" : "s"}</p>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         {jobs.map(({ r, score, app }) => {
-          const co = db.companies.find((c) => c.id === r.companyId);
+          const fresh = justApplied.includes(r.id);
           return (
-            <Card key={r.id} className="flex flex-col gap-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-slate-500">{r.company} <span className="text-emerald-600" title="Verified company">✓</span></p>
-                  <h2 className="text-xl font-bold">{r.role}</h2>
-                  <p className="text-sm text-slate-500">{r.city} · {r.openings} opening{r.openings > 1 ? "s" : ""}</p>
-                  <PostedAgo date={r.createdAt} className="mt-1.5" />
-                </div>
-                <span className={cx("rounded-full px-3 py-1 text-sm font-bold", score >= 80 ? "bg-emerald-100 text-emerald-800" : score >= 50 ? "bg-slate-200 text-navy" : "bg-slate-100 text-slate-600")}>{score}% match</span>
-              </div>
-              <p className="text-lg font-semibold">{SALARY_SLABS.find((s) => s.id === r.slabId)?.label}</p>
-              <div className="flex flex-wrap gap-1.5">{r.skills.map((s) => <SkillTag key={s} on={me.skills.includes(s)}>{s}</SkillTag>)}</div>
+            <JobCard
+              key={r.id} title={r.role} place={r.city} postedAt={r.createdAt} salary={SALARY_SLABS.find((s) => s.id === r.slabId)?.label}
+              company={<>{r.company} <span className="text-emerald-700" title="Verified company">✓</span></>}
+              corner={<span className={cx("t-label shrink-0 whitespace-nowrap rounded-full px-2 py-1 font-semibold", score >= 80 ? "bg-emerald-100 text-emerald-800" : score >= 50 ? "bg-slate-200 text-navy" : "bg-slate-100 text-slate-600")}>{score}% match</span>}
+              note={`${r.openings} opening${r.openings > 1 ? "s" : ""} · ${r.urgency}`}
+              action={app ? (
+                <Link href={`/candidate/hiring/${app.id}`} className={actionClass(fresh ? "done" : "white")}>
+                  {fresh ? <span role="status">✓ Applied · See status</span> : <span className="flex items-center gap-2">{app.stage === "Applied" ? "✓ Applied" : <>Applied <StagePill stage={app.stage} /></>}</span>}
+                </Link>
+              ) : (
+                <button onClick={() => apply(r.id)} disabled={!!sending} aria-busy={sending === r.id} className={cx(actionClass("gold"), "disabled:cursor-wait")}>{sending === r.id ? "Sending…" : "Apply with resume"}</button>
+              )}
+            >
+              <div className="flex flex-wrap gap-2">{r.skills.map((s) => <SkillTag key={s} on={me.skills.includes(s)}>{s}</SkillTag>)}</div>
               {r.details && (
-                <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+                <ul className="t-small list-disc space-y-1 pl-6 text-slate-600">
                   {r.details.split("\n").slice(0, 5).map((d, i) => <li key={i}>{d}</li>)}
                 </ul>
               )}
-              <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                <span className="text-xs text-slate-500">{r.urgency}{co ? ` · ${co.city}` : ""}</span>
-                {app ? (
-                  <Link href={`/candidate/hiring/${app.id}`} className="flex items-center gap-2 text-sm font-semibold">Applied · <StagePill stage={app.stage} /> →</Link>
-                ) : (
-                  <Button variant="main" onClick={() => { const id = applyToJob(r.id); if (id) router.push(`/candidate/hiring/${id}`); }}>Apply with my resume</Button>
-                )}
-              </div>
-            </Card>
+            </JobCard>
           );
         })}
       </div>
       {jobs.length === 0 && <Card className="text-center text-slate-500">No jobs match these filters yet.</Card>}
-      <Link href="/govt-jobs" className="flex items-center justify-between gap-3 rounded-3xl bg-navy p-5 text-white">
-        <span><b className="block text-lg">Government jobs</b><span className="text-sm text-slate-300">Sarkari naukri notices with last dates and official apply links</span></span>
-        <span className="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-semibold text-navy">See all →</span>
+      <Link href="/govt-jobs" className="flex items-center justify-between gap-4 rounded-3xl bg-navy p-4 text-white sm:p-6">
+        <span><b className="t-card block">Government jobs</b><span className="t-small mt-1 block text-slate-300">Sarkari naukri notices with last dates and official apply links</span></span>
+        <span className={actionClass("white")}>See all →</span>
       </Link>
       <OutsideJobs city={city} />
     </div>

@@ -39,7 +39,8 @@ type Store = {
   refresh: () => Promise<void>;
   error: string;
   clearError: () => void;
-  applyToJob: (reqId: string) => string | undefined;
+  /** Apply and wait for the server. True only once the application is saved; otherwise the error banner shows why. */
+  sendApplication: (reqId: string) => Promise<boolean>;
   acceptApplication: (hid: string) => void;
   declineApplication: (hid: string) => void;
   markPaid: (pid: string) => void;
@@ -279,7 +280,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       signOutCandidate: async () => { await withView(post("/api/auth/logout")); },
       signInAs: (id) => demoLogin("candidate", id),
       addRequirement: (r) => { run("addRequirement", r); },
-      applyToJob: (reqId) => run("applyToJob", reqId) as string | undefined,
+      sendApplication: async (reqId) => {
+        const res = await withView(post("/api/act", { name: "applyToJob", args: [reqId], nonce: nonce() }).catch(() => ({ ok: false, error: "Network error. Please try again." })));
+        if (!res.ok) setError(res.error ?? "Something went wrong.");
+        return res.ok;
+      },
       acceptApplication: (hid) => { void pay("acceptApplication", [hid]); },
       declineApplication: (hid) => { run("declineApplication", hid); },
       markPaid: (pid) => { run("markPaid", pid); },

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { JobSearch } from "@/components/GuestJobs";
+import { JobSearch } from "@/components/JobSearch";
 import { PublicJobCard } from "@/components/PublicJobCard";
 import { SampleProfile } from "@/components/SampleProfile";
-import { GlowPanel, GoldText } from "@/components/ui";
+import { GlowPanel, GoldText, actionClass } from "@/components/ui";
 import { BRAND, BROWSE_FEE, UNLOCK_FEE_VERIFIED, FREE_NOW } from "@/lib/config";
 import { AREA } from "@/lib/focus";
 import { inr } from "@/lib/format";
@@ -29,13 +29,13 @@ export default async function Home() {
 
   return (
     <div className="space-y-16 sm:space-y-20">
-      <GlowPanel className="py-10 sm:py-16">
+      <GlowPanel className="!px-4 py-10 sm:!px-12 sm:py-16">
        <div className="grid items-center gap-10 lg:grid-cols-[1.7fr_1fr]">
         <div>
-        <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Accounts and finance jobs in <GoldText>{AREA}</GoldText></h1>
-        <p className="mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">Show employers what you can do, not just what your resume says. Take a live skill test, earn a badge and apply for free.</p>
+        <h1 className="t-display max-w-3xl">Accounts and finance jobs in <GoldText>{AREA}</GoldText></h1>
+        <p className="t-body mt-4 max-w-xl text-slate-300">Show employers what you can do, not just what your resume says. Take a live skill test, earn a badge and apply for free.</p>
         <div className="mt-8 max-w-3xl"><JobSearch /></div>
-        <p className="mt-5 text-sm text-slate-300">
+        <p className="t-small mt-6 text-slate-300">
           Hiring? <Link href="/login?as=hire" className="font-semibold text-white underline underline-offset-4">Post a job for free</Link>
         </p>
         </div>
@@ -44,27 +44,27 @@ export default async function Home() {
       </GlowPanel>
 
       <section>
-        <div className="mb-5 flex items-end justify-between gap-3">
-          <h2 className="text-2xl font-bold tracking-tight">Latest jobs</h2>
-          {jobs.length > 0 && <Link href="/jobs" className="text-sm font-semibold underline underline-offset-4">See all jobs</Link>}
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <h2 className="t-heading">Latest jobs</h2>
+          {jobs.length > 0 && <Link href="/jobs" className="t-small font-semibold underline underline-offset-4">See all jobs</Link>}
         </div>
         {jobs.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2">{jobs.map((j) => <PublicJobCard key={j.id} j={j} />)}</div>
         ) : picked > 0 ? (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
             <div>
-              <p className="font-semibold">{picked} open accounts job{picked === 1 ? "" : "s"} on company websites</p>
-              <p className="mt-1 text-sm text-slate-600">In Noida, Gurugram and Delhi. Apply opens the company&apos;s own page.</p>
+              <p className="t-card">{picked} open accounts job{picked === 1 ? "" : "s"} on company websites</p>
+              <p className="t-small mt-1 text-slate-600">In Noida, Gurugram and Delhi. Apply opens the company&apos;s own page.</p>
             </div>
-            <Link href="/jobs" className="rounded-full bg-brand px-5 py-3 text-sm font-semibold text-navy hover:bg-brand-dark">See jobs</Link>
+            <Link href="/jobs" className={actionClass("gold", "page")}>See jobs</Link>
           </div>
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
             <div>
-              <p className="font-semibold">No open jobs right now</p>
-              <p className="mt-1 text-sm text-slate-600">Create a free profile so employers can find you when they start hiring.</p>
+              <p className="t-card">No open jobs right now</p>
+              <p className="t-small mt-1 text-slate-600">Create a free profile so employers can find you when they start hiring.</p>
             </div>
-            <Link href="/login" className="rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-navy-light">Create free profile</Link>
+            <Link href="/login" className={actionClass("navy", "page")}>Create free profile</Link>
           </div>
         )}
       </section>
@@ -82,13 +82,13 @@ export default async function Home() {
         ]} />
       </section>
 
-      <GlowPanel className="py-8 sm:py-12">
-        <h2 className="text-2xl font-bold tracking-tight">What the skill test covers</h2>
-        <p className="mt-2 max-w-2xl text-slate-300">An evaluator watches the person do the work on a video call and scores each area out of 5.</p>
-        <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-          {Object.values(SCORE_LABELS).map((l) => <li key={l} className="border-l-2 border-amber-400 pl-3 text-sm font-medium">{l}</li>)}
+      <GlowPanel className="!px-4 py-8 sm:!px-12 sm:py-12">
+        <h2 className="t-heading">What the skill test covers</h2>
+        <p className="t-body mt-2 max-w-3xl text-slate-300">An evaluator watches the person do the work on a video call and scores each area out of 5.</p>
+        <ul className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Object.values(SCORE_LABELS).map((l) => <li key={l} className="border-l-2 border-amber-400 t-small pl-4 font-medium">{l}</li>)}
         </ul>
-        <Link href="/about" className="mt-6 inline-block text-sm font-semibold underline underline-offset-4">How testing and pricing work</Link>
+        <Link href="/about" className="t-small mt-8 inline-block font-semibold underline underline-offset-4">How testing and pricing work</Link>
       </GlowPanel>
     </div>
   );
@@ -96,17 +96,17 @@ export default async function Home() {
 
 function Steps({ title, steps, cta, href }: { title: string; steps: [string, string][]; cta: string; href: string }) {
   return (
-    <div className="flex flex-col items-start rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-      <ol className="mb-6 mt-5 space-y-5">
+    <div className="flex flex-col items-start rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-8">
+      <h2 className="t-heading">{title}</h2>
+      <ol className="mb-8 mt-6 flex-1 space-y-6">
         {steps.map(([t, d], i) => (
           <li key={t} className="flex gap-4">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 font-bold text-amber-700">{i + 1}</span>
-            <div><p className="font-semibold">{t}</p><p className="mt-0.5 text-sm text-slate-600">{d}</p></div>
+            <span className="t-body grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 font-bold text-navy">{i + 1}</span>
+            <div><p className="t-card">{t}</p><p className="t-small mt-1 text-slate-600">{d}</p></div>
           </li>
         ))}
       </ol>
-      <Link href={href} className="mt-auto inline-block rounded-full bg-navy px-5 py-3 text-sm font-semibold text-white hover:bg-navy-light">{cta}</Link>
+      <Link href={href} className={actionClass("navy", "page")}>{cta}</Link>
     </div>
   );
 }
