@@ -11,6 +11,20 @@
   --color-brand-dark: #ffb900;
 }
 
+/*
+ * Design rules for the homepage and the jobs page.
+ * Colour, 60-30-10: 60% light grey and white, 30% navy, 10% gold. Gold is only for Search and for applying on CareerChinta.
+ * Spacing: steps of 8px (Tailwind 2, 4, 6, 8, 10, 12, 16, 20). 4px only inside small labels and between two lines of one text.
+ * Text: only these seven sizes.
+ */
+@utility t-display { @apply text-[28px] leading-9 font-extrabold tracking-tight text-balance sm:text-5xl sm:leading-[56px]; }
+@utility t-title { @apply text-2xl leading-8 font-extrabold tracking-tight sm:text-[32px] sm:leading-10; }
+@utility t-heading { @apply text-2xl leading-8 font-bold tracking-tight; }
+@utility t-card { @apply text-lg leading-6 font-bold; }
+@utility t-body { @apply text-base leading-6; }
+@utility t-small { @apply text-sm leading-5; }
+@utility t-label { @apply text-xs leading-4; }
+
 input, select, textarea {
   @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-navy focus:ring-2 focus:ring-navy/10;
 }

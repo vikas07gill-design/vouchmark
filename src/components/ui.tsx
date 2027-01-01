@@ -53,6 +53,21 @@ export function Button({
   );
 }
 
+/** Button look for the homepage and jobs page, for links and buttons: 48px tall on phones, 40px on job cards on a computer. */
+export function actionClass(look: "gold" | "navy" | "white" | "done" = "navy", size: "card" | "page" = "card") {
+  const v = {
+    gold: "bg-brand text-navy hover:bg-brand-dark",
+    navy: "bg-navy text-white hover:bg-navy-light",
+    white: "bg-white text-navy ring-1 ring-slate-300 hover:bg-slate-50",
+    done: "bg-emerald-100 text-emerald-800",
+  }[look];
+  return cx(
+    "t-small inline-flex min-h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-6 font-semibold transition duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+    size === "card" && "sm:min-h-10 sm:px-4", v,
+  );
+}
+
 export function SkillTag({ children, on = true }: { children: React.ReactNode; on?: boolean }) {
   return <span className={cx("rounded-md px-2 py-0.5 text-xs font-medium", on ? "bg-slate-100 text-slate-700" : "bg-slate-50 text-slate-400 line-through")}>{children}</span>;
 }
@@ -110,7 +125,7 @@ export function GoldText({ children }: { children: React.ReactNode }) {
 export function PostedAgo({ date, className }: { date: string; className?: string }) {
   const d = daysSince(date);
   return (
-    <span title={`Posted on ${fmtDate(date)}`} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", d <= 3 ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500", className)}>
+    <span title={`Posted on ${fmtDate(date)}`} className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", d <= 3 ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600", className)}>
       {postedAgo(date)}
     </span>
   );
